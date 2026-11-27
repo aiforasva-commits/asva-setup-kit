@@ -1,7 +1,7 @@
 # Sending confirmation emails from Gmail
 
 This sets up the pledge form's confirmation emails to send genuinely from
-`aiforasva@gmail.com`, using Gmail's normal free account limit (about 500
+`your-sending-address@gmail.com`, using Gmail's normal free account limit (about 500
 emails/day — far more than needed for one email per signup).
 
 **Time:** ~5–10 minutes, one-time. **Cost:** free. Nobody but you needs to do
@@ -25,13 +25,13 @@ regardless of which sender option below you use.
 
 App Passwords require it. Go to
 [myaccount.google.com/security](https://myaccount.google.com/security),
-signed in as `aiforasva@gmail.com`, and turn on **2-Step Verification** if
+signed in as `your-sending-address@gmail.com`, and turn on **2-Step Verification** if
 it isn't already. Skip this step if it's already enabled.
 
 ## 3. Create an App Password
 
 1. Go to [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-   (still signed in as `aiforasva@gmail.com`). If that link asks you to
+   (still signed in as `your-sending-address@gmail.com`). If that link asks you to
    search for it instead: Google Account → **Security** → search "App
    Passwords" in the search box at the top.
 2. Enter a name to remember it by, e.g. `ASVA Scorecard` → **Create**.
@@ -52,7 +52,7 @@ App Passwords page without affecting your normal login.
 
    | Variable | Value |
    |---|---|
-   | `GMAIL_USER` | `aiforasva@gmail.com` |
+   | `GMAIL_USER` | `your-sending-address@gmail.com` |
    | `GMAIL_APP_PASSWORD` | the 16-character password from step 3 (with or without the spaces — either works) |
 
 3. **Encrypt** `GMAIL_APP_PASSWORD` (Cloudflare offers this as a toggle when
@@ -63,7 +63,7 @@ App Passwords page without affecting your normal login.
 
 Sign the pledge on the live site with an email address you can check. You
 should receive "Confirm your ASVA membership" within a few seconds, sent
-from `aiforasva@gmail.com`. Click the link and confirm you land on the
+from `your-sending-address@gmail.com`. Click the link and confirm you land on the
 "Email confirmed" page, and that the constituency's member count on the map
 increases by one.
 
