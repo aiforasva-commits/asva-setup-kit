@@ -1,0 +1,10 @@
+# Optional: deploy from the command line with `npx wrangler deploy` in this
+# folder instead of pasting worker.js into the dashboard. Add the secret with
+# `npx wrangler secret put CLEANUP_CRON_SECRET`, and set SITE_BASE_URL under
+# Variables in the Cloudflare dashboard (or in [vars] below).
+name = "asva-cleanup-cron"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[triggers]
+crons = ["0 10 * * *"]

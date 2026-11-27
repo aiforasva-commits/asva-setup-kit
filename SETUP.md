@@ -158,19 +158,21 @@ improvise it:
    — it holds PII and is deliberately locked down to zero public policies).
 2. `supabase/email_canonical.sql`
 3. `supabase/email_confirmation.sql`
-4. `supabase/nullable_address.sql`
-5. `supabase/pending_update.sql`
-6. `supabase/partner_export.sql` (skip if you won't use the partner-export
+4. `supabase/confirm_reminder.sql` (must run after step 1 — adds the reminder
+   timestamp the unconfirmed sign-up cleanup needs; see below)
+5. `supabase/nullable_address.sql`
+6. `supabase/pending_update.sql`
+7. `supabase/partner_export.sql` (skip if you won't use the partner-export
    feature — see `.dev.vars.example`'s `PARTNER_EXPORT_EMAILS` section)
-7. `supabase/rate_limits.sql`
-8. `supabase/mp_ratings.sql` — creates `mp_ratings`, `mp_recommendations`,
+8. `supabase/rate_limits.sql`
+9. `supabase/mp_ratings.sql` — creates `mp_ratings`, `mp_recommendations`,
    `admin_sessions`.
-9. `supabase/human_reviewed.sql` (must run after step 8)
-10. `supabase/signatory_fixed_at.sql` (must run after step 8; skip if you
+10. `supabase/human_reviewed.sql` (must run after step 9)
+11. `supabase/signatory_fixed_at.sql` (must run after step 9; skip if you
     dropped the signatory-tracking feature)
-11. `supabase/member_sessions.sql` (must run after step 1 — foreign-keys to
+12. `supabase/member_sessions.sql` (must run after step 1 — foreign-keys to
     `members`)
-12. `supabase/member_submissions.sql` (must run after step 11)
+13. `supabase/member_submissions.sql` (must run after step 12)
 
 Then grab the project's `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and
 `SUPABASE_ANON_KEY` (Settings → API) for step 7.
@@ -191,13 +193,38 @@ it) and fill it in; set the **same** variables in Cloudflare Pages
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Yes, for email | See `docs/gmail-confirmation-setup.md` — the simplest working option |
 | `PARTNER_EXPORT_EMAILS` | Only if using partner export | Leave unset to disable the feature entirely. The monthly job also needs a GitHub Actions variable `SITE_BASE_URL` (your site's address) and a GitHub Actions secret `AGENT_INGEST_SECRET` (same value as here); until `SITE_BASE_URL` is set, the job is skipped |
 | `CF_DEPLOY_HOOK_URL` | Optional | Powers the "Redeploy site" button on the admin page |
+| `CLEANUP_CRON_SECRET` | Yes, if you run the unconfirmed sign-up cleanup | Generate any long random string; set the **same** value on the Cloudflare Worker in `workers/cleanup-cron` (see below) |
+| `SITE_TIME_ZONE` | Optional | IANA time zone for the deadline date in reminder emails, e.g. `Europe/Dublin`. Defaults to `UTC` |
 
 `GOOGLE_SHEET_CANDIDATES_URL` / `GOOGLE_SHEET_CONSTITUENCIES_URL` are
 **build-time only** (see step 5) — set locally for testing, but they don't
 need to be Cloudflare secrets since the published-to-web URLs aren't
 sensitive.
 
+### Unconfirmed sign-up cleanup
+
+Sign-ups who never confirm their email are reminded once, two days after the
+confirmation email, and deleted five days after the reminder. This is what the
+privacy notice promises, so set it up before you take real sign-ups:
+
+1. Run `supabase/confirm_reminder.sql` (step 4 above).
+2. Deploy `workers/cleanup-cron` as a Cloudflare Worker (dashboard, or
+   `npx wrangler deploy` from that folder). It calls `/api/unconfirmed-cleanup`
+   once a day at 10:00 UTC, using two settings on the Worker: the
+   `CLEANUP_CRON_SECRET` secret (same value as in the table above) and a
+   `SITE_BASE_URL` variable set to your site's address.
+3. For manual runs, set the GitHub Actions variable `SITE_BASE_URL` and the
+   secret `AGENT_INGEST_SECRET`, then run the "Unconfirmed sign-up cleanup"
+   workflow from the Actions tab. It previews by default; untick the input to
+   actually send reminders and delete.
+
 ## 8. Deploy
+
+The site deploys from the repo root, so every file would otherwise be public.
+The route files under `functions/` (`docs/`, `supabase/`, `lib/`, `scripts/`,
+`.github/`, `.claude/` and others) stop those folders being served. Keep them
+when you copy the repo, and check after your first deploy that
+`https://<your-site>/supabase/members.sql` returns the homepage, not the file.
 
 1. In Cloudflare Pages, create a project connected to the new GitHub repo.
    Build command: `npm run build` (runs `scripts/fetch-data.js`). Output

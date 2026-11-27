@@ -46,6 +46,15 @@ ADMIN_EMAIL=contact@aisafetyvoteralliance.co.uk
 # trigger a build. If unset, the button reports that redeploy isn't configured.
 CF_DEPLOY_HOOK_URL=
 
+# --- Unconfirmed sign-up cleanup (see SETUP.md, "Unconfirmed sign-up cleanup") ---
+# Same value as the CLEANUP_CRON_SECRET set on the Cloudflare Worker in
+# workers/cleanup-cron. Lets that daily job call /api/unconfirmed-cleanup and
+# nothing else.
+CLEANUP_CRON_SECRET=
+# IANA time zone for the deadline date printed in reminder emails, e.g.
+# Europe/Dublin. Defaults to UTC if unset.
+SITE_TIME_ZONE=
+
 # NOTE: confirmed ratings are overlaid onto the scorecard/map at RUNTIME by
 # /api/current-ratings (which uses SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY above),
 # so no extra Cloudflare variable is needed for the live site. scripts/fetch-data.js
