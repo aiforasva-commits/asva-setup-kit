@@ -78,6 +78,7 @@ body{ font-family:'DM Sans',system-ui,-apple-system,sans-serif; background:var(-
 .sitenav-links a:hover, .sitenav-links a.active{ background:#CC1133; color:#fff !important; }
 .sitenav-sep{ color:var(--border); font-weight:400; }
 .sitenav-welcome{ display:none; }   /* mobile hamburger only (shown in the media query below) */
+.sitenav-share-item{ display:none; }   /* hamburger only: the bar has the share icon, and no room for it */
 /* Share link: a logo-height icon pinned to the far right of the nav, in the
    ASVA logo's dark blue (#0b2e42). Its container (.sitenav-right) mirrors the
    brand's flex:1 so the link group still sits at the true page centre. Hover —
@@ -89,6 +90,34 @@ body{ font-family:'DM Sans',system-ui,-apple-system,sans-serif; background:var(-
 .sitenav-share-link{ display:inline-flex; align-items:center; justify-content:center; color:var(--sitenav-share-ink, #0b2e42); padding:0; border-radius:10px; text-decoration:none; transition:background .15s, color .15s; }
 .sitenav-share-link:hover{ background:#CC1133; color:#fff; }
 .sitenav-share-icon{ display:block; width:52px; height:52px; }
+/* Share menu: the share icon opens this small menu (share-menu.js) — share
+   sheet on phones, copy link, or the full share page. */
+.sitenav-right{ position:relative; }
+.sitenav-share-link.is-open{ background:#CC1133; color:#fff; }
+.share-menu{
+  position:absolute; top:calc(100% + 10px); right:0; z-index:200;
+  min-width:250px; max-width:calc(100vw - 24px);
+  background:var(--panel); color:var(--ink);
+  border:1px solid var(--border); border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.08);
+  padding:6px; display:flex; flex-direction:column; gap:2px;
+}
+.share-menu[hidden]{ display:none; }
+.share-menu-item{
+  display:flex; align-items:center; gap:12px; width:100%;
+  padding:11px 12px; border:none; border-radius:8px; background:none;
+  font:inherit; font-size:15px; font-weight:500; color:var(--ink);
+  text-align:left; text-decoration:none; cursor:pointer;
+}
+.share-menu-item:hover, .share-menu-item:focus-visible{ background:var(--panel-2); outline:none; }
+.share-menu-ic{ flex:0 0 auto; display:flex; color:var(--sitenav-share-ink, #0b2e42); }
+.share-menu-ic svg{ width:20px; height:20px; display:block; }
+.share-menu-label{ min-width:0; overflow-wrap:anywhere; }
+.share-menu-item.is-done .share-menu-ic{ color:#2D8A4E; }
+@media(max-width:700px){
+  .share-menu{ top:calc(100% + 14px); right:-4px; }
+  .share-menu-item{ padding:13px 12px; font-size:16px; }
+}
 /* Dark-mode toggle base (sized/positioned per context — see .sitefooter
    below, where it actually lives). Shows a sun (click to go dark) or a moon
    (click to go light) depending on the theme actually in effect —
@@ -124,7 +153,10 @@ body{ font-family:'DM Sans',system-ui,-apple-system,sans-serif; background:var(-
   .sitenav-current{ display:block; text-align:center; }
   .sitenav-toggle{ display:flex; justify-content:flex-end; align-items:center; }
   .sitenav-links{
-    display:none;
+    display:flex;
+    /* Closed: faded out just above its spot; .open eases it down into view
+       (see the Motion section). */
+    opacity:0; visibility:hidden; transform:translateY(-8px); pointer-events:none;
     position:absolute; top:100%; left:0; right:0;
     flex-direction:column; align-items:stretch; justify-content:flex-start;
     gap:2px; padding:8px 12px 14px;
@@ -132,9 +164,9 @@ body{ font-family:'DM Sans',system-ui,-apple-system,sans-serif; background:var(-
     box-shadow:0 10px 20px rgba(0,0,0,.10);
     font-size:16px;
   }
-  .sitenav.open .sitenav-links{ display:flex; }
-  .sitenav-links a{ padding:12px 12px; border-radius:8px; white-space:normal; }
-  .sitenav-welcome{ display:block; }
+  .sitenav.open .sitenav-links{ opacity:1; visibility:visible; transform:none; pointer-events:auto; }
+  .sitenav-links a{ padding:12px 12px; border-radius:8px; white-space:normal; text-align:center; }
+  .sitenav-welcome, .sitenav-share-item{ display:block; }
   .sitenav-sep{ display:none; }
 }
 
@@ -143,6 +175,19 @@ body{ font-family:'DM Sans',system-ui,-apple-system,sans-serif; background:var(-
 .sitefooter a{ color:var(--muted); text-decoration:underline; }
 .sitefooter a:hover{ color:var(--ink); }
 .sitefooter .sep{ margin:0 10px; color:var(--border); }
+/* Footer links ("Email us at: <address>", privacy notice): one row with the
+   gap between the two at the centre of the page; stacked and centred on
+   narrow screens, where the email is too long for half the width. */
+.sitefooter-links{ display:grid; grid-template-columns:1fr 1fr; gap:6px 24px; width:100%; }
+.sitefooter-links > :first-child{ justify-self:end; white-space:nowrap; }
+.sitefooter-links > :last-child{ justify-self:start; }
+@media (max-width:680px){
+  .sitefooter-links{ grid-template-columns:1fr; }
+  .sitefooter-links > :first-child, .sitefooter-links > :last-child{ justify-self:center; }
+}
+}
+}
+}
 /* Dark-mode toggle, on its own line below the footer links. */
 .sitefooter .theme-toggle{ width:32px; height:32px; }
 
@@ -399,13 +444,15 @@ body.page-scorecard{
   .card.open .chevron{ transform:rotate(180deg); }
 
   /* ── Expanded section ── */
-  .card-expanded{
-    display:none;
+  /* Slides open: the grid row eases 0fr -> 1fr (see the Motion section). */
+  .card-expanded{ display:grid; grid-template-rows:0fr; visibility:hidden; }
+  .card.open .card-expanded{ grid-template-rows:1fr; visibility:visible; }
+  .card-expanded-clip{ overflow:hidden; min-height:0; }
+  .card-expanded-body{
     padding:16px 20px;
     background:var(--panel);
     border-top:1px solid var(--border);
   }
-  .card.open .card-expanded{ display:block; }
   .expanded-meta{
     font-size:12px; color:var(--muted); margin-bottom:12px;
     display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;
@@ -444,6 +491,22 @@ body.page-scorecard{
   /* Keep the search prompt fully visible on narrow phones */
   @media(max-width:400px){
     #constituencySearch::placeholder{ font-size:13px; }
+  }
+  /* Small phones: the four-column card row leaves the name and bullets only a
+     few characters wide, so stack the party under them (grade strip stays on
+     the left), trim the nested sheet padding, and let the share button drop
+     below the constituency name rather than squeezing it. */
+  @media(max-width:480px){
+    .sheetWrap{ padding:8px; }
+    .sheet{ padding:14px 12px; }
+    .header{ flex-wrap:wrap; }
+    .titleBlock{ flex:1 1 180px; }
+    .card-summary{ display:grid; grid-template-columns:52px 1fr; }
+    .leftStrip{ width:auto; grid-row:1 / span 2; display:flex; align-items:center; justify-content:center; }
+    .pill{ width:40px; height:40px; border-radius:20px; font-size:16px; }
+    .middle{ padding:12px; }
+    .right{ width:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; padding:8px 12px; border-left:none; border-top:1px solid var(--border); }
+    .chevron{ margin-top:0; }
   }
 }
 
@@ -514,13 +577,17 @@ body.page-pledge{
   .lookup-btn{ padding:10px 14px; background:var(--ink); color:#fff; border:none; border-radius:12px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; white-space:nowrap; transition:background .15s; flex-shrink:0; }
   .lookup-btn:hover{ background:#444; }
   .lookup-btn:disabled{ background:#aaa; cursor:not-allowed; }
-  .constituency-detected{ margin-top:8px; padding:8px 12px; background:#fff5f5; border:1px solid #f0b8c0; border-radius:10px; font-size:20px; color:#a50f27; font-weight:600; display:none; align-items:center; justify-content:center; gap:6px; }
-  .constituency-detected.show{ display:flex; }
+  .constituency-detected{ margin-top:0; padding:0 12px; background:#fff5f5; border:1px solid #f0b8c0; border-radius:10px; font-size:20px; color:#a50f27; font-weight:600; display:flex; overflow:hidden; max-height:0; opacity:0; border-width:0; visibility:hidden; align-items:center; justify-content:center; gap:6px; }
+  .constituency-detected.show{ margin-top:4px; padding:8px 12px; max-height:160px; opacity:1; border-width:1px; visibility:visible; }
 
   /* ── Radio cards ── */
   .radio-group{ display:flex; flex-direction:column; gap:8px; }
   .radio-card{ display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border:2px solid var(--line); border-radius:14px; cursor:pointer; transition:border-color .15s, background .15s; }
   .radio-card:hover{ background:#fff5f5; border-color:#e8a0a8; }
+  .radio-card[hidden]{ display:none; }
+  .softer-pledge-link{ display:block; margin:12px auto 0; padding:6px 4px; background:none; border:0; font:inherit; font-size:15px; color:var(--muted); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .softer-pledge-link:hover{ color:var(--ink); }
+  .softer-pledge-link[hidden]{ display:none; }
   .radio-card:has(input:checked){ border-color:var(--accent); background:#fce4e4; }
   .radio-card input[type="radio"]{ width:18px; height:18px; accent-color:var(--accent-dark); flex-shrink:0; cursor:pointer; margin-top:2px; }
   .radio-card-text{ flex:1; min-width:0; }
@@ -554,8 +621,35 @@ body.page-pledge{
   .btn-secondary:disabled{ background:#aaa; cursor:not-allowed; transform:none; }
 
   /* ── Validation / Toast / Spinner / Success ── */
-  .field-error{ font-size:12px; color:var(--F); margin-top:4px; display:none; }
-  .field-error.show{ display:block; }
+  .field-error{ font-size:12px; color:var(--F); margin-top:0; display:block; overflow:hidden; max-height:0; opacity:0; visibility:hidden; }
+  .field-note{ font-size:12px; color:var(--muted); margin-top:4px; text-align:center; }
+  .field:has(.field-note){ margin-bottom:0; }
+  .form-section:has(.field-note){ padding-bottom:12px; }
+  /* Pledge options: a small blue circled-i info button in each card's top-right corner. */
+  .radio-card:has(.pledge-info){ position:relative; padding-right:34px; }
+  .pledge-info{ position:absolute; top:4px; right:4px; }
+  .pledge-info-btn{
+    border:none; background:none; padding:6px; margin:0; line-height:0;
+    color:#1a6fc4; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .pledge-info-btn .pi-i{ display:block; }
+  .pledge-info-btn:focus-visible{ outline:2px solid #1a6fc4; outline-offset:2px; border-radius:50%; }
+  .radio-card:has(.pledge-info-btn){ -webkit-tap-highlight-color:transparent; }
+  .pledge-info-popup{ display:none; }
+  .pledge-info-tip{
+    display:none; position:fixed; background:#111; color:#fff; border-radius:8px;
+    padding:12px 14px; width:260px; max-width:calc(100vw - 16px); font-size:0.85rem; line-height:1.6;
+    box-shadow:0 4px 16px rgba(0,0,0,.35); z-index:9999; pointer-events:none;
+  }
+  .pledge-info-tip span{ display:block; }
+  .pledge-info-tip span + span{ margin-top:8px; }
+  .field-error.show{ margin-top:var(--err-gap, 4px); max-height:120px; opacity:1; visibility:visible; }
+  /* Pledge form: "Did you mean …@gmail.com?" under the email field. */
+  .email-suggest{ font-size:13px; margin-top:6px; padding:8px 10px; border-radius:10px; background:var(--panel-2); border:1px solid var(--border); line-height:1.7; }
+  .email-suggest[hidden]{ display:none; }
+  .email-suggest button{ font:inherit; cursor:pointer; border:none; background:none; padding:0; }
+  .email-suggest-use{ color:#1a6ef5; font-weight:700; text-decoration:underline; word-break:break-all; }
+  .email-suggest-keep{ color:var(--muted); margin-left:8px; text-decoration:underline; }
   /* Hidden with visibility as well as the slide-off transform: the transform
      alone can leave the empty toast peeking above the bottom edge on mobile,
      where the bottom anchor is raised (below) to clear the browser toolbar but
@@ -602,7 +696,7 @@ body.page-pledge{
     background:rgba(0,0,0,.55); z-index:200;
     overflow-y:auto; padding:24px 16px;
   }
-  .modal-overlay.show{ display:flex; align-items:flex-start; justify-content:center; }
+  .modal-overlay.show{ display:flex; align-items:flex-start; justify-content:center; opacity:1; }
   .modal-box{
     background:var(--panel); border-radius:16px;
     max-width:660px; width:100%; margin:auto;
@@ -711,8 +805,10 @@ body.page-map{
     background:#1a1a2e;
     color:#fff;
   }
-  .toggle-group button:not(:last-child){
-    border-right:1px solid var(--border);
+  /* Divider between visible buttons (a hidden button leaves no stray line). */
+  .toggle-group button[hidden]{ display:none; }
+  .toggle-group button + button{
+    border-left:1px solid var(--border);
   }
   #search-box{
     flex:1;
@@ -850,6 +946,11 @@ body.page-map{
   #hex-svg polygon:hover{ opacity:0.75; stroke-width:1.5; stroke:#fff; }
   #hex-svg polygon.highlighted{ stroke:#ffeb3b !important; stroke-width:2.5 !important; opacity:1 !important; }
   #hex-svg polygon.dimmed{ opacity:0.25; }
+  /* Touch scrub (press, hold, drag): ring the hex under the finger, and stop
+     iOS/Android treating the long press as text selection or a callout. */
+  #hex-svg{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  #hex-svg polygon.scrub-current,
+  #hex-svg polygon.hover-ring{ stroke:#ffeb3b !important; stroke-width:2.5 !important; opacity:1 !important; }
   /* Thin black edge for coloured hexes in the blue–yellow palette, so grade
      tiles read consistently and pale ones don't fade into the background.
      Placed after :hover so the outline persists on hover; .highlighted keeps
@@ -913,87 +1014,6 @@ body.page-map{
     width:280px;
     flex-shrink:0;
   }
-  .info-card{
-    background:var(--panel);
-    border-radius:16px;
-    border:1px solid var(--line);
-    box-shadow:0 6px 18px rgba(0,0,0,.06);
-    padding:20px;
-    min-height:200px;
-  }
-  .info-card .placeholder{
-    color:var(--muted);
-    font-size:0.9rem;
-    text-align:center;
-    padding-top:40px;
-  }
-  .info-card h3{
-    font-size:1.15rem;
-    font-weight:700;
-    margin-bottom:14px;
-    color:var(--ink);
-    line-height:1.3;
-  }
-  .info-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:baseline;
-    margin-bottom:12px;
-    font-size:1rem;
-    gap:8px;
-  }
-  .info-label{ color:var(--ink); flex-shrink:0; font-weight:600; }
-  .info-value{ font-weight:700; text-align:right; }
-  .party-dot{
-    display:inline-block;
-    width:10px;
-    height:10px;
-    border-radius:50%;
-    margin-right:5px;
-    vertical-align:middle;
-  }
-  .grade-badge{
-    display:inline-block;
-    padding:1px 8px;
-    border-radius:4px;
-    font-weight:700;
-    font-size:0.85rem;
-  }
-  .info-card .scorecard-link,
-  .map-info-mobile .scorecard-link{
-    display:block;
-    margin-top:14px;
-    padding:7px 0;
-    text-align:center;
-    border:1px solid #7c6af7;
-    border-radius:6px;
-    color:#7c6af7;
-    text-decoration:none;
-    font-size:0.82rem;
-    font-weight:600;
-    transition:background .15s, color .15s;
-  }
-  .info-card .scorecard-link:hover,
-  .map-info-mobile .scorecard-link:hover{
-    background:#7c6af7;
-    color:#fff;
-  }
-  /* The mobile scorecard link stays laid out but invisible until a constituency
-     is picked, so revealing it never shifts the map below. */
-  .map-info-mobile .scorecard-link{ visibility:hidden; }
-  .map-info-mobile.has-selection .scorecard-link{ visibility:visible; }
-
-  /* ── Mobile-only selected-constituency details (under the search bar) ──
-     Hidden on desktop, where the side info-card is used instead. Shown and
-     populated on mobile by the map's fillMobileInfo(). */
-  .map-info-mobile{ display:none; }
-  .map-info-mobile h3{
-    font-size:1.15rem;
-    font-weight:700;
-    margin-bottom:14px;
-    color:var(--ink);
-    line-height:1.3;
-  }
 
   /* ── Legend ── */
   .legend{
@@ -1011,6 +1031,20 @@ body.page-map{
   .legend-subtitle-muted{ color:var(--muted); }
   .legend-items{ display:flex; flex-direction:column; gap:10px; }
   .legend-item{ display:flex; align-items:center; gap:10px; font-size:0.95rem; font-weight:600; color:var(--ink); }
+  /* Seats per grade, right-aligned. */
+  .legend-count{ margin-left:auto; padding-left:12px; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  /* On desktop-sized screens a row's count slides in from the right while
+     it's hovered, keeping the key calm (a tap counts as hover on tablets).
+     Phones always show it. Keyed to width, not hover/pointer media queries,
+     which some touchscreen laptops misreport as having no mouse. */
+  @media (min-width:701px){
+    .legend-item{ overflow:hidden; }
+    .legend-count{ transform:translateX(calc(100% + 16px)); opacity:0; transition:transform .25s ease, opacity .2s ease; }
+    .legend-item:hover .legend-count, .legend-item.is-tapped .legend-count{ transform:none; opacity:1; }
+  }
+  @media (min-width:701px) and (prefers-reduced-motion:reduce){
+    .legend-count{ transform:none; transition:opacity .2s ease; }
+  }
   .legend-separator{ border:none; border-top:1px solid var(--border); margin:2px 0; }
   /* "Newest member" key chevron — pulses in step with the map marker (1.8s)
      so the legend entry and the tile on the map read as the same thing. */
@@ -1020,6 +1054,96 @@ body.page-map{
   }
   .legend-info{ position:relative; margin-top:12px; text-align:center; }
   .legend-info-link{ font-size:0.8rem; text-decoration:none; cursor:pointer; color:#1a6fc4; user-select:none; }
+
+  /* ── Target View (ranked marginal seats, shown in place of the map) ── */
+  .target-container{
+    flex:1; min-width:0;
+    background:var(--panel);
+    border-radius:16px;
+    border:1px solid var(--line);
+    box-shadow:0 6px 18px rgba(0,0,0,.06);
+    padding:20px;
+  }
+  .target-container[hidden], .map-container[hidden]{ display:none; }
+  .target-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .target-empty{ color:var(--muted); font-size:0.9rem; }
+  .target-row{
+    display:flex; width:100%; text-align:left;
+    font:inherit; color:var(--ink);
+    background:var(--panel-2); border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px; cursor:pointer;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  /* Hover and selection use the site's red accent, as on the pledge page's
+     option cards and the share buttons. */
+  .target-row:hover{ border-color:#e8a0a8; background:#fff5f5; }
+  /* Slides open under the selected seat's card: the grid row eases from 0fr
+     to 1fr, so the seats below move down smoothly. Hidden (and out of the tab
+     order) once closed. */
+  .target-reveal{
+    display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden;
+    transition:grid-template-rows .28s ease, opacity .2s ease, visibility 0s linear .28s;
+  }
+  .target-reveal.open{
+    grid-template-rows:1fr; opacity:1; visibility:visible;
+    transition:grid-template-rows .28s ease, opacity .25s ease .05s, visibility 0s;
+  }
+  .target-reveal > div{ overflow:hidden; min-height:0; padding-top:8px; }
+  .target-reveal:not(.open) > div{ padding-top:0; transition:padding-top .28s ease; }
+  .target-reveal.open > div{ transition:padding-top .28s ease; }
+  @media (prefers-reduced-motion: reduce){
+    .target-reveal, .target-reveal.open, .target-reveal > div{ transition:none; }
+  }
+  .target-scorecard-btn{
+    display:block; padding:9px 12px;
+    border-radius:12px; background:#CC1133; color:#fff;
+    font-size:0.9rem; font-weight:700; text-align:center; text-decoration:none;
+  }
+  .target-scorecard-btn:hover{ background:#a50f27; color:#fff; }
+  .target-row:focus-visible{ outline:2px solid #CC1133; outline-offset:2px; }
+  .target-row.selected{ border-color:#CC1133; background:#fff5f5; box-shadow:0 0 0 2px rgba(204,17,51,.2); }
+  .target-row{ gap:16px; align-items:center; }
+  /* MP portrait with the share cards' hexagon grade badge on its corner. */
+  .target-face{ position:relative; flex-shrink:0; width:76px; height:76px; }
+  .target-photo{
+    position:absolute; inset:0; border-radius:50%; overflow:hidden;
+    background:#0c2d41; border:3px solid #0c2d41;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .target-photo img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .target-initials{ color:#fff; font-weight:700; font-size:1.4rem; }
+  .target-grade{ position:absolute; right:-12px; bottom:-8px; width:42px; height:42px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .target-grade text{ fill:#fff; font-family:'DM Serif Display',serif; }
+  .target-body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; padding-left:4px; }
+  .target-top{ display:flex; flex-direction:column; gap:1px; margin-bottom:4px; }
+  .target-name{ font-family:'DM Serif Display',serif; font-weight:400; font-size:1.35rem; line-height:1.15; }
+  .target-mp{ font-size:0.9rem; color:var(--muted); font-weight:600; }
+  .target-word{ white-space:nowrap; text-transform:uppercase; letter-spacing:.04em; font-size:0.8rem; font-weight:700; color:var(--ink); }
+  /* Mini UK locator on the right of each seat. */
+  .target-locator{ flex-shrink:0; width:62px; height:88px; }
+  .target-locator .loc-base{ fill:var(--muted); opacity:.4; }
+  .target-locator .loc-ring{ fill:rgba(204,17,51,.18); stroke:#CC1133; stroke-width:16; }
+  .target-locator .loc-seat{ fill:#CC1133; stroke:#CC1133; stroke-width:14; }
+  .target-bar-label{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; font-size:0.85rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .target-bar-label strong{ color:var(--ink); }
+  /* One bar per seat: the grey track is the majority, filled from the left
+     as members join (green once members reach the majority). */
+  .target-track{ display:block; height:16px; border-radius:8px; background:#8a8a99; overflow:hidden; }
+  .legend[hidden]{ display:none; }
+  .target-bar{ display:block; height:100%; border-radius:8px; }
+  .target-bar-members{ background:#2d5fc0; }
+  /* Keep a non-zero member count visible even when it's a tiny share. */
+  .target-bar-members.nonzero{ min-width:4px; }
+  .target-bar-members.over{ background:#2e9e5b; }
+  @media (max-width:700px){
+    .target-container{ padding:14px; }
+    .target-row{ padding:12px; gap:12px; }
+    .target-face{ width:56px; height:56px; }
+    .target-initials{ font-size:1.05rem; }
+    .target-grade{ width:32px; height:32px; right:-9px; bottom:-6px; }
+    .target-name{ font-size:1.15rem; }
+    .target-locator{ width:44px; height:62px; }
+  }
   .legend-info-popup{
     display:none; position:absolute; bottom:calc(100% + 6px); left:0;
     background:#111; color:#fff; border-radius:8px;
@@ -1046,6 +1170,19 @@ body.page-map{
     line-height:1.5;
   }
   #tooltip strong{ display:block; }
+  /* A pinned pop-up (tap, or click on desktop) carries a link, so it must take clicks. */
+  #tooltip.is-pinned{ pointer-events:auto; }
+  /* "Grade A" etc. on a pill in that grade's colour, like the scorecard badge. */
+  .tip-grade{
+    display:inline-block; padding:0 6px; border-radius:4px;
+    font-weight:700; line-height:1.45;
+  }
+  .tip-scorecard-btn{
+    display:block; margin-top:7px; padding:5px 10px;
+    border-radius:6px; background:#CC1133; color:#fff;
+    font-size:0.74rem; font-weight:700; text-align:center; text-decoration:none;
+  }
+  .tip-scorecard-btn:hover{ background:#a50f27; }
   /* Accent pill flagging the most-recent-signup constituency in the tooltip. */
   .tip-latest-badge{
     display:inline-block; margin-bottom:5px; padding:1px 7px;
@@ -1072,18 +1209,6 @@ body.page-map{
     /* Candidate/Member toggle spans the full width, each button taking half. */
     .toggle-group{ width:100%; }
     .toggle-group button{ flex:1; }
-
-    /* Show the details under the search bar and drop the now-redundant side
-       card (the legend stays in the info-panel below the map). */
-    .map-info-mobile{
-      display:block;
-      margin-top:16px;
-      padding-top:16px;
-      border-top:1px solid var(--line);
-      text-align:left;
-    }
-    .map-info-mobile .info-row{ margin-bottom:12px; }
-    .info-panel .info-card{ display:none; }
   }
 }
 
@@ -1095,7 +1220,7 @@ body.page-founding{
 
   /* ── Hero (logo hard-coded in HTML with reserved height to avoid layout shift) ── */
   .fs-hero{ text-align:center; margin-bottom:48px; }
-  .fs-hero-logo{ height:150px; width:auto; display:block; margin:40px auto 0; }
+  .fs-hero-logo{ height:auto; max-height:150px; width:auto; max-width:100%; display:block; margin:40px auto 0; }
   .fs-hero-logo-fallback{ font-weight:900; font-size:48px; }
   /* Dark mode now has its own recoloured, transparent logo art (see the
      dark-mode overrides section below) instead of pinning this card to a
@@ -1251,14 +1376,23 @@ body.page-about{
   .about-content th, .about-content td{ border:1px solid var(--line); padding:10px 14px; text-align:left; vertical-align:top; color:var(--muted); line-height:1.5; }
   .about-content th{ background:#f6f6f6; color:var(--ink); font-weight:700; }
   .about-content td:first-child{ white-space:nowrap; font-weight:700; color:var(--ink); }
+  /* Contributors: one row (two per row on phones, odd one out centred), shuffled on each visit by about.html */
+  .contributors{ --cols:4; --gap:24px; display:flex; flex-wrap:wrap; justify-content:center; gap:var(--gap); margin:20px 0 0; }
+  .contributor{ flex:0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width:0; margin:0; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .contributor img{ display:block; width:100%; max-width:160px; height:auto; aspect-ratio:1; border-radius:50%; object-fit:cover; border:3px solid var(--line); }
+  .contributor figcaption{ margin-top:12px; font-family:'DM Serif Display',serif; font-size:22px; line-height:1.2; color:var(--ink); }
+  .contributor figcaption span{ display:block; white-space:nowrap; }
   @media(max-width:600px){
     .about-content{ padding:28px 24px 40px; }
+    .contributors{ --cols:3; --gap:12px; row-gap:20px; }
+    .contributor figcaption{ margin-top:8px; font-size:15px; }
     .about-content h1{ font-size:28px; }
     .about-content h2{ font-size:22px; }
     .about-content p, .about-content li{ font-size:16px; }
     .about-content table{ font-size:14px; }
     .about-content th, .about-content td{ padding:8px 10px; }
   }
+  @media(max-width:360px){ .contributor figcaption{ font-size:13px; } }
 }
 
 
@@ -1376,6 +1510,17 @@ body.page-concern{
     .path-back span.lbl{ display:none; }
     .action-rect{ grid-template-columns:1fr; padding:16px; }
   }
+  /* Small phones: give the slider more width, and put the dots in the row's
+     flow so they sit between Back and Next instead of under the Next button. */
+  @media(max-width:400px){
+    .concern-content{ padding:24px 16px 32px; }
+    .path{ padding:4px 0 20px; }
+    .path-step{ padding:20px 16px; }
+    .path-nav{ justify-content:space-between; }
+    .path-dots{ position:static; transform:none; }
+    .path-next{ margin-left:0; }
+    .path-cta-row a.btn{ text-align:center; }
+  }
 }
 
 
@@ -1389,6 +1534,10 @@ body.page-confirmed{
   .confirm-card{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:28px 40px 60px; box-shadow:0 6px 18px rgba(0,0,0,.06); text-align:center; }
   .confirm-card h1{ font-family:'DM Serif Display',serif; font-size:68px; font-weight:400; line-height:1.1; margin-bottom:20px; }
   .confirm-card p{ color:var(--muted); font-size:20px; line-height:1.6; margin-bottom:16px; }
+  /* 50% more line-height than the default above, so the gap between the two
+     lines of the confirmation message ("...AI Safety Voter." / "Thank you
+     for...") reads as more deliberate. */
+  #confirmMsg{ line-height:1.8; }
   .confirm-card .btn-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
   .confirm-card a.btn{ display:inline-block; padding:13px 24px; background:#CC1133; color:#fff; border-radius:12px; font-weight:700; font-size:15px; text-decoration:none; transition:background .15s; }
   .confirm-card a.btn:hover{ background:#a50f27; }
@@ -1403,12 +1552,26 @@ body.page-confirmed{
      repeated here, scoped to this page, so the shared markup renders the same
      without altering the standalone share page. If you restyle the share
      buttons there, mirror the change here too. */
-  /* One line break under the "do even more" paragraph, then the share tools. */
   .confirm-share{ margin-top:6px; text-align:center; }
   .confirm-share h2{ font-family:'DM Serif Display',serif; font-size:26px; font-weight:400; line-height:1.2; margin:34px 0 20px; text-align:center; color:var(--ink); }
-  .confirm-share h2:first-child{ margin-top:10px; }
+  /* The section's lead heading — sized up, with a small red divider rule
+     echoing the one used on the cards themselves, so it reads as more of an
+     inviting call-to-action than a plain section label. */
+  .confirm-share h2:first-child{ margin-top:-3px; font-size:43.52px; display:inline-block; }
+  .confirm-share h2:first-child::after{ content:''; display:block; width:100%; height:2.4px; background:var(--accent); border-radius:1.6px; margin:11.2px auto 0; }
 
-  .share-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; max-width:660px; margin:0 auto; }
+  /* Collapsed by default — revealed by #shareToggleBtn below, see .is-open. */
+  .share-grid{ display:none; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; max-width:660px; margin:20px auto 0; }
+  .share-grid.is-open{ display:grid; }
+  .share-toggle-btn{
+    display:inline-flex; align-items:center; gap:10px; margin:20px auto 0; padding:14px 28px;
+    background:var(--accent); color:#fff; border:none; border-radius:14px;
+    font-size:16px; font-weight:700; font-family:inherit; cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  .share-toggle-btn:hover{ background:var(--accent-dark); transform:translateY(-1px); }
+  .share-toggle-btn .share-btn-ico{ display:flex; align-items:center; justify-content:center; width:20px; height:20px; color:#fff; }
+  .share-toggle-btn .share-btn-ico svg{ width:20px; height:20px; }
   .share-btn{
     display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 16px;
     border:2px solid var(--line); border-radius:14px; background:var(--panel);
@@ -1450,10 +1613,158 @@ body.page-confirmed{
 
   @media(max-width:600px){
     .confirm-share h2{ font-size:22px; }
+    .confirm-share h2:first-child{ font-size:28px; }
     .share-message{ font-size:15px; }
   }
 }
 
+/* Shareable card carousel (confirmed.html and share.html) — three portrait cards at
+   1080×1350 (a standard Instagram portrait-post crop), cycling with the
+   same interaction as the homepage's live MP showcase card: hover reveals
+   prev/next arrows (desktop), a tap on the
+   left/right edge of the card steps back/forward (mobile), auto-advances and
+   pauses on hover. Card art is drawn to <canvas> (not styled HTML) so the
+   exact same render can be exported as the downloadable/shareable image.
+   Written flat (not nested under body.page-confirmed like the rest of this
+   page's rules) because this page is disproportionately likely to be opened
+   in an email app's built-in browser/webview, and some of those lag behind
+   on CSS nesting support — losing this whole block silently would leave the
+   canvases unpositioned and full-size, stacking one after another instead of
+   overlapping as a carousel. */
+body.page-confirmed .sc-wrap, body.page-share .sc-wrap{ position:relative; width:95%; margin:0 auto 28px; }
+/* Narrow pill shape matching the homepage's .gc-nav exactly (width, radius,
+   offsets) — only height is set inline by fitNavButtons(), to 1/3 of the
+   card's rendered height (a CSS percentage height won't reliably resolve
+   here since .sc-wrap's own height isn't a definite value in this layout,
+   unlike the homepage's flex context). height:34px below is just the pre-JS
+   fallback, giving a plain circle until JS runs. */
+body.page-confirmed .sc-nav, body.page-share .sc-nav{ position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:34px; height:34px; border-radius:17px; background:#0b2e42; color:#fff; border:2px solid #fff; font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0 0 2px; box-shadow:0 4px 12px rgba(0,0,0,.28); opacity:0; transition:opacity .15s, background .15s; }
+body.page-confirmed .sc-wrap:hover .sc-nav, body.page-share .sc-wrap:hover .sc-nav{ opacity:1; }
+body.page-confirmed .sc-nav:hover, body.page-share .sc-nav:hover{ background:#123f5a; }
+body.page-confirmed .sc-prev, body.page-share .sc-prev{ left:-46px; }
+body.page-confirmed .sc-next, body.page-share .sc-next{ right:-46px; }
+body.page-confirmed .sc-card, body.page-share .sc-card{ position:relative; width:100%; aspect-ratio:1080/1350; border-radius:12px; overflow:hidden; box-shadow:0 14px 32px rgba(0,0,0,.26); background:#f7f3ea; }
+/* The cards are portrait everywhere; on desktop the card is sized to about
+   the height the old landscape card had (≈61% wide), not the full width. */
+@media(min-width:701px){
+  body.page-confirmed .sc-wrap, body.page-share .sc-wrap{ width:61%; }
+}
+/* The orientation toggle and Share button sit side by side, centred. */
+body.page-confirmed .sc-actions, body.page-share .sc-actions{ display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:20px; }
+body.page-confirmed .sc-actions .share-toggle-btn, body.page-share .sc-actions .share-toggle-btn{ margin:0; }
+body.page-confirmed .sc-orient-btn, body.page-share .sc-orient-btn{ background:#0b2e42; }
+body.page-confirmed .sc-orient-btn:hover, body.page-share .sc-orient-btn:hover{ background:#123f5a; }
+/* Narrow phones: a little tighter so both buttons share one row. */
+@media(max-width:700px){
+  body.page-confirmed .sc-actions, body.page-share .sc-actions{ gap:8px; }
+  body.page-confirmed .sc-actions .share-toggle-btn, body.page-share .sc-actions .share-toggle-btn{ padding:12px 16px; gap:8px; font-size:15px; }
+}
+body.page-confirmed .sc-canvas, body.page-share .sc-canvas{ position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity .5s ease; pointer-events:none; }
+body.page-confirmed .sc-canvas.is-active, body.page-share .sc-canvas.is-active{ opacity:1; pointer-events:auto; }
+/* Share page: a newly picked MP's card is loading. The previous MP's card
+   gives way to the shimmering placeholder (same as the scorecard's), and the
+   share buttons pause until the new card is drawn. */
+body.page-share .sc-card.is-mp-loading #scCanvas1{ visibility:hidden; }
+body.page-share .sc-card.is-mp-loading .mpcard-skel{ display:flex; position:absolute; inset:0; flex-direction:column; overflow:hidden; background:#f4f1ec; }
+body.page-share #shareOptions.is-mp-loading :is(button, a):not(#scWrap *){ opacity:.45; pointer-events:none; transition:opacity .2s; }
+/* The link preview turns into its own placeholder: grey bars where the text
+   was, a grey block for the image, the same shimmer passing over. */
+body.page-share #shareOptions.is-mp-loading .so-preview{ position:relative; pointer-events:none; }
+body.page-share #shareOptions.is-mp-loading .so-preview :is(.so-ptext span, .so-pdom, .so-ptitle){ color:transparent; background:rgba(127,127,127,.18); border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+body.page-share #shareOptions.is-mp-loading .so-preview :is(.so-pdom, .so-ptitle){ display:table; }
+body.page-share #shareOptions.is-mp-loading .so-preview img{ object-position:0 -10000px; background:rgba(127,127,127,.18); }
+body.page-share #shareOptions.is-mp-loading .so-preview::after{ content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); background-size:250% 100%; animation:mpcardShimmer 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce){ body.page-share #shareOptions.is-mp-loading .so-preview::after{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ body.page-share .sc-card.is-mp-loading .mpcard-skel::after{ animation:none; } }
+@media(max-width:700px){
+  body.page-confirmed .sc-nav, body.page-share .sc-nav{ display:none; }
+}
+/* Share options overlay the card's lower portion when toggled open by
+   #shareToggleBtn (its click handler also calls stopAuto()/startAuto() so
+   the card doesn't change underneath the open panel). Anchored to
+   .sc-wrap so it lines up with whichever orientation — portrait or
+   landscape — is currently showing. Height is its own content's, uncapped,
+   so every option stays reachable without scrolling — on tall content
+   (mobile's narrower, 2-per-row layout) this can grow to cover most of
+   the card, which is fine: by the time someone's opening this they've
+   already seen the card and decided to share it. */
+body.page-confirmed .sc-wrap .share-grid, body.page-share .sc-wrap .share-grid{
+  position:absolute; left:0; right:0; bottom:0; z-index:4; margin:0; max-width:none;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; padding:16px;
+  background:rgba(11,46,66,.92); border-radius:0 0 12px 12px;
+}
+/* Open, the buttons wrap as equal-width rows with any left over centred on
+   the last: five a row of pills on the desktop card, and on the narrower
+   portrait card (phones, or desktop's "Mobile version") compact tiles with
+   the icon above the label, five a row on desktop and four on a phone, so
+   all ten platforms fit over the card. */
+body.page-confirmed .sc-wrap .share-grid.is-open, body.page-share .sc-wrap .share-grid.is-open{ display:flex; flex-wrap:wrap; justify-content:center; }
+body.page-confirmed .sc-wrap .share-grid .share-btn, body.page-share .sc-wrap .share-grid .share-btn{ flex:0 0 calc((100% - 32px)/5); width:auto; min-width:0; box-sizing:border-box; padding:12px 6px; gap:8px; font-size:15px; white-space:nowrap; }
+@media(max-width:700px){
+  body.page-confirmed .sc-wrap .share-grid.is-open, body.page-share .sc-wrap .share-grid.is-open{ gap:6px; padding:10px; }
+  body.page-confirmed .sc-wrap .share-grid .share-btn, body.page-share .sc-wrap .share-grid .share-btn{ flex-basis:calc((100% - 18px)/4); flex-direction:column; gap:3px; padding:7px 2px; font-size:11.5px; border-radius:12px; }
+}
+@media(max-width:380px){
+  body.page-confirmed .sc-wrap .share-grid .share-btn, body.page-share .sc-wrap .share-grid .share-btn{ font-size:10.5px; }
+  body.page-confirmed .sc-wrap .share-grid .share-btn .share-btn-ico, body.page-share .sc-wrap .share-grid .share-btn .share-btn-ico, body.page-confirmed .sc-wrap .share-grid .share-btn .share-btn-ico svg, body.page-share .sc-wrap .share-grid .share-btn .share-btn-ico svg{ width:22px; height:22px; }
+}
+
+
+/* The share page uses the same carousel and share controls (share-cards.js).
+   Its own .share-grid is otherwise a static grid, so collapse it into the
+   card overlay here, and give it the confirmation page's Share button and
+   section heading styles. */
+body.page-share .sc-wrap .share-grid{ display:none; }
+body.page-share .sc-wrap .share-grid.is-open{ display:flex; }
+body.page-share .share-toggle-btn{
+  display:inline-flex; align-items:center; gap:10px; padding:14px 28px;
+  background:var(--accent); color:#fff; border:none; border-radius:14px;
+  font-size:16px; font-weight:700; font-family:inherit; cursor:pointer;
+  transition:background .15s, transform .1s;
+}
+body.page-share .share-toggle-btn:hover{ background:var(--accent-dark); transform:translateY(-1px); }
+body.page-share .share-toggle-btn .share-btn-ico{ display:flex; align-items:center; justify-content:center; width:20px; height:20px; color:#fff; }
+body.page-share .share-toggle-btn .share-btn-ico svg{ width:20px; height:20px; }
+body.page-share .sc-actions{ margin-bottom:8px; }
+/* Desktop showing the portrait ("Mobile version") card: compact tiles, five a row. */
+@media(min-width:701px){
+  body.page-confirmed .sc-wrap.force-portrait .share-grid .share-btn, body.page-share .sc-wrap.force-portrait .share-grid .share-btn{ flex-direction:column; gap:4px; padding:9px 2px; font-size:13px; }
+}
+/* Share and confirmation pages: each pair of buttons (version toggle |
+   Share, Copy link | Copy message) sits either side of the page's centre
+   line — navy on the left, red on the right — rather than being centred as
+   a group. (.share-content / .confirm-share beat each page's own later
+   .share-actions rule.) */
+body.page-share .share-content .sc-actions, body.page-share .share-content .share-actions, body.page-confirmed .confirm-share .sc-actions, body.page-confirmed .confirm-share .share-actions{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; justify-content:stretch; }
+body.page-share .share-content .sc-actions > :first-child, body.page-share .share-content .share-actions > :first-child, body.page-confirmed .confirm-share .sc-actions > :first-child, body.page-confirmed .confirm-share .share-actions > :first-child{ justify-self:end; }
+body.page-share .share-content .sc-actions > :last-child, body.page-share .share-content .share-actions > :last-child, body.page-confirmed .confirm-share .sc-actions > :last-child, body.page-confirmed .confirm-share .share-actions > :last-child{ justify-self:start; }
+body.page-share .share-content .sc-actions .share-toggle-btn, body.page-share .share-content .share-actions .share-copy-btn, body.page-confirmed .confirm-share .sc-actions .share-toggle-btn, body.page-confirmed .confirm-share .share-actions .share-copy-btn{ white-space:nowrap; max-width:100%; box-sizing:border-box; }
+@media(max-width:420px){
+  body.page-share .share-content .sc-actions, body.page-share .share-content .share-actions, body.page-confirmed .confirm-share .sc-actions, body.page-confirmed .confirm-share .share-actions{ gap:8px; }
+  body.page-share .share-content .sc-actions .share-toggle-btn, body.page-share .share-content .share-actions .share-copy-btn, body.page-confirmed .confirm-share .sc-actions .share-toggle-btn, body.page-confirmed .confirm-share .share-actions .share-copy-btn{ padding:12px; gap:6px; font-size:14px; }
+}
+/* A long share link (e.g. a constituency's scorecard URL) wraps inside the
+   message box instead of spilling out of it. */
+body.page-confirmed .share-message, body.page-share .share-message{ overflow-wrap:anywhere; }
+body.page-share .sc-orient-btn{ background:#0b2e42; }
+body.page-share .sc-orient-btn:hover{ background:#123f5a; }
+/* MP search above the carousel. */
+/* Just one line's gap between the intro and the search heading (the margin
+   plus both lines' own leading reads as one blank line). Needs .share-content
+   to beat the page's general h2 margin, which comes later in this file. */
+body.page-share .share-content .share-lead + h2{ margin-top:16px; }
+@media(max-width:600px){ body.page-share .share-content .share-lead + h2{ margin-top:12px; } }
+body.page-share .mp-search{ position:relative; max-width:520px; margin:0 auto; }
+body.page-share .mp-search input{ width:100%; box-sizing:border-box; padding:13px 16px; border:2px solid var(--line); border-radius:14px; font:inherit; font-size:16px; color:var(--ink); background:var(--panel); }
+body.page-share .mp-search input:focus{ outline:none; border-color:var(--accent); }
+body.page-share .mp-search-dropdown{ position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:6; max-height:300px; overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.16); text-align:left; }
+body.page-share .mp-search-item{ display:flex; justify-content:space-between; gap:12px; padding:10px 14px; font-size:15px; cursor:pointer; border-bottom:1px solid var(--line); }
+body.page-share .mp-search-item:last-child{ border-bottom:none; }
+body.page-share .mp-search-item span{ color:var(--muted); text-align:right; }
+body.page-share .mp-search-item:hover{ background:var(--panel-2); }
+body.page-share .mp-search-item.muted{ color:var(--muted); cursor:default; }
+body.page-share .mp-search-item.muted:hover{ background:none; }
+body.page-share .mp-search-status{ text-align:center; font-size:14px; color:var(--muted); min-height:1.4em; margin:10px auto 18px; max-width:620px; white-space:pre-line; }
 
 /* ===================== DATA PRIVACY — privacy.html (body.page-privacy) ===================== */
 body.page-privacy{
@@ -1482,6 +1793,18 @@ body.page-privacy{
 #shareX        .share-btn-ico{ color:#0f1419; }
 #shareFacebook .share-btn-ico{ color:#1877F2; }
 #shareLinkedIn .share-btn-ico{ color:#0A66C2; }
+#shareBluesky  .share-btn-ico{ color:#0085FF; }
+#shareThreads  .share-btn-ico{ color:#000; }
+#shareReddit   .share-btn-ico{ color:#FF4500; }
+/* Share image (phones, and desktops that can share files): the headline
+   option, full width across the top of the overlay and filled red. */
+body.page-confirmed .sc-wrap .share-grid .share-btn.share-btn-primary, body.page-share .sc-wrap .share-grid .share-btn.share-btn-primary{ grid-column:1 / -1; flex-basis:100%; background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; flex-direction:row; gap:8px; padding:11px 8px; font-size:15px; }
+body.page-confirmed .sc-wrap .share-grid .share-btn.share-btn-primary:hover, body.page-share .sc-wrap .share-grid .share-btn.share-btn-primary:hover{ background:var(--accent-dark); border-color:var(--accent-dark); }
+body.page-confirmed .sc-wrap .share-grid .share-btn.share-btn-primary .share-btn-ico, body.page-share .sc-wrap .share-grid .share-btn.share-btn-primary .share-btn-ico{ color:#fff; }
+body.page-confirmed .sc-wrap .share-grid .share-btn.copied, body.page-share .sc-wrap .share-grid .share-btn.copied{ border-color:#2D5A3D; }
+/* Desktop's note under the buttons that the card is copied for pasting. */
+body.page-confirmed .sc-wrap .share-hint, body.page-share .sc-wrap .share-hint{ grid-column:1 / -1; flex-basis:100%; margin:2px 0 0; font-size:13px; line-height:1.4; color:rgba(255,255,255,.85); text-align:center; }
+body.page-confirmed .sc-wrap .share-hint[hidden], body.page-share .sc-wrap .share-hint[hidden]{ display:none; }
 
 /* "Share this scorecard" button in the scorecard header — sits where the ASVA
    logo used to, as the header's right-hand item. The header is align-items:center,
@@ -1500,6 +1823,30 @@ body.page-scorecard .sc-share-btn svg{ width:16px; height:16px; fill:currentColo
 body.page-scorecard .sc-share-btn.copied{ background:#1f9d55; }
 /* An author display rule beats the UA [hidden] rule, so restore hiding explicitly. */
 body.page-scorecard .sc-share-btn[hidden]{ display:none; }
+
+/* "Sign the Pledge" box under a seat's cards (renderPledgeBox in
+   scorecard.html): the step after seeing the MP's grade. */
+body.page-scorecard .sc-pledge{
+  display:flex; align-items:center; justify-content:space-between; gap:14px 20px; flex-wrap:wrap;
+  margin:4px 0 6px; padding:18px 20px; border-radius:14px;
+  background:#0b2e42; color:#fff;
+}
+body.page-scorecard .sc-pledge[hidden]{ display:none; }
+body.page-scorecard .sc-pledge-text{ flex:1 1 260px; min-width:0; }
+body.page-scorecard .sc-pledge-head{ font-size:19px; font-weight:800; line-height:1.25; margin-bottom:4px; }
+body.page-scorecard .sc-pledge-sub{ font-size:15px; line-height:1.4; color:#cdd9e2; }
+body.page-scorecard .sc-pledge-sub span{ display:block; }
+body.page-scorecard .sc-pledge-btn{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  background:#CC1133; color:#fff; text-decoration:none; font-weight:700; font-size:16px;
+  padding:13px 26px; border-radius:10px; transition:background .15s;
+}
+body.page-scorecard .sc-pledge-btn:hover{ background:#e11b3b; }
+@media (max-width:600px){
+  body.page-scorecard .sc-pledge{ padding:16px; }
+  body.page-scorecard .sc-pledge-btn{ width:100%; }
+}
+
 
 
 /* ===================== SHARE ASVA — share.html (body.page-share) ===================== */
@@ -1616,20 +1963,50 @@ body.page-home .home-trust b{ color:#fff; font-weight:700; }
 
 /* "Your MP" card */
 body.page-home .home-gcard-wrap{ position:relative; min-width:0; }
+/* Loading placeholder: the card's own layout with shimmering bars in place of
+   the photo, name, constituency, grade and three bullets, shown from first
+   paint until the ratings arrive (same look as the MP share-card skeleton). */
+body.page-home .home-gcard-wrap.is-loading .gc-nav{ display:none; }
+body.page-home .home-gcard-wrap.is-loading .home-gcard::after{ content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(100deg, transparent 30%, var(--gc-shine) 50%, transparent 70%); background-size:250% 100%; animation:mpcardShimmer 1.4s linear infinite; }
+body.page-home .home-gcard-wrap.is-loading .gc-photo{ background:var(--gc-skel); border-color:transparent; }
+body.page-home .home-gcard-wrap.is-loading .gc-photo > *{ display:none; }
+body.page-home .home-gcard-wrap.is-loading .gc-name,
+body.page-home .home-gcard-wrap.is-loading .gc-const{ color:transparent; background:var(--gc-skel); border-radius:8px; }
+body.page-home .home-gcard-wrap.is-loading .gc-name{ width:62%; height:22px; }
+body.page-home .home-gcard-wrap.is-loading .gc-const{ width:42%; height:14px; margin-top:10px; }
+body.page-home .home-gcard-wrap.is-loading .gc-badge{ background:var(--gc-skel) !important; color:transparent; }
+body.page-home .home-gcard-wrap.is-loading .gc-bullets{ height:auto !important; min-height:96px; }
+body.page-home .home-gcard-wrap.is-loading .gc-bullets li{ color:transparent; height:14px; padding:0; border-radius:7px; background:var(--gc-skel); margin:4px 0; }
+body.page-home .home-gcard-wrap.is-loading .gc-bullets li::before{ content:none; }
+body.page-home .home-gcard-wrap.is-loading .gc-bullets li:nth-child(1){ width:92%; }
+body.page-home .home-gcard-wrap.is-loading .gc-bullets li:nth-child(2){ width:80%; }
+body.page-home .home-gcard-wrap.is-loading .gc-bullets li:nth-child(3){ width:86%; }
+body.page-home .home-gcard-wrap.is-loading .gc-link{ pointer-events:none; opacity:.5; }
+body.page-home .home-gcard{ --gc-skel:rgba(12,45,65,.1); --gc-shine:rgba(255,255,255,.35); }
+:root[data-theme="dark"] body.page-home .home-gcard{ --gc-skel:rgba(255,255,255,.09); --gc-shine:rgba(255,255,255,.05); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.page-home .home-gcard{ --gc-skel:rgba(255,255,255,.09); --gc-shine:rgba(255,255,255,.05); } }
+@media (prefers-reduced-motion: reduce){ body.page-home .home-gcard-wrap.is-loading .home-gcard::after{ animation:none; } }
 /* Prev/next controls sit just outside the card and reveal on hover (desktop). */
 body.page-home .gc-nav{ position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:34px; height:33.333%; border-radius:17px; background:#0b2e42; color:#fff; border:2px solid #fff; font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0 0 2px; box-shadow:0 4px 12px rgba(0,0,0,.28); opacity:0; transition:opacity .15s, background .15s; }
 body.page-home .home-gcard-wrap:hover .gc-nav{ opacity:1; }
 body.page-home .gc-nav:hover{ background:#123f5a; }
 body.page-home .gc-prev{ left:-46px; }
 body.page-home .gc-next{ right:-46px; }
-body.page-home .home-gcard{ width:100%; background:var(--panel); color:var(--ink); border-radius:18px; padding:24px; box-shadow:0 30px 60px rgba(0,0,0,.34); }
+body.page-home .home-gcard{ position:relative; width:100%; background:var(--panel); color:var(--ink); border-radius:18px; padding:24px; box-shadow:0 30px 60px rgba(0,0,0,.34); overflow:hidden; }   /* clips the contents as they're swiped */
 /* Only the contents crossfade on auto-advance; the white box stays put. */
 body.page-home .gc-fade{ transition:opacity .5s ease; }
 body.page-home .gc-fade.is-fading{ opacity:0; }
 body.page-home .home-gcard .gc-top{ display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--hline); padding-bottom:16px; }
 body.page-home .home-gcard .gc-who{ flex:1; min-width:0; }
 body.page-home .home-gcard .gc-name{ display:block; font-weight:700; font-size:22.5px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-body.page-home .home-gcard .gc-const{ display:block; color:var(--hmuted); font-weight:500; font-size:12.5px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Up to two lines; the top row keeps room for two either way, so the card
+   doesn't change height as it cycles between MPs. */
+body.page-home .home-gcard .gc-const{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; color:var(--hmuted); font-weight:500; font-size:12.5px; line-height:1.3; margin-top:4px; overflow:hidden; }
+body.page-home .home-gcard .gc-top{ min-height:80px; }   /* border-box: two constituency lines plus the 16px padding */
+/* The MP's portrait, a navy-ringed circle the badge's height, left of the name. */
+body.page-home .home-gcard .gc-photo{ flex:0 0 auto; width:52px; height:52px; border-radius:50%; overflow:hidden; border:2px solid #0b2e42; background:#0b2e42; box-sizing:border-box; display:flex; align-items:center; justify-content:center; }
+body.page-home .home-gcard .gc-photo img{ width:100%; height:100%; object-fit:cover; object-position:50% 20%; display:block; }
+body.page-home .home-gcard .gc-photo span{ color:#fff; font-weight:700; font-size:18px; }
 body.page-home .home-gcard .gc-badge{ margin-left:auto; flex:0 0 auto; width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-family:'DM Serif Display',serif; font-size:30px; color:#fff; }
 body.page-home .home-gcard .gc-bullets{ margin:16px 0 0; padding:0; list-style:none; min-height:82px; display:flex; flex-direction:column; justify-content:center; gap:8px; overflow:hidden; }
 /* Bullets wrap to at most two tight lines — a wrapped second line sits
@@ -1661,14 +2038,40 @@ body.page-home .home-scale-row .g b{ display:block; border-radius:9px; padding:1
 body.page-home .home-scale-row .g small{ display:block; margin-top:7px; font-size:11px; color:#9fb4c2; letter-spacing:.04em; }
 
 /* Constituency-map ("National Overview") sidebar */
-body.page-home .home-aside{ flex:0 0 320px; position:sticky; top:88px; }
+body.page-home .home-aside{ flex:0 0 320px; }
 body.page-home .home-mapmod{ background:var(--panel); border:1px solid var(--hline); border-radius:18px; overflow:hidden; box-shadow:0 20px 44px rgba(13,44,64,.12); }
 body.page-home .home-mapmod .mm-h{ padding:20px 20px 4px; text-align:center; }
 body.page-home .home-mapmod .mm-eye{ font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--red); }
 body.page-home .home-mapmod h3{ font-family:'DM Serif Display',serif; font-weight:400; font-size:21px; margin-top:9px; letter-spacing:-.015em; line-height:1.12; }
 body.page-home .home-mini{ padding:16px 20px 10px; display:flex; justify-content:center; }
 body.page-home .home-mini svg{ display:block; width:150px; height:auto; }
-body.page-home .home-mapmod .mm-desc{ padding:12px 20px 0; color:var(--hmuted); font-size:13.5px; }
+/* Live mini National Overview (index.html loadMiniMap). Fixed height so the
+   card doesn't jump when the map arrives. */
+/* Desktop: the card runs exactly as tall as the left column (its bottom level
+   with the navy grade box), and the map fills whatever room is left in it, up
+   to 5px in from each side, keeping its shape (the SVG letterboxes itself). */
+body.page-home .home-aside{ align-self:stretch; display:flex; flex-direction:column; }
+body.page-home .home-aside .home-mapmod{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
+body.page-home .home-mini.is-live{
+  display:block; flex:1 1 0; min-height:0; padding:0; text-decoration:none;
+  width:calc(100% - 10px); margin:12px auto 4px;
+}
+body.page-home .home-mini.is-live svg{ width:100%; height:100%; overflow:visible; }
+body.page-home .home-mini .mm-c{
+  transform-box:fill-box; transform-origin:center;
+  transition:fill .8s ease var(--d, 0ms);
+}
+/* Graded seats swell very slightly as they colour in. */
+body.page-home .home-mini svg.is-in .mm-g{ animation:mmHexPop .7s ease-in-out var(--d, 0ms) both; }
+@keyframes mmHexPop{ 0%{ transform:none; } 45%{ transform:scale(1.12); } 100%{ transform:none; } }
+body.page-home .home-mapmod .mm-stat{
+  padding:0 20px; text-align:center; font-size:13.5px; color:var(--hmuted);
+}
+body.page-home .home-mapmod .mm-stat{ margin-top:14px; }
+@media (prefers-reduced-motion: reduce){
+  body.page-home .home-mini .mm-c{ transition:none; }
+  body.page-home .home-mini svg.is-in .mm-g{ animation:none; }
+}
 body.page-home .home-mapmod .mm-leg{ padding:14px 20px 0; display:flex; align-items:center; justify-content:center; gap:8px; font-size:11px; color:var(--hmuted); }
 body.page-home .home-mapmod .mm-leg .lz{ display:flex; gap:3px; }
 body.page-home .home-mapmod .mm-leg .lz b{ width:12px; height:12px; border-radius:3px; display:block; }
@@ -1690,6 +2093,13 @@ body.page-home .home-close-band .home-btn-white:hover{ background:#ffe9ee; }
   body.page-home .home-hero p{ font-size:16px; }
   body.page-home .home-layout{ flex-direction:column; padding:40px 18px 4px; gap:22px; }
   body.page-home .home-aside{ position:static; order:-1; flex:1 1 auto; width:100%; }
+  /* Mini map as wide as the card allows on phones (capped for tablets); the
+     box keeps the map's shape so nothing jumps when it arrives. */
+  body.page-home .home-mini.is-live{
+    flex:none; height:auto; padding:0; width:calc((100% - 16px) * .95); max-width:494px;
+    margin:12px auto 4px; aspect-ratio:560.8 / 832.9;
+  }
+  body.page-home .home-mini.is-live svg{ width:100%; height:100%; }
   body.page-home .home-hiw h2{ font-size:25px; }
   body.page-home .home-scale-row{ gap:5px; }
   body.page-home .home-scale-row .g b{ font-size:17px; padding:9px 0; }
@@ -1735,6 +2145,8 @@ body.page-home .home-close-band .home-btn-white:hover{ background:#ffe9ee; }
      grades from fading into the light legend background) reads as
      nothing against a dark one, so it's just noise here. */
   html:not([data-theme="light"]) body.page-map .legend-swatch-outline{ stroke:none; }
+  html:not([data-theme="light"]) body.page-map .target-row:hover{ background:rgba(204,17,51,.10); border-color:rgba(204,17,51,.5); }
+  html:not([data-theme="light"]) body.page-map .target-row.selected{ background:rgba(204,17,51,.14); border-color:#CC1133; }
 }
 html[data-theme="dark"] body.page-home{ --hmuted:#9aa7b3; --hline:#33333f; }
 html[data-theme="dark"] body.page-concern{ --accent-tint:rgba(204,17,51,.14); }
@@ -1754,3 +2166,299 @@ html[data-theme="dark"] body.page-founding .fs-hero-logo-dark{ display:block; }
 html[data-theme="dark"] body.page-map #hex-svg polygon{ stroke:#000; }
 html[data-theme="dark"] body.page-map #hex-svg polygon:hover{ stroke:#000; }
 html[data-theme="dark"] body.page-map .legend-swatch-outline{ stroke:none; }
+html[data-theme="dark"] body.page-map .target-row:hover{ background:rgba(204,17,51,.10); border-color:rgba(204,17,51,.5); }
+html[data-theme="dark"] body.page-map .target-row.selected{ background:rgba(204,17,51,.14); border-color:#CC1133; }
+
+/* ── MP card pop-up + "View card" (scorecard.html) ── un-scoped like the
+   member-edit modal above. The pop-up shows the current MP's share card;
+   "View card" on their row opens it, and it opens by itself for people
+   arriving from a shared card's link. Buttons sit either side of the centre
+   line, navy then red, as on the share pages. ── */
+.mpcard-overlay{ display:none; position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.62); padding:20px 16px; overflow-y:auto; }
+.mpcard-overlay.show{ display:flex; align-items:center; justify-content:center; }
+.mpcard-box{ position:relative; margin:auto; outline:none; width:min(92vw, 440px, calc((100vh - 150px) * 0.8)); }
+.mpcard-landscape .mpcard-box{ width:min(92vw, 760px, calc((100vh - 150px) * 1.25)); }
+.mpcard-canvas{ display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 14px 44px rgba(0,0,0,.35); }
+.mpcard-close{
+  position:absolute; top:-14px; right:-14px; z-index:1; width:36px; height:36px; border-radius:50%;
+  border:none; background:#fff; color:#0b2e42; font-size:24px; line-height:1; cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+@media(max-width:520px){ .mpcard-close{ top:-12px; right:-6px; } }
+.mpcard-actions{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:16px; }
+.mpcard-btn{
+  border:none; border-radius:14px; padding:13px 20px; color:#fff; cursor:pointer;
+  font:inherit; font-size:16px; font-weight:700; white-space:nowrap; max-width:100%;
+  transition:background .15s, transform .1s;
+}
+.mpcard-btn:hover{ transform:translateY(-1px); }
+.mpcard-btn-evidence{ justify-self:end; background:#0b2e42; }
+.mpcard-btn-evidence:hover{ background:#123f5a; }
+.mpcard-btn-share{ justify-self:start; background:#CC1133; display:inline-flex; align-items:center; gap:8px; }
+.mpcard-btn-share:hover{ background:#a50f27; }
+.mpcard-btn-share svg{ width:18px; height:18px; flex:0 0 auto; }
+
+.mpcard-cardwrap{ position:relative; }
+/* The loading placeholder: the card's shape and colours, with a soft
+   shimmer, until the real card fades in over it. */
+.mpcard-skel, .mpcard-loading-msg{ display:none; }
+.mpcard-overlay.is-loading .mpcard-canvas{ visibility:hidden; }
+.mpcard-overlay.is-loading .mpcard-skel{ display:flex; position:absolute; inset:0; flex-direction:column; border-radius:12px; overflow:hidden; background:#f4f1ec; box-shadow:0 14px 44px rgba(0,0,0,.35); }
+.mpcard-overlay.is-loading .mpcard-loading-msg{ display:block; position:absolute; left:0; right:0; bottom:9%; margin:0; padding:0 24px; text-align:center; color:#0c2d41; font-size:15px; font-weight:600; }
+.mpcard-overlay.is-loading .mpcard-actions{ visibility:hidden; }
+.mpcard-skel-top{ flex:0 0 36%; background:#0c2d41; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5%; padding-bottom:4%; }
+.mpcard-skel-body{ flex:1; display:flex; flex-direction:column; align-items:center; gap:12%; padding-top:13%; }
+.mpcard-skel-bar{ display:block; height:14px; border-radius:7px; background:rgba(12,45,65,.1); }
+.mpcard-skel-top .mpcard-skel-bar{ background:rgba(255,255,255,.16); height:22px; border-radius:11px; }
+.mpcard-skel-bar.t1{ width:52%; } .mpcard-skel-bar.t2{ width:78%; }
+.mpcard-skel-bar.g{ width:50%; height:26px; border-radius:13px; }
+.mpcard-skel-who{ display:flex; align-items:center; gap:14px; width:66%; }
+.mpcard-skel-photo{ flex:0 0 28%; aspect-ratio:1; border-radius:50%; background:rgba(12,45,65,.1); }
+.mpcard-skel-lines{ flex:1; display:flex; flex-direction:column; gap:10px; }
+.mpcard-skel-bar.n{ width:100%; height:18px; border-radius:9px; } .mpcard-skel-bar.c{ width:45%; }
+.mpcard-skel::after{ content:""; position:absolute; inset:0; background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); background-size:250% 100%; animation:mpcardShimmer 1.4s linear infinite; }
+@keyframes mpcardShimmer{ from{ background-position:120% 0; } to{ background-position:-120% 0; } }
+.mpcard-overlay.is-failed .mpcard-skel::after{ animation:none; display:none; }
+/* The real card fades in over the placeholder (never over the dark backdrop). */
+.mpcard-overlay.is-revealed .mpcard-skel{ display:flex; position:absolute; inset:0; flex-direction:column; border-radius:12px; overflow:hidden; background:#f4f1ec; }
+.mpcard-overlay.is-revealed .mpcard-canvas{ position:relative; z-index:1; animation:mpcardReveal .35s ease; }
+.mpcard-overlay.is-revealed .mpcard-actions{ animation:mpcardReveal .35s ease; }
+@keyframes mpcardReveal{ from{ opacity:0; } to{ opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .mpcard-skel::after{ animation:none; } .mpcard-overlay.is-revealed .mpcard-canvas{ animation:none; } }
+/* The share options panel inside the pop-up (styles: .share-options below):
+   wider than the portrait card above it, centred on it. */
+.mpcard-options{ margin-top:16px; width:min(92vw, 720px); position:relative; left:50%; transform:translateX(-50%); }
+.mpcard-options .so-opt:last-child{ margin-bottom:0; }
+@media(max-width:420px){ .mpcard-actions{ gap:8px; } .mpcard-btn{ padding:12px; font-size:14px; } }
+
+/* ── The current MP's card, on their scorecard row ──
+   A "See <name>'s AI safety grade" button under their bullets, led by a small
+   thumbnail of the card itself as the hook. Desktop: compact and centred in
+   the name/bullets cell. Mobile: full width. Navy (near-white in dark mode, as
+   the nav's share icon), leaving red to Share. */
+.mp-thumb{
+  display:block; flex:0 0 auto; width:32px; height:40px; border-radius:3px;
+  /* placeholder in the card's shape until it's drawn: navy header, cream body */
+  background:linear-gradient(#0b2e42 0 33%, #f6f1e7 33% 100%);
+  box-shadow:0 2px 6px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.06);
+}
+.mp-thumb:not(.is-drawn):not(.is-failed){ animation:mpThumbWait 1.2s ease-in-out infinite alternate; }
+@keyframes mpThumbWait{ to{ opacity:.55; } }
+.mp-thumb.is-failed{ display:none; }
+
+.mp-card-row{
+  display:flex; align-items:center; gap:10px; width:fit-content; max-width:100%; margin:18px auto 4px; padding:6px 14px 6px 6px;
+  border:1px solid color-mix(in srgb, var(--sitenav-share-ink, #0b2e42) 22%, transparent); border-radius:10px;
+  background:color-mix(in srgb, var(--sitenav-share-ink, #0b2e42) 6%, transparent);
+  color:var(--sitenav-share-ink, #0b2e42); font:inherit; font-size:13px; font-weight:700; text-align:left; cursor:pointer;
+  transition:background .15s;
+  animation:asvaViewCardPulse 1.4s ease-in-out .8s 1;   /* one gentle pulse as the row appears */
+}
+.mp-card-row-text{ line-height:1.25; }
+.mp-card-row:hover, .mp-card-row:active{ background:color-mix(in srgb, var(--sitenav-share-ink, #0b2e42) 12%, transparent); }
+@media(max-width:600px){
+  .mp-card-row{ width:100%; gap:12px; margin:10px 0 2px; padding:8px 12px 8px 8px; font-size:14px; }
+  .mp-thumb{ width:44px; height:55px; border-radius:4px; }
+}
+
+@keyframes asvaViewCardPulse{
+  0%, 100%{ box-shadow:0 0 0 0 transparent; }
+  45%{ box-shadow:0 0 0 6px color-mix(in srgb, var(--sitenav-share-ink, #0b2e42) 24%, transparent); }
+}
+@media (prefers-reduced-motion:reduce){
+  .mp-card-row, .mp-thumb{ animation:none !important; transition:none; }
+}
+
+/* ── Share options (share.html, confirmed.html, the scorecard's MP card
+   pop-up) — built by share-cards.js into #shareOptions. Two clearly
+   separate ways to share the card: 1. post the card itself (download /
+   copy it on a computer, the share menu with it attached on a phone);
+   2. or share a link, with a preview of what the post will look like and
+   one tile per platform. ── */
+.share-options{ max-width:720px; margin:22px auto 0; text-align:left; }
+/* Computers: the card carousel sits inside the "Post the card" box, under
+   its heading (moved in by share-cards.js), about the size it has above. */
+body.page-confirmed .so-card-inside .sc-wrap, body.page-share .so-card-inside .sc-wrap{ width:67%; margin:4px auto 0; }
+.so-card-inside .sc-dots{ margin:14px 0 18px; }
+.so-opt{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px 24px; margin-bottom:16px; box-shadow:0 6px 18px rgba(0,0,0,.05); }
+.so-head{ position:relative; display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:10px; }   /* heading centred; the tag pinned right */
+#shareOptions .so-opt h3{ margin:0; font-family:inherit; font-size:22.5px; font-weight:700; line-height:1.25; color:var(--ink); text-align:center; }
+.so-tag{ position:absolute; right:0; top:50%; transform:translateY(-50%); flex-shrink:0; font-size:15px; font-weight:700; padding:3px 8px; border-radius:999px; background:#CC1133; color:#fff; }   /* as the sign-up form's "Recommended" */
+#shareOptions .so-sub{ margin:0 0 16px; color:var(--muted); font-size:14.5px; line-height:1.5; text-align:left; }   /* the id beats each page's own p styles (e.g. .confirm-card p) */
+.so-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.so-btn{ display:inline-flex; align-items:center; justify-content:center; gap:9px; border:none; border-radius:14px; padding:13px 22px; font:inherit; font-size:16px; font-weight:700; color:#fff; cursor:pointer; transition:background .15s, transform .1s; }
+.so-btn:hover{ transform:translateY(-1px); }
+.so-btn svg{ width:20px; height:20px; flex:0 0 auto; }
+.so-red{ background:#CC1133; } .so-red:hover{ background:#a50f27; }
+.so-navy{ background:#0b2e42; } .so-navy:hover{ background:#123f5a; }
+.so-btn.copied{ background:#2D5A3D; }
+.so-wide{ width:100%; }
+.so-alt{ display:block; margin:12px auto 0; background:none; border:none; font:inherit; font-size:14px; font-weight:600; color:var(--ink); text-decoration:underline; cursor:pointer; }
+.so-steps{ display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.so-step{ flex:1 1 150px; background:var(--panel-2, #f6f7f9); border-radius:12px; padding:10px 12px; font-size:13.5px; line-height:1.35; color:var(--ink); }
+.so-step b{ display:block; color:#CC1133; font-size:12px; letter-spacing:.04em; text-transform:uppercase; margin-bottom:2px; }
+.so-works{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; font-size:13px; color:var(--muted); }
+.so-mini svg{ width:18px; height:18px; display:block; }
+.so-preview{ margin:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--panel); }
+.so-ptext{ padding:12px 14px 10px; font-size:14.5px; line-height:1.4; color:var(--ink); }
+.so-plink{ color:#1d9bf0; overflow-wrap:anywhere; }
+.so-preview img{ display:block; width:100%; aspect-ratio:1200/630; object-fit:cover; background:var(--panel-2, #eef1f3); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.so-pmeta{ padding:9px 14px 12px; }
+.so-pdom{ font-size:13px; color:var(--muted); }
+.so-ptitle{ font-size:15px; font-weight:700; margin-top:2px; color:var(--ink); }
+/* The link preview: about two-thirds width, with arrows to step through
+   the cards (as on the card above), and the platform tiles laid over it
+   (same grid cell) once Share is pressed. */
+.so-pwrap{ position:relative; width:66%; margin:0 auto; }
+.so-pstack{ position:relative; display:grid; overflow:hidden; border-radius:16px; }   /* clips the preview as it's swiped */
+.so-pstack > *{ grid-area:1 / 1; }
+.so-center{ display:flex; justify-content:center; margin-top:14px; }
+.so-nav{ display:none; position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:34px; height:33.333%; border-radius:17px; background:#0b2e42; color:#fff; border:2px solid #fff; font-size:20px; line-height:1; cursor:pointer; align-items:center; justify-content:center; padding:0 0 2px; box-shadow:0 4px 12px rgba(0,0,0,.28); opacity:0; transition:opacity .15s, background .15s; }
+.so-multi .so-nav{ display:flex; }
+.so-pwrap:hover .so-nav, .so-nav:focus-visible{ opacity:1; }
+.so-nav:hover{ background:#123f5a; }
+.so-prev{ left:-46px; } .so-next{ right:-46px; }
+.so-open .so-nav{ display:none; }
+/* The platform tiles: square white tiles, big brand icon over the name, on navy. */
+.so-tiles{ display:none; position:relative; z-index:1; align-content:center; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:14px; background:rgba(11,46,66,.95); border-radius:16px; }
+.so-open .so-tiles{ display:grid; }
+.so-tile{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0; padding:14px 4px 12px; border:none; border-radius:14px; background:#fff; color:#1a1a2e; font:inherit; font-size:15px; font-weight:600; text-decoration:none; white-space:nowrap; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.18); transition:transform .1s, box-shadow .15s; }
+.so-tile:hover{ transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.25); }
+.so-tile .so-ic{ display:flex; color:#CC1133; }
+.so-tile .so-ic svg{ width:34px; height:34px; display:block; }
+.so-tile-wide{ grid-column:span 2; flex-direction:row; gap:10px; padding:14px 8px; }
+.so-tile-wide .so-ic{ color:#0b2e42; }
+.so-tile-wide .so-ic svg{ width:24px; height:24px; }
+.so-tile.copied{ box-shadow:0 0 0 3px #2D5A3D; }
+.so-ico-whatsapp .so-ic, .so-mini.so-ico-whatsapp{ color:#25D366; }
+.so-ico-x .so-ic, .so-mini.so-ico-x{ color:#0f1419; }
+.so-ico-facebook .so-ic, .so-mini.so-ico-facebook{ color:#1877F2; }
+.so-ico-linkedin .so-ic, .so-mini.so-ico-linkedin{ color:#0A66C2; }
+.so-ico-bluesky .so-ic{ color:#0085FF; }
+.so-ico-threads .so-ic, .so-mini.so-ico-threads{ color:#000; }
+.so-ico-reddit .so-ic{ color:#FF4500; }
+.so-ico-email .so-ic{ color:#CC1133; }
+:root[data-theme="dark"] .so-mini.so-ico-x, :root[data-theme="dark"] .so-mini.so-ico-threads{ color:#e8e8ec; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .so-mini.so-ico-x, :root:not([data-theme="light"]) .so-mini.so-ico-threads{ color:#e8e8ec; } }
+@media(max-width:600px){
+  .so-opt{ padding:18px 16px; }
+  .so-row .so-btn{ flex:1 1 auto; }
+  .so-pwrap{ width:100%; }
+  .so-nav{ display:none !important; }   /* phones tap the sides of the preview instead */
+  .so-tiles{ gap:8px; padding:12px; }
+  .so-tile{ font-size:11.5px; padding:10px 1px 9px; gap:5px; letter-spacing:-.01em; }
+  .so-tile .so-ic svg{ width:30px; height:30px; }
+  .so-tile-wide{ font-size:13px; padding:12px 4px; }
+  .so-tile-wide .so-ic svg{ width:22px; height:22px; }
+}
+@media(max-width:360px){ .so-tile{ font-size:10.5px; } .so-tiles{ gap:6px; padding:10px; } }
+/* The narrowest phones: two across, icon beside the name. */
+@media(max-width:340px){ .so-opt{ padding:16px 10px; } .so-tiles{ grid-template-columns:repeat(2,minmax(0,1fr)); padding:8px; }  .so-tile{ flex-direction:row; justify-content:flex-start; gap:6px; padding:9px 8px; font-size:12px; } .so-tile .so-ic svg{ width:20px; height:20px; } .so-tile-wide{ justify-content:center; } }
+/* One button left in the row below the carousel (the version toggle): centre it. */
+body.page-share .share-content .sc-actions > :only-child, body.page-confirmed .confirm-share .sc-actions > :only-child{ grid-column:1 / -1; justify-self:center; }
+
+/* Progress dots under the share carousel's card and under the link
+   preview, as on the Why AI Safety slides. */
+.sc-dots{ display:flex; justify-content:center; gap:7px; margin:14px 0 0; }
+.sc-dots[hidden]{ display:none; }
+/* The dots change at the card's own pace (.5s ease, as .sc-canvas): a quicker
+   change left both dots pale halfway through, which read as a blink. Each dot
+   keeps a layer of its own (will-change, scale(1) at rest), so Safari doesn't
+   redraw it as the scale starts and ends, which made it jump. */
+.sc-dot{ width:8px; height:8px; border-radius:50%; background:var(--line); border:0; padding:0; cursor:pointer; -webkit-appearance:none; appearance:none; transform:scale(1); will-change:transform; -webkit-tap-highlight-color:transparent; transition:background .5s ease, transform .5s ease; }
+.sc-dot.on{ background:#CC1133; transform:scale(1.15); }
+.sc-dot:focus-visible{ outline:2px solid #CC1133; outline-offset:3px; }
+.so-dots{ margin-top:12px; }
+@media (prefers-reduced-motion:reduce){ .sc-dot{ transition:none; } }
+/* "Show someone in person" (phones): the homepage's QR code, shown on tap. */
+.so-inperson .so-head{ margin-bottom:14px; }
+/* Phones: no room beside the bigger heading, so the tag sits centred above it. */
+@media(max-width:560px){
+  .so-head{ flex-direction:column; gap:6px; }
+  .so-tag{ position:static; transform:none; order:-1; }
+}
+.so-qr{ display:flex; flex-direction:column; align-items:center; margin:14px 0 0; }
+.so-qr[hidden]{ display:none; }
+.so-qr-code{ position:relative; width:min(260px, 80%); aspect-ratio:1/1; padding:10px; box-sizing:border-box; background:#fff; border:1px solid var(--line); border-radius:16px; }
+.so-qr-code svg{ width:100%; height:100%; display:block; }
+.so-qr-logo{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:22%; height:22%; display:flex; align-items:center; justify-content:center; }
+.so-qr-logo img{ width:100%; height:100%; display:block; }
+.so-qr-url{ align-self:stretch; margin-top:8px; font-size:13px; color:var(--muted); text-align:center; }
+
+
+/* ===================== MOTION — gentle easing for things that open and close =====================
+   Shared across pages. Everything here is switched off for visitors who ask
+   their device to reduce motion (bottom of this section). The fades on things
+   that switch display (menus, modal, dropdowns) use @starting-style and
+   transition-behavior: allow-discrete; browsers without them just snap, as before. */
+
+/* Scorecard candidate cards: details slide open, the cards below ease down. */
+body.page-scorecard .card-expanded{
+  transition:grid-template-rows .28s ease, visibility 0s linear .28s;
+}
+body.page-scorecard .card.open .card-expanded{
+  transition:grid-template-rows .28s ease, visibility 0s;
+}
+
+/* Mobile menu (hamburger): fades and drops into place. */
+.sitenav-links{ transition:opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
+.sitenav.open .sitenav-links{ transition:opacity .2s ease, transform .2s ease, visibility 0s; }
+
+/* Pledge: "Your constituency is …" note, and field errors, ease open. */
+body.page-pledge .constituency-detected{
+  transition:max-height .28s ease, opacity .2s ease, margin-top .28s ease, padding .28s ease, border-width .28s ease, visibility 0s linear .28s;
+}
+body.page-pledge .constituency-detected.show{
+  transition:max-height .28s ease, opacity .2s ease, margin-top .28s ease, padding .28s ease, border-width .28s ease, visibility 0s;
+}
+body.page-pledge .field-error{
+  transition:max-height .16s ease, opacity .14s ease, margin-top .16s ease, visibility 0s linear .16s;
+}
+body.page-pledge .field-error.show{
+  transition:max-height .16s ease, opacity .14s ease, margin-top .16s ease, visibility 0s;
+}
+
+/* Share menu: fades and scales in from the share icon. */
+.share-menu{
+  transform-origin:top right;
+  transition:opacity .16s ease, transform .16s ease, display .16s allow-discrete;
+}
+.share-menu[hidden]{ opacity:0; transform:translateY(-4px) scale(.97); }
+@starting-style{ .share-menu:not([hidden]){ opacity:0; transform:translateY(-4px) scale(.97); } }
+
+/* Pledge privacy notice: backdrop fades, the box rises slightly. */
+.modal-overlay{ opacity:0; transition:opacity .2s ease, display .2s allow-discrete; }
+.modal-overlay .modal-box{ transition:transform .24s ease; }
+.modal-overlay:not(.show) .modal-box{ transform:translateY(12px); }
+@starting-style{
+  /* As specific as the page's own .show rule, so this start state wins. */
+  body.page-pledge .modal-overlay.show{ opacity:0; }
+  body.page-pledge .modal-overlay.show .modal-box{ transform:translateY(12px); }
+}
+
+/* Search suggestion dropdowns (overview, scorecard, pledge): a very quick fade. */
+#map-search-dropdown, #constituencyDropdown{
+  transition:opacity .12s ease, transform .12s ease, display .12s allow-discrete;
+}
+@starting-style{
+  #map-search-dropdown, #constituencyDropdown{ opacity:0; transform:translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  body.page-scorecard .card-expanded, body.page-scorecard .card.open .card-expanded,
+  .sitenav-links, .sitenav.open .sitenav-links,
+  body.page-pledge .constituency-detected, body.page-pledge .constituency-detected.show,
+  body.page-pledge .field-error, body.page-pledge .field-error.show,
+  .share-menu, .modal-overlay, .modal-overlay .modal-box,
+  #map-search-dropdown, #constituencyDropdown{ transition:none; }
+}
+
+/* No blue tap flash on phones anywhere on the site (a square box over
+   whatever was tapped): links, buttons, menus, tiles and cards. Inherited, so
+   this one rule covers every page. */
+html { -webkit-tap-highlight-color: transparent; }
+/* Share tools: buttons can't be text-selected by a long press either. */
+.share-options button, .share-options .so-btn, .sc-nav { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Search suggestions picked with the arrow keys (search-keys.js). */
+.kb-active{ background:rgba(26,115,232,.14) !important; outline:2px solid #1a73e8; outline-offset:-2px; }

@@ -15,7 +15,7 @@
 
 import { requireAdmin, makeSupabase, json } from '../../../lib/admin-auth.js';
 import { normalizeGrade, sanitizeBullets, sanitizeSources } from '../../../lib/ratings.js';
-import { sendEmail, confirmationEnabled } from '../../../lib/email.js';
+import { sendEmail, confirmationEnabled, emailLinkOrigin } from '../../../lib/email.js';
 import { memberSubmissionConfirmedHTML, SUBJECTS } from '../../../lib/comms-templates.js';
 
 // Order-sensitive equality is fine here — reordering bullets/sources before
@@ -107,7 +107,8 @@ export async function onRequest(context) {
         context.env,
         sub.member_email,
         SUBJECTS.memberConfirmed,
-        memberSubmissionConfirmedHTML(sub.member_name, sub.mp_name, amended, publishesLive)
+        memberSubmissionConfirmedHTML(sub.member_name, sub.mp_name, amended, publishesLive,
+          `${emailLinkOrigin(context.request)}/scorecard.html?constituency=${encodeURIComponent(sub.constituency)}`)
       );
     }
   } catch (e) {

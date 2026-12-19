@@ -1,0 +1,117 @@
+name: Supabase Backup
+
+# Nightly encrypted copy of the Supabase database (GitHub issue #54).
+#
+# The project is on the Free plan, which keeps no backups we can restore. This
+# job takes a full copy of the public schema (every table, its rows, row level
+# security rules, grants, views and functions), encrypts it with `age` to a
+# public key, and keeps it as a downloadable artifact on this run for
+# RETENTION_DAYS. Only the matching private key, kept off GitHub, can open it,
+# so GitHub never holds a readable copy of members' details.
+#
+# Needs (Settings → Secrets and variables → Actions):
+#   secret   SUPABASE_DB_URL       Session pooler connection string (IPv4),
+#                                  from Supabase → Connect, password filled in
+#   variable BACKUP_AGE_RECIPIENT  the age public key (age1…)
+#
+# Restoring and downloading: docs/backups.md.
+
+on:
+  schedule:
+    - cron: '37 2 * * *'   # every night, 02:37 UTC
+  workflow_dispatch:
+
+# Reading the repo, and opening an issue if the backup fails.
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  backup:
+    if: ${{ vars.BACKUP_AGE_RECIPIENT != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RETENTION_DAYS: 35
+    steps:
+      - name: Check settings
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          [ -n "$SUPABASE_DB_URL" ] || { echo "::error::SUPABASE_DB_URL secret is missing"; exit 1; }
+          case "$BACKUP_AGE_RECIPIENT" in
+            age1*) ;;
+            *) echo "::error::BACKUP_AGE_RECIPIENT variable is missing or isn't an age public key (age1…)"; exit 1 ;;
+          esac
+
+      - name: Install pg_dump 17 and age
+        # pg_dump must be at least the server's version; 17 can also dump
+        # older servers.
+        # age 1.4, built with the runner's Go (the module checksum database
+        # verifies the source). Ubuntu's packaged age is 1.1, which can't
+        # encrypt to the post-quantum keys (age1pq1…) that age-keygen 1.4
+        # makes.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          GOBIN="$HOME/.local/bin" go install filippo.io/age/cmd/age@v1.4.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/age" --version
+
+      - name: Dump, check and encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PGBIN=/usr/lib/postgresql/17/bin
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p work out
+
+          # The unencrypted dump only ever exists on this short-lived runner,
+          # and is deleted below even if a later step fails.
+          trap 'rm -f work/asva.dump' EXIT
+          "$PGBIN/pg_dump" "$SUPABASE_DB_URL" --schema=public --format=custom --no-owner \
+            --file=work/asva.dump
+
+          # Sanity checks: the dump lists the tables we can't lose, with data.
+          "$PGBIN/pg_restore" --list work/asva.dump > work/toc.txt
+          for t in members mp_ratings mp_recommendations; do
+            grep -q "TABLE DATA public $t " work/toc.txt || {
+              echo "::error::backup is missing the data for table $t"; exit 1; }
+          done
+          echo "Tables with data in this backup: $(grep -c 'TABLE DATA public' work/toc.txt)"
+          echo "Size before encryption: $(du -h work/asva.dump | cut -f1)"
+
+          age --recipient "$BACKUP_AGE_RECIPIENT" --output "out/asva-supabase-$stamp.dump.age" work/asva.dump
+          rm -f work/asva.dump work/toc.txt
+
+      - name: Keep the encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: asva-supabase-${{ env.STAMP }}
+          path: out/*.dump.age
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+      - name: Open an issue if the backup failed
+        # One open issue at a time: a later failure adds a comment to it.
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Supabase backup failed"
+          msg="Last night's database backup did not complete: $RUN_URL. Earlier backups are still downloadable from the Actions tab until they expire. See docs/backups.md."
+          existing=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$existing" ]; then
+            gh api "repos/${{ github.repository }}/issues/$existing/comments" -f body="Failed again: $RUN_URL"
+          else
+            gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="$msg"
+          fi

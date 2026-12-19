@@ -4,6 +4,7 @@
 // cookie. Defaults to pending; pass ?status=confirmed|rejected|all to see others.
 
 import { requireAdmin, makeSupabase, json } from '../../../lib/admin-auth.js';
+import { RUBRIC_CALIBRATED_AT } from '../../../lib/ratings.js';
 
 export async function onRequest(context) {
   if (context.request.method !== 'GET') {
@@ -21,7 +22,7 @@ export async function onRequest(context) {
 
   let query = supabase
     .from('mp_recommendations')
-    .select('id, constituency, mp_name, party, recommended_grade, rationale, bullets, sources, status, model, created_at')
+    .select('id, constituency, mp_name, party, recommended_grade, rationale, bullets, sources, status, model, created_at, signatory_conflict')
     .order('constituency', { ascending: true });
 
   if (status !== 'all') query = query.eq('status', status);
@@ -32,5 +33,5 @@ export async function onRequest(context) {
     return json({ error: 'Failed to load recommendations' }, 500);
   }
 
-  return json({ recommendations: data || [] });
+  return json({ recommendations: data || [], rubric_calibrated_at: RUBRIC_CALIBRATED_AT });
 }

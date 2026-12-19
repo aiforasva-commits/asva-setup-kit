@@ -15,3 +15,8 @@
 # with a bookmark or an external link to the previous URL.
 /constituency-map        /overview  301
 /constituency-map.html   /overview  301
+
+# The ratings history map moved into a Golden Path tab. The old standalone page
+# is gone; send any bookmark of it to the home page rather than a 404.
+/ratings-history        /  301
+/ratings-history.html   /  301

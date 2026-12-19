@@ -10,7 +10,7 @@
 // whether a link was actually sent.
 
 import { makeSupabase, randomToken, adminEmail, MAGIC_TTL_MS } from '../../../lib/admin-auth.js';
-import { sendEmail, confirmationEnabled } from '../../../lib/email.js';
+import { sendEmail, confirmationEnabled, emailLinkOrigin } from '../../../lib/email.js';
 import { loginEmailHTML, SUBJECTS } from '../../../lib/comms-templates.js';
 
 const RATE_LIMIT_MAX    = 5;
@@ -84,7 +84,7 @@ export async function onRequest(context) {
     return ok();
   }
 
-  const origin    = new URL(context.request.url).origin;
+  const origin    = emailLinkOrigin(context.request);
   const verifyUrl = `${origin}/api/admin/verify?token=${magicToken}`;
   await sendEmail(context.env, adminEmail(context.env), SUBJECTS.adminLogin, loginEmailHTML(verifyUrl));
 

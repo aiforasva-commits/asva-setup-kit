@@ -10,9 +10,16 @@ on:
     - cron: '05 10 * * 6'   # Saturday  11:05 BST
   workflow_dispatch: # Allow manual trigger from GitHub Actions tab
 
+# Only needs to open an issue if the ping fails.
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   ping:
+    if: ${{ vars.SITE_BASE_URL != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Ping Supabase database
         # Pings the aggregate-only constituency_counts view, never the members
@@ -20,10 +27,47 @@ jobs:
         # job runs with the semi-public anon key, so it must not touch that
         # table even to read a count. constituency_counts exposes only
         # (constituency, member_count) and keeps the project just as alive.
+        #
+        # Fails the job (rather than printing a warning and passing) if the
+        # database can't be reached after a few tries, or answers with
+        # something other than rows, so a failure shows up as a red run and
+        # the step below opens an issue. A paused Free-plan project answers
+        # with an error, so this also catches a project that has paused.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl -sf \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/constituency_counts?select=constituency&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            && echo "Supabase is alive" \
-            || echo "Ping failed — check secrets"
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL or SUPABASE_ANON_KEY secret is missing"
+            exit 1
+          fi
+          body=$(curl -sS --fail-with-body --retry 4 --retry-delay 30 --retry-all-errors --max-time 30 \
+            "$SUPABASE_URL/rest/v1/constituency_counts?select=constituency&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY") || {
+            echo "::error::Supabase did not answer the ping: $body"
+            exit 1
+          }
+          if ! printf '%s' "$body" | jq -e 'type == "array"' > /dev/null; then
+            echo "::error::Supabase answered, but not with rows: $body"
+            exit 1
+          fi
+          echo "Supabase is alive"
+
+      - name: Open an issue if the ping failed
+        # One open issue at a time: a later failure adds a comment to it.
+        # Close the issue once the database is back.
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Supabase keep-alive failed"
+          msg="The keep-alive ping could not reach the database: $RUN_URL. If it keeps failing, the Free-plan project may pause after 7 days without activity. Check the project in the Supabase dashboard and restore it if it says Paused."
+          existing=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$existing" ]; then
+            gh api "repos/${{ github.repository }}/issues/$existing/comments" -f body="Failed again: $RUN_URL"
+          else
+            gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="$msg"
+          fi
