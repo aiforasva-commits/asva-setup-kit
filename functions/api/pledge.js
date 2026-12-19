@@ -3,16 +3,51 @@
 // Credentials stay server-side — never exposed in the browser.
 
 import { createClient } from '@supabase/supabase-js';
-import { sendEmail, confirmationEnabled } from '../../lib/email.js';
+import { sendEmailDetailed, confirmationEnabled, emailLinkOrigin } from '../../lib/email.js';
 import { confirmationEmailHTML, updateEmailHTML, SUBJECTS } from '../../lib/comms-templates.js';
 import { normalizeEmail } from '../../lib/normalize-email.js';
+import { emailDomainAcceptsMail } from '../../lib/email-domain-check.js';
+import { describeChanges, MEMBER_FIELDS } from '../../lib/member-changes.js';
+import { isSource, isFacebookSource } from '../../lib/sources.js';
 
 // ── Rate limiting helpers ─────────────────────────────────────────────────────
 const RATE_LIMIT_MAX     = 5;
 const RATE_LIMIT_WINDOW  = 10 * 60 * 1000; // 10 minutes in ms
 
+// Event windows: higher per-IP limits while we run a live pledge drive.
+// At protests and other in-person events, hundreds of phones share a handful
+// of public IPs (mobile carrier-grade NAT, venue Wi-Fi, iCloud Private Relay),
+// so the normal 5-per-10-minutes limit would block most of the crowd.
+// Turnstile + the honeypot still guard against bots during these windows.
+// ADD A WINDOW HERE BEFORE EVERY PROTEST-TYPE EVENT (see CLAUDE.md).
+// Times are UTC: UK time is UTC in winter (GMT) and UTC+1 in summer (BST).
+const EVENT_RATE_LIMITS = [
+  // PauseAI protest, Sat 21 Nov 2026, 11:00–17:00 UK time (GMT)
+  { start: '2026-11-21T11:00:00Z', end: '2026-11-21T17:00:00Z', max: 1000 },
+];
+
+function currentRateLimitMax(now = Date.now()) {
+  for (const w of EVENT_RATE_LIMITS) {
+    if (now >= Date.parse(w.start) && now < Date.parse(w.end)) return w.max;
+  }
+  return RATE_LIMIT_MAX;
+}
+
 async function hashIP(ip) {
   const data = new TextEncoder().encode(ip + ':asva-rl');
+  const buf  = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Per-address cap on confirmation emails, so naming one person's address over
+// and over (from many IPs, or inside an event window) can't flood their inbox
+// or use up the sender's daily quota. Same numbers as /api/member/login. Over
+// the cap the form still gets the usual answer; nothing is saved or sent.
+const EMAIL_LIMIT_MAX    = 5;
+const EMAIL_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
+
+async function hashEmailKey(canonical) {
+  const data = new TextEncoder().encode('pledge-email:' + canonical + ':asva-rl');
   const buf  = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
@@ -58,6 +93,20 @@ async function constituencyFromPostcode(postcode) {
 // confirmationEnabled() returns false and signups are stored confirmed
 // immediately (the original behaviour); see onRequest below.
 
+// A pledge that came from one of our Facebook adverts (source 'fb' or
+// 'fb-<advert>'; stored simply as 'fb'): kept with
+// the UNCONFIRMED sign-up only, so the email-confirmation page can ask whether
+// to tell Meta (supabase/ad_tracking.sql, functions/api/confirm.js,
+// meta-pixel.js). Meta's click ID is only kept if it looks like one.
+function adFields(body) {
+  if (!body || !isFacebookSource(body.source)) return {};
+  const id = typeof body.fb_click_id === 'string' ? body.fb_click_id.trim() : '';
+  return {
+    ad_source:   'fb',
+    ad_click_id: id && id.length <= 500 && /^[A-Za-z0-9_.-]+$/.test(id) ? id : null,
+  };
+}
+
 // The editable member fields from a submitted pledge form. Shared by the initial
 // insert, the in-place refresh of an unconfirmed re-signup, and the
 // pending_update payload stored for a confirmed member's edit. Absent optional
@@ -79,19 +128,74 @@ function buildMemberFields(body) {
   };
 }
 
-function sendConfirmationEmail(env, to, firstName, confirmUrl) {
-  return sendEmail(env, to, SUBJECTS.signupConfirm, confirmationEmailHTML(firstName, confirmUrl));
+// Every confirm-link email also carries the hidden scanner-trap link (see
+// functions/api/link-check.js), keyed on the same token as the confirm link.
+const confirmLink = (origin, token) => `${origin}/api/confirm?token=${token}`;
+const trapLink    = (origin, token) => `${origin}/api/link-check?t=${token}`;
+
+function sendConfirmationEmail(env, to, firstName, origin, token) {
+  return sendEmailDetailed(env, to, SUBJECTS.signupConfirm,
+    confirmationEmailHTML(firstName, confirmLink(origin, token), trapLink(origin, token)));
 }
 
-function sendUpdateEmail(env, to, firstName, confirmUrl) {
-  return sendEmail(env, to, SUBJECTS.detailsUpdate, updateEmailHTML(firstName, confirmUrl));
+function sendUpdateEmail(env, to, firstName, origin, token, changes) {
+  return sendEmailDetailed(env, to, SUBJECTS.detailsUpdate,
+    updateEmailHTML(firstName, confirmLink(origin, token), trapLink(origin, token), changes));
+}
+
+// Sends a confirm-link email and records the outcome on the member's row
+// (supabase/confirm_send_error.sql): on failure, confirm_send_error says which
+// site address the form was sent from and why every sender backend failed; on
+// success both columns are cleared. A failed send is otherwise only in
+// Cloudflare's live log, which isn't kept. Never throws: the sign-up is already
+// saved. Returns true if the email went out.
+//
+// This runs after the response (context.waitUntil), which Cloudflare cuts off
+// about 30 seconds later; a slow fall-through between sender backends can take
+// that long. So the row is marked as failed BEFORE sending and cleared only
+// once the email is out: if the send is cut off, the mark stays and the daily
+// cleanup job resends it. With `capped` (the per-address limit was reached)
+// nothing is sent and that is recorded instead, so the daily job still sends
+// a real sign-up its link.
+async function recordSendResult(supabase, memberId, update) {
+  try {
+    const { error } = await supabase.from('members').update(update).eq('id', memberId);
+    if (error) console.error('Could not record email send result — has confirm_send_error.sql been run?', error.message || error);
+  } catch (e) {
+    console.error('Could not record email send result:', e?.message || e);
+  }
+}
+
+async function sendAndRecord(supabase, memberId, send, request, { capped = false } = {}) {
+  const host = new URL(request.url).hostname;
+  const failed = reason => ({
+    confirm_send_error: `via ${host}: ${reason}`.slice(0, 2000),
+    confirm_send_error_at: new Date().toISOString(),
+  });
+  if (capped) {
+    await recordSendResult(supabase, memberId, failed(`not sent: more than ${EMAIL_LIMIT_MAX} sign-ups for this address in an hour`));
+    return false;
+  }
+  await recordSendResult(supabase, memberId, failed('send started but did not finish (cut off?)'));
+  let result;
+  try {
+    result = await send();
+  } catch (e) {
+    result = { ok: false, error: String(e?.message || e) };
+  }
+  const update = result.ok
+    ? { confirm_send_error: null, confirm_send_error_at: null }
+    : failed(result.error || 'unknown error');
+  if (!result.ok) console.error('Confirmation email failed to send:', update.confirm_send_error);
+  await recordSendResult(supabase, memberId, update);
+  return !!result.ok;
 }
 
 // Returns true if the request should be blocked. Fails open on any DB error so
 // a Supabase outage never prevents legitimate submissions.
-async function isRateLimited(supabase, ipHash) {
+async function isRateLimited(supabase, ipHash, max = currentRateLimitMax(), windowMs = RATE_LIMIT_WINDOW) {
   try {
-    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW).toISOString();
+    const windowStart = new Date(Date.now() - windowMs).toISOString();
 
     const { data } = await supabase
       .from('rate_limits')
@@ -108,7 +212,7 @@ async function isRateLimited(supabase, ipHash) {
       return false;
     }
 
-    if (data.attempts >= RATE_LIMIT_MAX) {
+    if (data.attempts >= max) {
       return true; // blocked
     }
 
@@ -227,6 +331,30 @@ export async function onRequest(context) {
       { status: 400, headers: corsHeaders }
     );
   }
+  // Control characters (NUL in particular, which Postgres refuses) would make
+  // the database write fail on some paths and not others; refuse them for
+  // everyone before anything is looked up.
+  const textFields = ['first_name', 'last_name', 'email', 'address_line1', 'address_line2', 'city', 'postcode', 'constituency'];
+  if (textFields.some(f => body[f] != null && /[\u0000-\u001f\u007f]/.test(String(body[f])))) {
+    return new Response(
+      JSON.stringify({ error: 'Invalid characters in form' }),
+      { status: 400, headers: corsHeaders }
+    );
+  }
+  // Length caps (#59): well above any real name or address; 254 for email is
+  // the RFC 5321 limit. Nothing limited them before.
+  const MAX_LEN = {
+    first_name: 100, last_name: 100, email: 254, address_line1: 200, address_line2: 200,
+    city: 100, postcode: 16, constituency: 200,
+  };
+  for (const [field, max] of Object.entries(MAX_LEN)) {
+    if (body[field] != null && String(body[field]).trim().length > max) {
+      return new Response(
+        JSON.stringify({ error: 'One of the fields is too long' }),
+        { status: 400, headers: corsHeaders }
+      );
+    }
+  }
   const validLevels = ['L1', 'L2'];
   if (!validLevels.includes(pledge_level)) {
     return new Response(
@@ -238,6 +366,22 @@ export async function onRequest(context) {
   if (!validPrefs.includes(contact_pref)) {
     return new Response(
       JSON.stringify({ error: 'Invalid contact preference' }),
+      { status: 400, headers: corsHeaders }
+    );
+  }
+
+  // A domain that can't receive mail (a typo such as "gmial.co" or a made-up
+  // one) would mean the confirmation link goes nowhere and the signer is lost.
+  // Tell them now, while they're still on the form. Depends only on the
+  // domain, never on who is a member, so it reveals nothing (#55). If DNS
+  // can't be reached the address is accepted (see lib/email-domain-check.js).
+  if (!(await emailDomainAcceptsMail(email))) {
+    return new Response(
+      JSON.stringify({
+        error: 'Email domain cannot receive mail',
+        field: 'email',
+        message: `We couldn’t find “${String(email).trim()}”. Please check your email address.`,
+      }),
       { status: 400, headers: corsHeaders }
     );
   }
@@ -254,25 +398,46 @@ export async function onRequest(context) {
     if (resolved) body.constituency = resolved;
   }
 
+  // Every successful submission gets this same answer, whether the address is
+  // new, an unconfirmed sign-up, a confirmed member or over the per-address
+  // cap, so the form can't be used to find out who is a member (#55). A
+  // failed database write is a 500 on every path. Before answering, each path
+  // does the same database work (one lookup, one write); email and the source
+  // count happen after the response (context.waitUntil). A send failure is
+  // recorded on the member's row (sendAndRecord) and the daily cleanup job
+  // resends new sign-ups.
+  //
+  // Double opt-in is active only when a sender backend is configured (Gmail
+  // or Resend — see confirmationEnabled). Without one, signups are stored
+  // confirmed immediately (the original behaviour) and none of the
+  // confirmation columns are touched — so this code is safe to deploy before
+  // the SQL migration has been run.
+  const emailEnabled = confirmationEnabled(context.env);
+  const answer = () => new Response(
+    JSON.stringify({ success: true, confirmation_sent: emailEnabled }),
+    { status: 200, headers: corsHeaders }
+  );
+  const later = p => {
+    if (context.waitUntil) context.waitUntil(p);
+  };
+
   // Insert into Supabase
   try {
     const supabase = supabaseForRL;
-
-    // Double opt-in is active only when a sender backend is configured
-    // (Gmail or Resend — see confirmationEnabled). Without one, signups are
-    // stored confirmed immediately (the original behaviour) and none of the
-    // confirmation columns are touched — so this code is safe to deploy
-    // before the SQL migration has been run.
-    const emailEnabled   = confirmationEnabled(context.env);
-    const siteOrigin     = new URL(context.request.url).origin;
+    const siteOrigin     = emailLinkOrigin(context.request);
     const cleanEmail     = email.trim().toLowerCase();
     const canonicalEmail = normalizeEmail(email);
+
+    // Over the per-address cap the submission is still saved as usual; only
+    // the email is held back (see sendAndRecord).
+    const capped = emailEnabled &&
+      await isRateLimited(supabase, await hashEmailKey(canonicalEmail), EMAIL_LIMIT_MAX, EMAIL_LIMIT_WINDOW);
 
     // De-dup on the canonical form so alias addresses for the same inbox
     // (e.g. sarah@ and sarah+asva@ / s.arah@ on Gmail) resolve to one member.
     const { data: existing } = await supabase
       .from('members')
-      .select(emailEnabled ? 'id, first_name, confirmed, confirm_token' : 'id')
+      .select(emailEnabled ? `id, email, confirmed, confirm_token, ${MEMBER_FIELDS.join(', ')}` : 'id')
       .eq('email_canonical', canonicalEmail)
       .maybeSingle();
 
@@ -286,26 +451,27 @@ export async function onRequest(context) {
       // made on the second submission.
       if (emailEnabled && existing.confirmed === false) {
         const token = existing.confirm_token || crypto.randomUUID();
-        await supabase
+        const ad = adFields(body);
+        let upd = await supabase
           .from('members')
-          .update({ ...fields, confirm_token: token, confirm_sent_at: now })
+          .update({ ...fields, ...ad, confirm_token: token, confirm_sent_at: now })
           .eq('id', existing.id);
-        // The re-signup is already saved; a mail hiccup must not surface as a
-        // save failure, so send in its own try/catch. They can resubmit to
-        // trigger a fresh link if it doesn't arrive.
-        try {
-          await sendConfirmationEmail(
-            context.env, cleanEmail,
-            fields.first_name,
-            `${siteOrigin}/api/confirm?token=${token}`
-          );
-        } catch (mailErr) {
-          console.error('Re-signup saved but confirmation email failed:', mailErr?.message || mailErr);
+        if (upd.error && Object.keys(ad).length) {
+          // ad_tracking.sql not run yet: save without the advert details.
+          upd = await supabase
+            .from('members')
+            .update({ ...fields, confirm_token: token, confirm_sent_at: now })
+            .eq('id', existing.id);
         }
-        return new Response(
-          JSON.stringify({ success: true, confirmation_sent: true }),
-          { status: 200, headers: corsHeaders }
-        );
+        if (upd.error) throw upd.error; // a 500, as for a new sign-up
+        // The re-signup is already saved; sendAndRecord never throws and
+        // records a failure on the row. The link goes to the address on file,
+        // not the one just typed: an alias that canonicalises to the same
+        // member may be a different mailbox on some providers.
+        later(sendAndRecord(supabase, existing.id, () => sendConfirmationEmail(
+          context.env, existing.email || cleanEmail, fields.first_name, siteOrigin, token
+        ), context.request, { capped }));
+        return answer();
       }
 
       // Confirmed member editing their details: stage the new details as a
@@ -319,40 +485,21 @@ export async function onRequest(context) {
           .from('members')
           .update({ pending_update: fields, confirm_token: token, confirm_sent_at: now })
           .eq('id', existing.id);
-        if (stageError) {
-          // Most likely the pending_update column doesn't exist yet
-          // (supabase/pending_update.sql not run). Fall back to the pre-edit
-          // behaviour — treat as an existing member and change nothing — rather
-          // than erroring on a returning member. No update email is sent.
-          console.error('Could not stage pending update — has pending_update.sql been run?', stageError.message || stageError);
-          return new Response(
-            JSON.stringify({ success: true, already_member: true }),
-            { status: 200, headers: corsHeaders }
-          );
-        }
-        // The edit is staged; don't let a mail hiccup report a save failure.
-        try {
-          await sendUpdateEmail(
-            context.env, cleanEmail,
-            fields.first_name,
-            `${siteOrigin}/api/confirm?token=${token}`
-          );
-        } catch (mailErr) {
-          console.error('Edit staged but update email failed:', mailErr?.message || mailErr);
-        }
-        return new Response(
-          JSON.stringify({ success: true, update_confirmation_sent: true }),
-          { status: 200, headers: corsHeaders }
-        );
+        // A failed write is a 500, as for a new sign-up (a different answer
+        // here would show the address belongs to a member).
+        if (stageError) throw stageError;
+        // The edit is staged; send to the member's own address on file,
+        // greeting them by the name on file rather than whatever was typed.
+        later(sendAndRecord(supabase, existing.id, () => sendUpdateEmail(
+          context.env, existing.email || cleanEmail, existing.first_name || fields.first_name, siteOrigin, token, describeChanges(existing, fields)
+        ), context.request, { capped }));
+        return answer();
       }
 
-      // Email confirmation disabled (no sender backend configured): keep the
-      // original behaviour of silently treating the duplicate as an existing
-      // member — there's no way to confirm an edit without email.
-      return new Response(
-        JSON.stringify({ success: true, already_member: true }),
-        { status: 200, headers: corsHeaders }
-      );
+      // Email confirmation disabled (no sender backend configured): silently
+      // treat the duplicate as an existing member, with the same answer as a
+      // new sign-up — there's no way to confirm an edit without email.
+      return answer();
     }
 
     const record = {
@@ -371,42 +518,47 @@ export async function onRequest(context) {
       record.confirm_sent_at = new Date().toISOString();
     }
 
-    const { error } = await supabase.from('members').insert([record]);
+    // Facebook-advert details, only while unconfirmed (see adFields).
+    const ad = emailEnabled ? adFields(body) : {};
+    let { data: inserted, error } = await supabase.from('members').insert([{ ...record, ...ad }]).select('id');
+    if (error && error.code !== '23505' && Object.keys(ad).length) {
+      // ad_tracking.sql not run yet: save the pledge without them.
+      ({ data: inserted, error } = await supabase.from('members').insert([record]).select('id'));
+    }
 
     if (error) {
       // Unique violation on email_canonical (Postgres 23505): a concurrent
       // submission registered this inbox between our existence check above and
       // this insert. That's the duplicate we wanted to block — treat it as an
       // already-existing member (the other request owns sending confirmation).
-      if (error.code === '23505') {
-        return new Response(
-          JSON.stringify({ success: true }),
-          { status: 200, headers: corsHeaders }
-        );
-      }
+      if (error.code === '23505') return answer();
       throw error;
     }
 
-    // Send after the insert so a mail failure never loses the signup — the
-    // member can resubmit the form to trigger the resend path above. Isolate it
-    // in its own try/catch: the row is already saved, so a transient email
-    // error must NOT bubble to the 500 handler and tell the signer we couldn't
-    // save their signature when in fact we did.
-    if (confirmToken) {
-      try {
-        await sendConfirmationEmail(
-          context.env, cleanEmail, first_name.trim(),
-          `${siteOrigin}/api/confirm?token=${confirmToken}`
-        );
-      } catch (mailErr) {
-        console.error('Signup saved but confirmation email failed to send:', mailErr?.message || mailErr);
-      }
+    // A new pledge from someone who arrived via printed material (e.g. the
+    // protest cards' QR code): add one to today's count for that source
+    // (supabase/source_counts.sql). Only the count; nothing is stored with the
+    // member. Fails soft: a pledge never depends on it. After the response,
+    // so a new address doesn't take longer to answer than a member's.
+    if (isSource(body.source)) {
+      later(supabase.rpc('bump_source_count', { p_source: body.source, p_event: 'pledge' })
+        .then(({ error: countError }) => { if (countError) console.error('source count error:', countError.message || countError); })
+        .catch(e => console.error('source count error:', e?.message || e)));
     }
 
-    return new Response(
-      JSON.stringify({ success: true, confirmation_sent: !!confirmToken }),
-      { status: 200, headers: corsHeaders }
-    );
+    // Send after the insert so a mail failure never loses the signup, and
+    // after the response (see answer() above). sendAndRecord never throws; a
+    // failure is recorded on the row and the daily cleanup job resends it.
+    if (confirmToken) {
+      const memberId = inserted && inserted[0] && inserted[0].id;
+      const send = () => sendConfirmationEmail(context.env, cleanEmail, first_name.trim(), siteOrigin, confirmToken);
+      later(memberId != null
+        ? sendAndRecord(supabase, memberId, send, context.request, { capped })
+        : capped ? Promise.resolve()
+        : send().catch(e => console.error('Confirmation email failed to send:', e?.message || e)));
+    }
+
+    return answer();
 
   } catch (error) {
     // Log the full Postgres error (code/message/details/hint) so the real cause

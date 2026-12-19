@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
   <link rel="manifest" href="site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ASVA - Golden Path</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="turbo-cache-control" content="no-cache">
   <script>(function(){try{var t=localStorage.getItem('asva-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
-  <link rel="stylesheet" href="app.css?v=20260914b" data-turbo-track="reload">
+  <link rel="stylesheet" href="app.css?v=20261217a" data-turbo-track="reload">
   <style>
     /* Pre-login "Golden Path" screen: a full-viewport blank white overlay with
        just a centred title and a single golden button, plus the site nav (which
@@ -73,6 +73,11 @@
        grade-coloured left border intact. Marked by a leading ⚑ in the rationale. */
     .rec-card.flagged { background:#fffdf5; box-shadow:0 0 0 2px rgba(228,189,69,.85), 0 6px 16px rgba(150,115,20,.15); }
     .rec-flag { display:inline-flex; align-items:center; gap:6px; margin:2px 0 8px; padding:3px 11px; font-size:12px; font-weight:700; letter-spacing:.01em; color:#3a2e00; background:linear-gradient(180deg,#f7dd82,#e4bd45); border:1px solid #c9a233; border-radius:999px; }
+    /* Draft predates the current rubric (RUBRIC_CALIBRATED_AT in lib/ratings.js). */
+    .rec-stale { margin:2px 0 8px; padding:7px 11px; font-size:13px; color:#5a3a00; background:#fff1d6; border:1px solid #e0b866; border-radius:10px; }
+    /* Ingest found the draft's ControlAI/PauseAI line disagrees with the stored
+       signatory list and kept the draft's wording (signatory_conflict). */
+    .rec-conflict { margin:2px 0 8px; padding:7px 11px; font-size:13px; color:#7a1f1f; background:#fdeaea; border:1px solid #e2b3b3; border-radius:10px; }
     .rec-field { margin:12px 0; }
     .rec-field label { display:block; font-size:12px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:#889; margin-bottom:4px; }
     .rec-field textarea { width:100%; box-sizing:border-box; font:inherit; font-size:14px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; resize:vertical; min-height:64px; }
@@ -93,6 +98,12 @@
     .admin-tabs { display:flex; gap:6px; margin:6px 0 4px; border-bottom:1px solid var(--line); }
     .admin-tabs .tab { background:none; border:none; border-bottom:3px solid transparent; padding:8px 14px; font:inherit; font-weight:700; color:#889; cursor:pointer; margin-bottom:-1px; }
     .admin-tabs .tab.active { color:var(--ink); border-bottom-color:#CC1133; }
+    /* Phones: the tabs wrap onto extra rows instead of running off the right
+       edge, each tab kept on one line so they pack into tidy rows. */
+    @media (max-width: 640px) {
+      .admin-tabs { flex-wrap:wrap; gap:2px 4px; }
+      .admin-tabs .tab { padding:7px 10px; white-space:nowrap; }
+    }
     .btn-save { background:#1f9d55; color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; }
     .btn-save[disabled] { opacity:.5; cursor:default; }
     .rec-field label .edit-hint { text-transform:none; letter-spacing:normal; font-weight:600; color:#aab; font-size:11px; margin-left:6px; }
@@ -161,6 +172,54 @@
       .editable { padding:5px 6px; }
     }
 
+    /* ── Sharing tab ── */
+    .share-stats h3 { margin:22px 0 8px; font-size:16px; }
+    .share-stats h3:first-of-type { margin-top:14px; }
+    .share-stats table { width:100%; border-collapse:collapse; font-size:14px; }
+    .share-stats th, .share-stats td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+    .share-stats td.n, .share-stats th.n { text-align:right; font-variant-numeric:tabular-nums; }
+    .share-stats .muted { color:#667; font-size:13px; }
+
+    /* ── Ratings History tab ── */
+    :root { --unrated:#e3e3e3; --changed:#1a1a2e; }
+    @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) { --unrated:#33333e; --changed:#ffffff; } }
+    :root[data-theme="dark"] { --unrated:#33333e; --changed:#ffffff; }
+
+    .rh-sub { color: var(--muted); margin: 10px 0 16px; max-width: 70ch; line-height: 1.5; }
+    #historyView .rh-status { padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+
+    .rh-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .rh-month { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+                background: var(--panel); color: var(--ink); cursor: pointer; }
+    .rh-month[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .rh-play { font-weight: 700; }
+    .rh-toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--muted); margin-left: auto; }
+
+    .rh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .rh-grid { grid-template-columns: minmax(0, 1fr); } }
+    .rh-map { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .rh-map svg { width: 100%; height: auto; display: block; max-height: 78vh; }
+    .rh-map polygon { stroke: var(--panel); stroke-width: .6; transition: fill .25s; }
+    .rh-map polygon.rh-changed { stroke: var(--changed); stroke-width: 1.6; }
+
+    .rh-side { display: flex; flex-direction: column; gap: 14px; }
+    .rh-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .rh-card h2 { font-size: 15px; margin: 0 0 10px; }
+    .rh-legend { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; font-size: 14px; }
+    .rh-sw { width: 14px; height: 14px; border-radius: 3px; }
+    .rh-num { font-variant-numeric: tabular-nums; text-align: right; }
+    .rh-hover { min-height: 2.6em; font-size: 14px; }
+    .rh-changes { font-size: 13px; max-height: 260px; overflow: auto; margin: 0; padding-left: 18px; }
+
+    .rh-table-wrap { overflow-x: auto; margin-top: 22px; }
+    table.rh-table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--panel); }
+    .rh-table th, .rh-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rh-table th:first-child, .rh-table td:first-child { text-align: left; }
+    .rh-table tr.rh-current td { font-weight: 700; }
+    .rh-dl-status { font-size: 14px; color: var(--muted); }
+    .rh-month[disabled] { opacity: .6; cursor: default; }
+    .rh-notes { color: var(--muted); font-size: 13px; line-height: 1.55; margin-top: 18px; max-width: 80ch; }
+
     /* ── Communications tab ── */
     .comms-intro { margin-bottom:14px; }
     .comms-intro p { margin:0; }
@@ -190,12 +249,27 @@
     .btn-mini:hover { background:#a50f27; }
     .btn-mini.ghost { background:none; border:1px solid var(--line); color:#667; }
     .btn-mini.ghost:hover { background:#f2f2f2; color:var(--ink); }
+    .btn-mini:disabled { background:#ddd; color:#889; cursor:not-allowed; }
     .comms-toast { font-size:13px; color:#1f7a44; }
+    /* Constituency picker on the Email-confirmation page comm, so its "My MP's
+       grade" carousel card can be checked for any seat — see loadComms(). */
+    .comms-preview-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .comms-const-search { position:relative; flex:0 1 280px; min-width:200px; }
+    .comms-const-search input { width:100%; box-sizing:border-box; padding:8px 11px; border:1px solid var(--line); border-radius:9px; font:inherit; font-size:13.5px; color:var(--ink); background:#fff; }
+    .comms-const-search input:focus { outline:none; border-color:#CC1133; box-shadow:0 0 0 2px rgba(204,17,51,.12); }
+    .comms-const-dropdown { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:5; max-height:260px; overflow-y:auto; background:#fff; border:1px solid var(--line); border-radius:9px; box-shadow:0 8px 24px rgba(0,0,0,.14); }
+    .comms-const-item { padding:8px 12px; font-size:13.5px; cursor:pointer; border-bottom:1px solid var(--line); }
+    .comms-const-item:last-child { border-bottom:none; }
+    .comms-const-item:hover { background:#faf0f2; }
+    .comms-const-item.muted { color:#889; cursor:default; }
+    .comms-const-item.muted:hover { background:none; }
     @media (max-width: 720px) {
       .comms-previews { grid-template-columns:1fr; }
       .comms-label { flex-basis:104px; }
     }
   </style>
+  <script src="/share-menu.js?v=20261102a" defer></script>
+  <script src="/source-tag.js?v=20261218a" defer></script>
 </head>
 <body class="page-admin gp-locked">
 
@@ -213,22 +287,68 @@
     <span class="sitenav-sep">|</span>
     <a href="overview.html">National Overview</a>
     <span class="sitenav-sep">|</span>
-    <a href="scorecard.html">Local Scorecard</a>
+    <a href="scorecard.html">Constituency Scorecard</a>
     <span class="sitenav-sep">|</span>
     <a href="founding-statement.html">Founding Statement</a>
+    <a class="sitenav-share-item" href="share.html">Share ASVA</a>
     <span class="sitenav-sep">|</span>
     <a href="about.html">About Us</a>
   </div>
   <div class="sitenav-right">
-    <a href="share.html" class="sitenav-share-link" aria-label="Share this site" title="Share this site"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
+    <a href="share.html" class="sitenav-share-link" aria-label="Share ASVA" title="Share ASVA"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
   </div>
   <button class="sitenav-toggle" id="sitenavToggle" type="button" aria-label="Show menu" aria-expanded="false" aria-controls="sitenavLinks"></button>
   <script>
     (function(){
-      function normPage(p){ return (p || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index'; }
+      function normPage(p){ p = (p || '').split('?')[0].split('#')[0].replace(/^[a-z]+:\/\/[^\/]+/i, ''); if(/^\/?scorecard\/[^\/]+/.test(p)) return 'scorecard'; return p.split('/').pop().replace(/\.html$/, '') || 'index'; }   // /scorecard/<seat>/ pages count as the scorecard
       var nav = document.getElementById('sitenav');
       var toggle = document.getElementById('sitenavToggle');
       var currentEl = document.getElementById('sitenavCurrent');
+      // On narrow phones, shrink the mobile page name until it fits beside the
+      // logo and hamburger. If it still won't fit on one line at a readable
+      // size, let it wrap onto two lines (still within the logo's height).
+      function fitCurrent(){
+        if(!currentEl) return;
+        currentEl.style.fontSize = '';
+        currentEl.style.whiteSpace = '';
+        if(!currentEl.clientWidth) return; // hidden (desktop layout)
+        var size = parseFloat(getComputedStyle(currentEl).fontSize);
+        // Measured exactly (Safari rounds scrollWidth, so a title a fraction of
+        // a pixel too wide got cut with "…"), with a small margin to spare.
+        function overflows(){
+          if(currentEl.scrollWidth > currentEl.clientWidth) return true;
+          if(getComputedStyle(currentEl).whiteSpace !== 'nowrap') return currentEl.scrollHeight > size * 1.15 * 2 + 2;   // wrapped: two lines at most
+          var r = document.createRange(); r.selectNodeContents(currentEl);
+          return r.getBoundingClientRect().width > currentEl.clientWidth - 2;
+        }
+        function shrinkTo(min){
+          while(overflows() && size > min){ size = Math.max(min, size - 1); currentEl.style.fontSize = size + 'px'; }
+        }
+        shrinkTo(16);
+        if(overflows()){ currentEl.style.whiteSpace = 'normal'; shrinkTo(12); }
+      }
+      window.addEventListener('resize', fitCurrent);
+      // Refit once the title's web font has really arrived (Safari can report
+      // fonts as ready before it has), and whenever the title's space changes.
+      if(document.fonts){
+        if(document.fonts.ready) document.fonts.ready.then(function(){ fitCurrent(); refitSoon(); });
+        if(document.fonts.load) document.fonts.load("22px 'DM Serif Display'").then(function(){ fitCurrent(); refitSoon(); }, function(){});
+        if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCurrent(); refitSoon(); });
+      }
+      window.addEventListener('load', fitCurrent);
+      // iPhone Safari can report the font loaded a moment before it redraws the
+      // text with it, so a fit run at that instant measures the narrower
+      // stand-in font and leaves the title cut. Re-check a few times over the
+      // first seconds, and whenever the page is shown again (e.g. returning
+      // from another app, when Safari restores it without reloading).
+      function refitSoon(){ [60, 250, 700, 1500, 3000, 6000].forEach(function(ms){ setTimeout(fitCurrent, ms); }); }
+      refitSoon();
+      window.addEventListener('pageshow', refitSoon);
+      document.addEventListener('turbo:load', refitSoon);
+      if(currentEl && window.ResizeObserver){
+        var fitW = 0;
+        new ResizeObserver(function(){ if(currentEl.clientWidth !== fitW){ fitW = currentEl.clientWidth; fitCurrent(); } }).observe(currentEl);
+      }
       function closeMenu(){ if(nav) nav.classList.remove('open'); if(toggle) toggle.setAttribute('aria-expanded','false'); }
       function setActive(page){
         var current = normPage(page || location.pathname);
@@ -239,7 +359,7 @@
           if(on) activeText = a.textContent;
         });
         if(!activeText){ var nt = document.body.getAttribute('data-nav-title'); if(nt){ activeText = nt; } else { var h = document.querySelector('h1'); if(h) activeText = h.textContent.trim(); } }
-        if(currentEl) currentEl.textContent = activeText;
+        if(currentEl){ currentEl.textContent = activeText; fitCurrent(); }
       }
       if(toggle){ toggle.addEventListener('click', function(){ var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
       document.querySelectorAll('#sitenav .sitenav-links a').forEach(function(a){ a.addEventListener('click', closeMenu); });
@@ -281,6 +401,8 @@
     <button class="tab" id="tab-live">Live Claude Ratings</button>
     <button class="tab" id="tab-human">Live Human Reviewed</button>
     <button class="tab" id="tab-comms">Communications</button>
+    <button class="tab" id="tab-sharing">Sharing</button>
+    <button class="tab" id="tab-history">Ratings History</button>
     <button class="tab" id="tab-style">Style Guidance</button>
   </div>
 
@@ -403,6 +525,20 @@
     </div>
   </div>
 
+  <!-- Sharing: how the share options get used (counts only;
+       functions/api/share-click.js, supabase/share_clicks.sql) -->
+  <div id="sharingView" hidden>
+    <div class="admin-note share-stats">
+      <div class="comms-picker" id="sharingPeriod">
+        <button type="button" class="comms-chip" data-days="7">Last 7 days</button>
+        <button type="button" class="comms-chip active" data-days="30">Last 30 days</button>
+        <button type="button" class="comms-chip" data-days="0">All time</button>
+      </div>
+      <div id="cardStatsBody"></div>
+      <div id="sharingBody">Loading…</div>
+    </div>
+  </div>
+
   <!-- Communications: preview of every email ASVA sends automatically -->
   <div id="commsView" hidden>
     <div class="admin-note comms-intro">
@@ -422,10 +558,55 @@
   <div id="styleView" hidden>
     <div id="styleContent" class="admin-note">Loading…</div>
   </div>
+
+  <!-- Ratings History: the map month by month (loadHistory below). -->
+  <div id="historyView" hidden>
+
+      <p class="rh-sub">The map as it stood at the end of each month, rebuilt from the sheet and the review records.
+        Changes reflect when seats were checked as much as when MPs changed their position.</p>
+
+      <div id="rhStatus" class="rh-status">Loading…</div>
+
+      <div id="rhView" hidden>
+        <div class="rh-controls" id="rhControls">
+          <button class="rh-month rh-play" id="rhPlayBtn" type="button">▶ Play</button>
+          <span id="rhMonthBtns" style="display:contents"></span>
+          <label class="rh-toggle"><input type="checkbox" id="rhShowChanged" checked> Outline seats that changed that month</label>
+        </div>
+        <div class="rh-controls">
+          <button class="rh-month" id="rhDlOne" type="button">Download this month (PNG)</button>
+          <button class="rh-month rh-play" id="rhDlAll" type="button">Download every month + data (ZIP)</button>
+          <span class="rh-dl-status" id="rhDlStatus" aria-live="polite"></span>
+        </div>
+
+        <div class="rh-grid">
+          <div class="rh-map"><svg id="rhHexSvg" viewBox="0 0 600 850" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Constituency map"></svg></div>
+          <div class="rh-side">
+            <div class="rh-card"><h2 id="rhLegendTitle">Grades</h2><div class="rh-legend" id="rhLegend"></div></div>
+            <div class="rh-card"><h2>Seat</h2><div class="rh-hover" id="rhHover">Hover or tap a hexagon.</div></div>
+            <div class="rh-card"><h2 id="rhChangesTitle">Changed this month</h2><ol class="rh-changes" id="rhChanges"></ol></div>
+          </div>
+        </div>
+
+        <div class="rh-table-wrap"><table class="rh-table" id="rhTable"></table></div>
+
+        <div class="rh-notes" id="rhNotes">
+          <p><strong>How this was rebuilt.</strong> Nothing was saved month by month, so each seat's grade is
+            rebuilt from dated records: the original hand-entered grades in the Candidates sheet (dated by its
+            "Last Updated" column), drafts confirmed on the review page (including the one-off bulk publish),
+            confirmed member submissions, and each live rating's last-updated time. Once
+            <code>supabase/mp_rating_history.sql</code> has been run, every later grade change is logged exactly.</p>
+          <p><strong>Limits.</strong> If a seat was edited by hand more than once before that log existed, only the
+            last edit is known, so earlier in-between grades may be missing. A sheet grade with no date is
+            placed at the earliest sheet date. The map shows each seat's current MP.</p>
+          <p id="rhSourceCounts"></p>
+        </div>
+      </div>
+  </div>
 </div>
 
 <footer class="sitefooter">
-  <a href="privacy.html">Data Privacy Notice</a>
+  <div class="sitefooter-links"><span>Email us at: <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a></span><a href="privacy.html">Data Privacy Notice</a></div>
 </footer>
 
 <script src="editable-list.js" id="editableListScript"></script>
@@ -496,7 +677,9 @@ function ASVAGoldenPathMain() {
   var liveView    = document.getElementById('liveView');
   var humanView   = document.getElementById('humanView');
   var commsView   = document.getElementById('commsView');
+  var sharingView = document.getElementById('sharingView');
   var styleView   = document.getElementById('styleView');
+  var historyView = document.getElementById('historyView');
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -737,6 +920,34 @@ function ASVAGoldenPathMain() {
   }
 
 
+  // Ingest keeps a draft's campaign line when it disagrees with the stored
+  // signatory list (which may be out of date) and records it here, so the
+  // reviewer checks the live roster before confirming.
+  var CAMPAIGN_NAMES = { controlai: 'ControlAI', pauseai: 'PauseAI' };
+  // Drafts older than the current rubric (cutoff sent by /api/recommendations).
+  // The confirm endpoint refuses them unless forced, so flag them up front.
+  var rubricCalibratedAt = null;
+  function isStaleDraft(rec) {
+    return !!(rubricCalibratedAt && rec.created_at && Date.parse(rec.created_at) < Date.parse(rubricCalibratedAt));
+  }
+  function staleBadge(rec) {
+    if (!isStaleDraft(rec)) return '';
+    return '<div class="rec-stale">⏳ Old rules: drafted ' + esc(fmtDate(rec.created_at)) +
+      ', before the rubric changed on ' + esc(fmtDate(rubricCalibratedAt)) +
+      '. The grade may be wrong; usually reject it and let the weekly run redraft.</div>';
+  }
+
+  function conflictBadge(conflicts) {
+    if (!Array.isArray(conflicts) || !conflicts.length) return '';
+    var lines = conflicts.map(function (c) {
+      return esc(CAMPAIGN_NAMES[c.campaign] || c.campaign) + ': draft says <b>' + esc(c.draft_says) +
+        '</b>, stored list' + (c.snapshot_date ? ' (' + esc(c.snapshot_date) + ')' : '') +
+        ' says <b>' + esc(c.snapshot_says) + '</b>';
+    });
+    return '<div class="rec-conflict">⚠ Signatory list disagrees — check the live roster before confirming.<br>' +
+      lines.join('<br>') + '</div>';
+  }
+
   function renderCard(rec) {
     var card = document.createElement('div');
     // A leading ⚑ in the rationale is our review-only "borderline / worth a closer
@@ -760,6 +971,8 @@ function ASVAGoldenPathMain() {
         '</div>' +
       '</div>' +
       (flagged ? '<div class="rec-flag">⚑ Borderline — worth a closer look</div>' : '') +
+      staleBadge(rec) +
+      conflictBadge(rec.signatory_conflict) +
       (rationaleText ? '<div class="rec-rationale">' + esc(rationaleText) + '</div>' : '') +
       '<div class="cv-mount"></div>' +
       '<div class="btn-row">' +
@@ -796,16 +1009,29 @@ function ASVAGoldenPathMain() {
     var confirmBtn = card.querySelector('.btn-confirm');
     var rejectBtn  = card.querySelector('.btn-reject');
 
-    confirmBtn.addEventListener('click', function () {
+    confirmBtn.addEventListener('click', function () { doConfirm(false); });
+    function doConfirm(force) {
+      if (!force && isStaleDraft(rec) &&
+          !window.confirm('This draft predates the current rubric (drafted ' + fmtDate(rec.created_at) +
+            '). Its grade may be wrong. Confirm and publish anyway?')) return;
+      if (isStaleDraft(rec)) force = true;
       confirmBtn.disabled = true; rejectBtn.disabled = true;
       toast.innerHTML = '';
       var sentBullets = bulletsList.getValues(), sentSources = sourcesList.getValues();
+      var payload = { id: rec.id, grade: select.value, bullets: sentBullets, sources: sentSources };
+      if (force) payload.force = true;
       fetch('/api/recommendations/confirm', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: rec.id, grade: select.value, bullets: sentBullets, sources: sentSources }),
+        body: JSON.stringify(payload),
       })
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (res) {
+          if (!res.ok && res.d && res.d.stale_rubric && !force) {
+            // Server cutoff is newer than the page knew: ask, then retry forced.
+            confirmBtn.disabled = false; rejectBtn.disabled = false;
+            if (window.confirm(res.d.error + ' Its grade may be wrong. Confirm and publish anyway?')) doConfirm(true);
+            return;
+          }
           if (!res.ok) throw new Error(res.d && res.d.error || 'Failed');
           card.style.opacity = '.5';
           // Echo exactly what was saved, so the grade/links recorded are visible
@@ -824,7 +1050,7 @@ function ASVAGoldenPathMain() {
           toast.innerHTML = '<div class="toast err">' + esc(e.message) + '</div>';
           confirmBtn.disabled = false; rejectBtn.disabled = false;
         });
-    });
+    }
 
     rejectBtn.addEventListener('click', function () {
       rejectBtn.disabled = true; confirmBtn.disabled = true;
@@ -1301,17 +1527,352 @@ function ASVAGoldenPathMain() {
     liveView.hidden    = which !== 'live';
     humanView.hidden   = which !== 'human';
     commsView.hidden   = which !== 'comms';
+    sharingView.hidden = which !== 'sharing';
     styleView.hidden   = which !== 'style';
+    historyView.hidden = which !== 'history';
     document.getElementById('tab-pending').classList.toggle('active', which === 'pending');
     document.getElementById('tab-members').classList.toggle('active', which === 'members');
     document.getElementById('tab-live').classList.toggle('active', which === 'live');
     document.getElementById('tab-human').classList.toggle('active', which === 'human');
     document.getElementById('tab-comms').classList.toggle('active', which === 'comms');
+    document.getElementById('tab-sharing').classList.toggle('active', which === 'sharing');
     document.getElementById('tab-style').classList.toggle('active', which === 'style');
+    document.getElementById('tab-history').classList.toggle('active', which === 'history');
     if (which === 'members' && !membersLoaded) loadMembers();
     if ((which === 'live' || which === 'human') && !liveLoaded) loadLive();
     if (which === 'comms' && !commsLoaded) loadComms();
+    if (which === 'sharing' && !sharingLoaded) loadSharing(30);
     if (which === 'style' && !styleLoaded) loadStyle();
+    if (which === 'history' && !historyLoaded) loadHistory();
+  }
+
+  // ── Ratings History tab: the map at the end of each month, rebuilt from
+  // dated records by /api/ratings/history (see lib/rating-history.js), with
+  // high-resolution PNG + CSV downloads for sharing outside ASVA. Built on
+  // first open of the tab.
+  var historyLoaded = false;
+  function loadHistory() {
+    historyLoaded = true;
+      var COLOUR = { A:'#2D5A3D', B:'#4CAF73', C:'#A8D5B0', D:'#F2A0A0', E:'#D94040', F:'#8B1A1A', DNR:'#F0D080' };
+      var ORDER  = ['A','B','C','D','E','F','DNR'];
+      var LABEL  = { DNR:'No response' };
+      var MON    = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+      var statusEl = document.getElementById('rhStatus');
+      var months = [], hexes = [], polys = {}, current = 0, timer = null;
+
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
+      function monthLabel(m) {
+        var p = m.month.split('-');
+        return MON[+p[1] - 1] + ' ' + p[0] + (m.partial ? ' (so far)' : '');
+      }
+      function counts(grades) {
+        var c = {}; ORDER.forEach(function (g) { c[g] = 0; });
+        var rated = 0;
+        hexes.forEach(function (h) { var g = grades[h.name]; if (g && c[g] !== undefined) { c[g]++; rated++; } });
+        c.rated = rated; return c;
+      }
+
+      function drawMap() {
+        var svg = document.getElementById('rhHexSvg');
+        var NS = 'http://www.w3.org/2000/svg';
+        hexes.forEach(function (h) {
+          var p = document.createElementNS(NS, 'polygon');
+          p.setAttribute('points', h.pts);
+          p.addEventListener('mouseenter', function () { showSeat(h.name); });
+          p.addEventListener('click', function () { showSeat(h.name); });
+          svg.appendChild(p);
+          polys[h.name] = p;
+        });
+      }
+
+      function showSeat(name) {
+        var lines = months.map(function (m, i) {
+          var g = m.grades[name];
+          return (i === current ? '<strong>' : '') + esc(monthLabel(m)) + ': ' + esc(g ? (LABEL[g] || g) : 'not rated') + (i === current ? '</strong>' : '');
+        });
+        document.getElementById('rhHover').innerHTML = '<strong>' + esc(name) + '</strong><br>' + lines.join('<br>');
+      }
+
+      function render() {
+        var m = months[current];
+        var outline = document.getElementById('rhShowChanged').checked;
+        var changed = {}; m.changed.forEach(function (s) { changed[s] = true; });
+        Object.keys(polys).forEach(function (name) {
+          var g = m.grades[name];
+          polys[name].setAttribute('fill', g ? COLOUR[g] : 'var(--unrated)');
+          polys[name].classList.toggle('rh-changed', outline && !!changed[name]);
+        });
+        // Changed hexes drawn last so their outlines aren't painted over.
+        if (outline) m.changed.forEach(function (s) { var p = polys[s]; if (p) p.parentNode.appendChild(p); });
+
+        document.querySelectorAll('#rhMonthBtns .rh-month').forEach(function (b, i) { b.setAttribute('aria-pressed', i === current ? 'true' : 'false'); });
+
+        var c = counts(m.grades);
+        document.getElementById('rhLegendTitle').textContent = 'Grades, ' + monthLabel(m);
+        document.getElementById('rhLegend').innerHTML = ORDER.map(function (g) {
+          return '<span class="rh-sw" style="background:' + COLOUR[g] + '"></span><span>' + (LABEL[g] || g) + '</span><span class="rh-num">' + c[g] + '</span>';
+        }).join('') + '<span class="rh-sw" style="background:var(--unrated)"></span><span>Not rated</span><span class="rh-num">' + (hexes.length - c.rated) + '</span>';
+
+        var prev = months[current - 1];
+        document.getElementById('rhChangesTitle').textContent = current === 0 ? 'Rated this month' : 'Changed this month (' + m.changed.length + ')';
+        var list = current === 0 ? Object.keys(m.grades).sort() : m.changed;
+        document.getElementById('rhChanges').innerHTML = list.length ? list.map(function (s) {
+          var from = prev ? prev.grades[s] : null, to = m.grades[s];
+          return '<li>' + esc(s) + ': ' + (from ? esc(LABEL[from] || from) + ' → ' : '') + esc(to ? (LABEL[to] || to) : 'not rated') + '</li>';
+        }).join('') : '<li>No changes.</li>';
+
+        document.querySelectorAll('#rhTable tbody tr').forEach(function (tr, i) { tr.classList.toggle('rh-current', i === current); });
+      }
+
+      function buildControls() {
+        var wrap = document.getElementById('rhMonthBtns');
+        months.forEach(function (m, i) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'rh-month'; b.textContent = monthLabel(m);
+          b.addEventListener('click', function () { stop(); current = i; render(); });
+          wrap.appendChild(b);
+        });
+        document.getElementById('rhShowChanged').addEventListener('change', render);
+        document.getElementById('rhPlayBtn').addEventListener('click', function () {
+          if (timer) { stop(); return; }
+          current = 0; render();
+          this.textContent = '❚❚ Pause';
+          timer = setInterval(function () {
+            if (current >= months.length - 1) { stop(); return; }
+            current++; render();
+          }, 1400);
+        });
+      }
+      function stop() { if (timer) clearInterval(timer); timer = null; document.getElementById('rhPlayBtn').textContent = '▶ Play'; }
+
+      function buildTable() {
+        var head = '<thead><tr><th>Month</th>' + ORDER.map(function (g) { return '<th>' + (LABEL[g] || g) + '</th>'; }).join('') +
+                   '<th>Rated</th><th>Changed</th></tr></thead>';
+        var body = months.map(function (m) {
+          var c = counts(m.grades);
+          return '<tr><td>' + esc(monthLabel(m)) + '</td>' + ORDER.map(function (g) { return '<td>' + c[g] + '</td>'; }).join('') +
+                 '<td>' + c.rated + '</td><td>' + m.changed.length + '</td></tr>';
+        }).join('');
+        document.getElementById('rhTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+      }
+
+      // ── Export: high-resolution PNG per month + CSVs, for sharing outside ASVA ──
+      // Each image is drawn as a standalone SVG (fixed light colours, so it looks
+      // the same whatever theme the page is in), then rasterised at SCALE×.
+      var EXPORT_W = 1300, EXPORT_H = 1480, SCALE = 3; // → 3900 × 4440 px
+      var logoDataUrl = null;
+      var NOTE_1 = 'AI Safety Voter Alliance. Rebuilt from dated records of when each rating was set.';
+      var NOTE_2 = 'Changes reflect when seats were reviewed as well as changes in MPs’ positions.';
+
+      function loadLogo() {
+        if (logoDataUrl !== null) return Promise.resolve(logoDataUrl);
+        return fetch('/ASVA_Logo_transparent.png').then(function (r) { return r.ok ? r.blob() : null; })
+          .then(function (b) {
+            if (!b) return (logoDataUrl = '');
+            return new Promise(function (res) {
+              var fr = new FileReader();
+              fr.onload = function () { res(logoDataUrl = fr.result); };
+              fr.onerror = function () { res(logoDataUrl = ''); };
+              fr.readAsDataURL(b);
+            });
+          }).catch(function () { return (logoDataUrl = ''); });
+      }
+
+      function exportTitle(m) {
+        var p = m.month.split('-');
+        var full = ['January','February','March','April','May','June','July','August','September','October','November','December'][+p[1] - 1];
+        if (m.partial) {
+          var d = new Date(m.asOf);
+          return 'As of ' + d.getUTCDate() + ' ' + full + ' ' + p[0];
+        }
+        return 'End of ' + full + ' ' + p[0];
+      }
+
+      function exportSvg(i) {
+        var m = months[i];
+        var outline = document.getElementById('rhShowChanged').checked && i > 0;
+        var changed = {}; if (outline) m.changed.forEach(function (s) { changed[s] = true; });
+        var c = counts(m.grades);
+        var MAPX = 40, MAPY = 190, MS = 1.35; // map: 600×850 viewBox → 810×1148
+        var plain = [], marked = [];
+        hexes.forEach(function (h) {
+          var g = m.grades[h.name];
+          var poly = '<polygon points="' + h.pts + '" fill="' + (g ? COLOUR[g] : '#e3e3e3') + '"' +
+            (changed[h.name] ? ' stroke="#1a1a2e" stroke-width="1.6"' : ' stroke="#ffffff" stroke-width="0.6"') + '/>';
+          (changed[h.name] ? marked : plain).push(poly);
+        });
+        var lx = 900, ly = 300, row = 54;
+        var legend = ORDER.map(function (g, k) {
+          var y = ly + k * row;
+          return '<rect x="' + lx + '" y="' + (y - 26) + '" width="32" height="32" rx="6" fill="' + COLOUR[g] + '"/>' +
+            '<text x="' + (lx + 46) + '" y="' + y + '" font-size="26" fill="#1a1a2e">' + esc(LABEL[g] || g) + '</text>' +
+            '<text x="' + (EXPORT_W - 40) + '" y="' + y + '" font-size="26" font-weight="700" fill="#1a1a2e" text-anchor="end">' + c[g] + '</text>';
+        }).join('');
+        var yU = ly + ORDER.length * row;
+        legend += '<rect x="' + lx + '" y="' + (yU - 26) + '" width="32" height="32" rx="6" fill="#e3e3e3"/>' +
+          '<text x="' + (lx + 46) + '" y="' + yU + '" font-size="26" fill="#1a1a2e">Not rated</text>' +
+          '<text x="' + (EXPORT_W - 40) + '" y="' + yU + '" font-size="26" font-weight="700" fill="#1a1a2e" text-anchor="end">' + (hexes.length - c.rated) + '</text>';
+        var yR = yU + 70;
+        legend += '<line x1="' + lx + '" x2="' + (EXPORT_W - 40) + '" y1="' + (yR - 44) + '" y2="' + (yR - 44) + '" stroke="#d0d0d8"/>' +
+          '<text x="' + lx + '" y="' + yR + '" font-size="26" fill="#1a1a2e">Seats rated</text>' +
+          '<text x="' + (EXPORT_W - 40) + '" y="' + yR + '" font-size="26" font-weight="700" fill="#1a1a2e" text-anchor="end">' + c.rated + ' / ' + hexes.length + '</text>';
+        if (i > 0) {
+          legend += '<text x="' + lx + '" y="' + (yR + row) + '" font-size="26" fill="#1a1a2e">Changed</text>' +
+            '<text x="' + (EXPORT_W - 40) + '" y="' + (yR + row) + '" font-size="26" font-weight="700" fill="#1a1a2e" text-anchor="end">' + m.changed.length + '</text>';
+          if (outline && m.changed.length) {
+            legend += '<polygon transform="translate(' + (lx + 16) + ',' + (yR + 2 * row - 10) + ') scale(1.6)" points="-10,0 -5,-8.7 5,-8.7 10,0 5,8.7 -5,8.7" fill="#ffffff" stroke="#1a1a2e" stroke-width="1.3"/>' +
+              '<text x="' + (lx + 46) + '" y="' + (yR + 2 * row) + '" font-size="22" fill="#55556a">= changed this month</text>';
+          }
+        }
+        var logo = logoDataUrl ? '<image href="' + logoDataUrl + '" x="' + (EXPORT_W - 40 - 230) + '" y="34" width="230" height="101"/>' : '';
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + (EXPORT_W * SCALE) + '" height="' + (EXPORT_H * SCALE) + '" viewBox="0 0 ' + EXPORT_W + ' ' + EXPORT_H + '" font-family="Helvetica, Arial, sans-serif">' +
+          '<rect width="100%" height="100%" fill="#ffffff"/>' + logo +
+          '<text x="40" y="84" font-size="44" font-weight="800" fill="#1a1a2e">MP AI safety ratings</text>' +
+          '<text x="40" y="136" font-size="32" fill="#55556a">' + esc(exportTitle(m)) + '</text>' +
+          '<g transform="translate(' + MAPX + ',' + MAPY + ') scale(' + MS + ')">' + plain.join('') + marked.join('') + '</g>' +
+          '<text x="' + lx + '" y="' + (ly - 60) + '" font-size="28" font-weight="700" fill="#1a1a2e">Grades</text>' + legend +
+          '<text x="40" y="' + (EXPORT_H - 64) + '" font-size="21" fill="#55556a">' + esc(NOTE_1) + '</text>' +
+          '<text x="40" y="' + (EXPORT_H - 34) + '" font-size="21" fill="#55556a">' + esc(NOTE_2) + '</text>' +
+          '</svg>';
+      }
+
+      function renderPng(i) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(new Blob([exportSvg(i)], { type: 'image/svg+xml' }));
+          var img = new Image();
+          img.onload = function () {
+            var cv = document.createElement('canvas');
+            cv.width = EXPORT_W * SCALE; cv.height = EXPORT_H * SCALE;
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url);
+            cv.toBlob(function (b) { b ? resolve(b) : reject(new Error('PNG render failed')); }, 'image/png');
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Image render failed')); };
+          img.src = url;
+        });
+      }
+
+      function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+      function csv(rows) { return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+
+      function csvFiles() {
+        var names = hexes.map(function (h) { return h.name; }).sort();
+        var grades = [['Constituency'].concat(months.map(monthLabel))].concat(names.map(function (n) {
+          return [n].concat(months.map(function (m) { return m.grades[n] ? (LABEL[m.grades[n]] || m.grades[n]) : ''; }));
+        }));
+        var countRows = [['Month'].concat(ORDER.map(function (g) { return LABEL[g] || g; }), ['Not rated', 'Rated', 'Changed'])].concat(months.map(function (m) {
+          var c = counts(m.grades);
+          return [monthLabel(m)].concat(ORDER.map(function (g) { return c[g]; }), [hexes.length - c.rated, c.rated, m.changed.length]);
+        }));
+        var changes = [['Month', 'Constituency', 'From', 'To']];
+        months.forEach(function (m, i) {
+          if (!i) return;
+          m.changed.forEach(function (s) {
+            var a = months[i - 1].grades[s], b = m.grades[s];
+            changes.push([monthLabel(m), s, a ? (LABEL[a] || a) : 'Not rated', b ? (LABEL[b] || b) : 'Not rated']);
+          });
+        });
+        return {
+          'grades-by-month.csv': csv(grades),
+          'counts-by-month.csv': csv(countRows),
+          'changes-by-month.csv': csv(changes),
+          'README.txt': 'ASVA MP AI safety ratings, month by month\r\n\r\n' +
+            'maps/       One map per month (end of month; the latest month is "so far").\r\n' +
+            'grades-by-month.csv   Every constituency\'s grade at the end of each month (blank = not rated).\r\n' +
+            'counts-by-month.csv   Number of seats at each grade per month.\r\n' +
+            'changes-by-month.csv  Each seat whose grade changed, and from/to what.\r\n\r\n' +
+            'How this was rebuilt: no monthly snapshots were kept, so each seat\'s grade is rebuilt from dated records: ' +
+            'the original hand-entered grades (dated by when their evidence was last updated), ratings confirmed through ' +
+            'the review process, confirmed member submissions, and each live rating\'s last-updated time. Changes reflect ' +
+            'when seats were reviewed as well as changes in MPs\' positions. Where a seat was edited more than once ' +
+            'before exact logging began, only the last edit is known.\r\n\r\nGenerated ' + new Date().toISOString().slice(0, 10) + '.\r\n',
+        };
+      }
+
+      function saveBlob(blob, name) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+
+      function loadJSZip() {
+        if (window.JSZip) return Promise.resolve(window.JSZip);
+        return new Promise(function (res, rej) {
+          var s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+          s.onload = function () { res(window.JSZip); };
+          s.onerror = function () { rej(new Error('Could not load the zip library')); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function setBusy(on, msg) {
+        document.getElementById('rhDlOne').disabled = on;
+        document.getElementById('rhDlAll').disabled = on;
+        document.getElementById('rhDlStatus').textContent = msg || '';
+      }
+
+      function wireExport() {
+        document.getElementById('rhDlOne').addEventListener('click', function () {
+          stop(); var i = current;
+          setBusy(true, 'Rendering…');
+          loadLogo().then(function () { return renderPng(i); })
+            .then(function (b) { saveBlob(b, 'asva-map-' + months[i].month + '.png'); setBusy(false, 'Done.'); })
+            .catch(function (e) { setBusy(false, 'Failed: ' + e.message); });
+        });
+        document.getElementById('rhDlAll').addEventListener('click', function () {
+          stop(); setBusy(true, 'Preparing…');
+          var zip;
+          Promise.all([loadJSZip(), loadLogo()]).then(function (r) {
+            zip = new r[0]();
+            var files = csvFiles();
+            Object.keys(files).forEach(function (n) { zip.file(n, files[n]); });
+            var chain = Promise.resolve();
+            months.forEach(function (m, i) {
+              chain = chain.then(function () {
+                setBusy(true, 'Rendering ' + (i + 1) + ' of ' + months.length + '…');
+                return renderPng(i).then(function (b) { zip.file('maps/asva-map-' + m.month + '.png', b); });
+              });
+            });
+            return chain;
+          }).then(function () {
+            setBusy(true, 'Zipping…');
+            return zip.generateAsync({ type: 'blob' });
+          }).then(function (b) {
+            saveBlob(b, 'asva-ratings-history-' + new Date().toISOString().slice(0, 10) + '.zip');
+            setBusy(false, 'Done.');
+          }).catch(function (e) { setBusy(false, 'Failed: ' + e.message); });
+        });
+      }
+
+      Promise.all([
+        fetch('/api/ratings/history', { cache: 'no-store', credentials: 'same-origin' }),
+        fetch('/hex-layout.json').then(function (r) { return r.json(); }),
+      ]).then(function (res) {
+        var r = res[0]; hexes = res[1];
+        if (r.status === 401) {
+          statusEl.textContent = 'Your session has expired. Reload the page to sign in again.';
+          return;
+        }
+        return r.json().then(function (d) {
+          if (!r.ok || !d.months) throw new Error(d.error || 'Failed to load');
+          months = d.months;
+          if (!months.length) { statusEl.textContent = 'No dated ratings found.'; return; }
+          current = months.length - 1;
+          var s = d.sources || {};
+          document.getElementById('rhSourceCounts').textContent =
+            'Records used: ' + s.sheet + ' sheet grades, ' + s.recommendations + ' confirmed drafts, ' + s.submissions +
+            ' confirmed member submissions, ' + s.live + ' live ratings' +
+            (s.history == null ? '. Exact change log not installed yet.' : ', ' + s.history + ' logged changes.');
+          statusEl.hidden = true;
+          document.getElementById('rhView').hidden = false;
+          drawMap(); buildControls(); buildTable(); wireExport(); render();
+        });
+      }).catch(function (e) {
+        statusEl.textContent = 'Could not load the history: ' + e.message;
+      });
   }
 
   // ── Style Guidance tab: pull in the member-facing style/rubric guide ──────
@@ -1344,6 +1905,7 @@ function ASVAGoldenPathMain() {
         function n(v) { return Number(v || 0).toLocaleString(); }
         var parts = [
           '<span><strong>' + n(s.members) + '</strong> member' + (s.members === 1 ? '' : 's') + '</span>',
+          '<span><strong>' + n(s.open_to_updates) + '</strong> open to updates</span>',
           '<span><strong>' + n(s.opted_in) + '</strong> opted in to AI safety news</span>',
         ];
         if (s.pending_partner_export != null) {
@@ -1354,6 +1916,151 @@ function ASVAGoldenPathMain() {
       })
       .catch(function () {});
   }
+
+  // ── Sharing tab: which share options people use ───────────────────────────
+  // Card = posting the image (share menu, download, copy image); link =
+  // opening the platform tiles, then a platform or copy. Phones show the card
+  // first, computers the link first, so each row is a different ordering.
+  var sharingLoaded = false;
+  var SHARE_LABEL = { native: 'Share image (phone menu)', download: 'Download image', copyimg: 'Copy image',
+    'link-open': 'Opened the link options', whatsapp: 'WhatsApp', x: 'X', facebook: 'Facebook', linkedin: 'LinkedIn',
+    bluesky: 'Bluesky', threads: 'Threads', reddit: 'Reddit', email: 'Email', copylink: 'Copy link', copymsg: 'Copy message', qr: 'Showed the QR code',
+    'friend-whatsapp': 'Tell a friend: WhatsApp', 'friend-other': 'Tell a friend: another way' };
+  var CARD_ACTS = ['native', 'download', 'copyimg'];
+  var LINK_ACTS = ['whatsapp', 'x', 'facebook', 'linkedin', 'bluesky', 'threads', 'reddit', 'email', 'copylink', 'copymsg'];
+  function loadSharing(days) {
+    sharingLoaded = true;
+    var body = document.getElementById('sharingBody');
+    Array.prototype.forEach.call(document.querySelectorAll('#sharingPeriod .comms-chip'), function (c) {
+      c.classList.toggle('active', Number(c.getAttribute('data-days')) === days);
+    });
+    body.textContent = 'Loading…';
+    loadCardStats(days);
+    fetch('/api/admin/share-clicks?days=' + days, { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { body.textContent = (res.j && res.j.error) || 'Could not load share counts.'; return; }
+        var rows = res.j.rows || [];
+        if (!rows.length) { body.innerHTML = '<p class="muted">No share presses counted yet in this period.</p>'; return; }
+        function sum(f) { return rows.reduce(function (t, r) { return t + (f(r) ? r.count : 0); }, 0); }
+        function n(v) { return Number(v).toLocaleString(); }
+        function table(head, lines) {
+          return '<table><thead><tr>' + head.map(function (h, i) { return '<th' + (i ? ' class="n"' : '') + '>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            lines.map(function (l) { return '<tr>' + l.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+        }
+        var devices = [['phone', 'Phones (card first)'], ['desktop', 'Computers (link first)']];
+        var html = '<h3>Tell a friend (confirmation page)</h3>' + table(['', 'Send on WhatsApp', 'Send it another way'],
+          devices.map(function (d) {
+            return [d[1].replace(/ \(.*\)$/, ''),
+              n(sum(function (r) { return r.device === d[0] && r.action === 'friend-whatsapp'; })),
+              n(sum(function (r) { return r.device === d[0] && r.action === 'friend-other'; }))];
+          }));
+        html += '<p class="muted">Button presses, not messages sent: WhatsApp doesn’t tell us whether the message went.</p>';
+        html += '<h3>Card or link?</h3>' + table(['', 'Posted the card', 'Opened link options', 'Shared a link', 'QR code'],
+          devices.map(function (d) {
+            return [d[1],
+              n(sum(function (r) { return r.device === d[0] && CARD_ACTS.indexOf(r.action) !== -1; })),
+              n(sum(function (r) { return r.device === d[0] && r.action === 'link-open'; })),
+              n(sum(function (r) { return r.device === d[0] && LINK_ACTS.indexOf(r.action) !== -1; })),
+              n(sum(function (r) { return r.device === d[0] && r.action === 'qr'; }))];
+          }));
+        html += '<p class="muted">“Shared a link” counts a platform or copy button pressed after opening the link options.</p>';
+        html += '<h3>Every option</h3>' + table(['', 'Phones', 'Computers', 'Total'],
+          Object.keys(SHARE_LABEL).map(function (a) {
+            var ph = sum(function (r) { return r.action === a && r.device === 'phone'; }), dk = sum(function (r) { return r.action === a && r.device === 'desktop'; });
+            return [SHARE_LABEL[a], n(ph), n(dk), n(ph + dk)];
+          }).filter(function (l) { return l[3] !== '0'; }));
+        html += '<h3>Which card</h3>' + table(['', 'Card posted', 'Link shared'],
+          [['pledge', 'Pledge'], ['mp', 'MP grade'], ['national', 'National overview']].map(function (c) {
+            return [c[1], n(sum(function (r) { return r.card === c[0] && CARD_ACTS.indexOf(r.action) !== -1; })), n(sum(function (r) { return r.card === c[0] && LINK_ACTS.indexOf(r.action) !== -1; }))];
+          }));
+        html += '<h3>Which page</h3>' + table(['', 'Presses'],
+          [['share', 'Share page'], ['confirmed', 'Confirmation page'], ['scorecard', 'Scorecard card pop-up']].map(function (p) {
+            return [p[1], n(sum(function (r) { return r.page === p[0]; }))];
+          }));
+        body.innerHTML = html;
+      })
+      .catch(function () { sharingLoaded = false; body.textContent = 'Could not load share counts. Please refresh.'; });
+  }
+  // Printed cards and adverts: visits through each short link (/card, /fb)
+  // and pledges signed by people who arrived that way (lib/source-link.js,
+  // supabase/source_counts.sql).
+  var SOURCE_STATS = [
+    { source: 'friend', title: 'Tell a friend messages', visits: 'Link opens', pledges: 'Pledges from those links', rate: 'Opens that led to a pledge',
+      note: 'Opens of the link in the confirmation page’s “Tell a friend” message (WhatsApp or another way), and new pledges from people who opened it in the previous 30 days, counted when the form is sent, before the email is confirmed. Counts only. Link previews in chat apps aren’t counted as opens.' },
+    { source: 'jf', title: 'Supporter referral links', visits: 'Link opens', pledges: 'Pledges from those links', rate: 'Opens that led to a pledge',
+      sources: ['jf', 'jf-pledge'],
+      byAdvert: [['jf', 'Homepage (/jf)'], ['jf-pledge', 'Pledge page (/jf/pledge)']], byLabel: 'Link', byVisits: 'Opens',
+      note: 'Opens of a supporter’s referral links (aisafetyvoteralliance.co.uk/jf for the homepage, /jf/pledge for the pledge page), and new pledges from people who opened one in the previous 30 days, counted when the form is sent, before the email is confirmed. Counts only. Link previews in chat apps aren’t counted as opens.' },
+    { source: 'card', title: 'Printed cards', visits: 'QR code scans', pledges: 'Pledges from those scans', rate: 'Scans that led to a pledge',
+      note: 'Scans of the QR code on the protest cards (aisafetyvoteralliance.co.uk/card), and new pledges from people who scanned it in the previous 30 days, counted when the form is sent. Counts only.' },
+    { source: 'fb', title: 'Facebook adverts', visits: 'Advert clicks', pledges: 'Pledges from those clicks', rate: 'Clicks that led to a pledge',
+      // Every Facebook link counts here; the table below splits it by advert.
+      sources: ['fb', 'fb-robot', 'fb-domino', 'fb-yellow', 'fb-white'],
+      byAdvert: [['fb-robot', 'Robot'], ['fb-domino', 'Domino'], ['fb-yellow', 'Note (yellow)'], ['fb-white', 'Note (white)'], ['fb', 'General /fb link']],
+      note: 'Clicks on the advert links (aisafetyvoteralliance.co.uk/fb, or /fb-robot, /fb-domino, /fb-yellow, /fb-white for each advert), and new pledges from people who clicked one in the previous 30 days, counted when the form is sent, before the email is confirmed. Counts only. Divide the advert spend by the pledges for the cost of each.' }
+  ];
+  // Per-advert table for a source group with byAdvert (the Facebook links);
+  // only adverts with any count are shown.
+  function byAdvert(rows, s) {
+    if (!s.byAdvert) return '';
+    var lines = s.byAdvert.map(function (a) {
+      function tot(ev) { return rows.reduce(function (t, r) { return t + (r.source === a[0] && r.event === ev ? r.count : 0); }, 0); }
+      var v = tot('scan'), p = tot('pledge');
+      return { label: a[1], v: v, p: p, rate: v ? Math.round(p / v * 100) + '%' : '—' };
+    }).filter(function (l) { return l.v || l.p; });
+    if (!lines.length) return '';
+    return '<h3>' + s.title + ' by ' + (s.byLabel || 'advert').toLowerCase() + '</h3><table><thead><tr><th>' + (s.byLabel || 'Advert') + '</th><th class="n">' + (s.byVisits || 'Clicks') + '</th><th class="n">Pledges</th><th class="n">Rate</th></tr></thead><tbody>' +
+      lines.map(function (l) {
+        return '<tr><td>' + l.label + '</td><td class="n">' + l.v.toLocaleString() + '</td><td class="n">' + l.p.toLocaleString() + '</td><td class="n">' + l.rate + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  // Day-by-day breakdown for one source, newest first; only days with a count.
+  // Days are UK dates (bump_source_count uses Europe/London).
+  function sourceByDay(rows, s) {
+    var days = {};
+    rows.forEach(function (r) {
+      var d = days[r.day] || (days[r.day] = { scan: 0, pledge: 0 });
+      if (r.event === 'scan' || r.event === 'pledge') d[r.event] += r.count;
+    });
+    var keys = Object.keys(days).sort().reverse();
+    if (!keys.length) return '';
+    var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+    var thisYear = today.slice(0, 4);
+    return '<h3>' + s.title + ' by day</h3><table><thead><tr><th>Day</th><th class="n">' + s.visits + '</th><th class="n">Pledges</th></tr></thead><tbody>' +
+      keys.map(function (k) {
+        var p = k.split('-'), dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+        var label = dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) +
+          (p[0] !== thisYear ? ' ' + p[0] : '') + (k === today ? ' (today so far)' : '');
+        return '<tr><td>' + label + '</td><td class="n">' + days[k].scan.toLocaleString() + '</td><td class="n">' + days[k].pledge.toLocaleString() + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  function loadCardStats(days) {
+    var box = document.getElementById('cardStatsBody');
+    box.innerHTML = '<h3>Printed cards and adverts</h3><p class="muted">Loading…</p>';
+    fetch('/api/admin/source-counts?days=' + days, { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { box.innerHTML = '<h3>Printed cards and adverts</h3><p class="muted">' + ((res.j && res.j.error) || 'Could not load the counts.') + '</p>'; return; }
+        box.innerHTML = SOURCE_STATS.map(function (s) {
+          var srcs = s.sources || [s.source];
+          var rows = (res.j.rows || []).filter(function (r) { return srcs.indexOf(r.source) !== -1; });
+          function total(ev) { return rows.reduce(function (t, r) { return t + (r.event === ev ? r.count : 0); }, 0); }
+          var visits = total('scan'), pledges = total('pledge');
+          var rate = visits ? Math.round(pledges / visits * 100) + '%' : '—';
+          return '<h3>' + s.title + '</h3><table><thead><tr><th></th><th class="n">Count</th></tr></thead><tbody>' +
+            '<tr><td>' + s.visits + '</td><td class="n">' + visits.toLocaleString() + '</td></tr>' +
+            '<tr><td>' + s.pledges + '</td><td class="n">' + pledges.toLocaleString() + '</td></tr>' +
+            '<tr><td>' + s.rate + '</td><td class="n">' + rate + '</td></tr></tbody></table>' +
+            '<p class="muted">' + s.note + '</p>' + byAdvert(rows, s) + sourceByDay(rows, s);
+        }).join('');
+      })
+      .catch(function () { box.innerHTML = '<h3>Printed cards and adverts</h3><p class="muted">Could not load the counts. Please refresh.</p>'; });
+  }
+  document.getElementById('sharingPeriod').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-days]');
+    if (c) loadSharing(Number(c.getAttribute('data-days')));
+  });
 
   // ── Communications tab: preview every auto-sent email ─────────────────────
   var commsLoaded = false;
@@ -1402,12 +2109,26 @@ function ASVAGoldenPathMain() {
           ? '<div class="comms-row"><span class="comms-label">Live page</span><span><a class="comms-link" href="' + esc(c.previewUrl) + '" target="_blank" rel="noopener">' + esc(c.previewUrl) + '</a></span></div>'
           : '')
       : '<div class="comms-row"><span class="comms-label">Subject</span><span class="comms-subject">' + esc(c.subject) + '</span></div>';
+    // The email-confirmation page's carousel has a "My MP's grade" card that's
+    // personalised per constituency — the sandboxed preview iframe can't show
+    // that (scripts are off), so give it a searchable constituency picker that
+    // opens the real, live page in a new tab instead.
+    var constPickerRow = (c.id === 'confirm-page')
+      ? '<div class="comms-row"><span class="comms-label">Preview as MP</span><span class="comms-preview-row">' +
+          '<span class="comms-const-search">' +
+            '<input type="text" id="commsConstFilter" placeholder="Search constituency…" autocomplete="off" />' +
+            '<div class="comms-const-dropdown" id="commsConstDropdown" hidden></div>' +
+          '</span>' +
+          '<button type="button" class="btn-mini" id="commsConstLaunch" disabled>Open preview ↗</button>' +
+        '</span></div>'
+      : '';
     detail.innerHTML =
       '<div class="comms-card">' +
         '<div class="comms-meta">' +
           topRow +
           '<div class="comms-row"><span class="comms-label">' + (isPage ? 'When it is shown' : 'When it is sent') + '</span><span>' + esc(c.trigger) + '</span></div>' +
           (fields ? '<div class="comms-row"><span class="comms-label">Personalised</span><span class="comms-fields">' + fields + '</span></div>' : '') +
+          constPickerRow +
         '</div>' +
         '<div class="comms-previews">' +
           '<div class="comms-pane"><div class="comms-pane-h">Preview</div>' +
@@ -1445,6 +2166,76 @@ function ASVAGoldenPathMain() {
     card.querySelector('[data-act="copy"]').addEventListener('click', function () {
       (navigator.clipboard ? navigator.clipboard.writeText(src.value) : Promise.reject())
         .then(function () { flash('HTML copied'); }, function () { src.select(); flash('Press Ctrl/Cmd+C to copy'); });
+    });
+    if (c.id === 'confirm-page') wireConstPicker(card);
+  }
+
+  // Constituency search + launch, for the Email-confirmation page comm above.
+  // Opens the real, live page (not the sandboxed iframe, which can't run the
+  // carousel's script) so the "My MP's grade" card can be checked for any seat.
+  var allConstituencies = null;
+  function loadConstituencies() {
+    if (allConstituencies) return Promise.resolve(allConstituencies);
+    return fetch('/data.json').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        allConstituencies = ((data && data.constituencies) || []).map(function (c) { return c.name; }).filter(Boolean).sort();
+        return allConstituencies;
+      })
+      .catch(function () { allConstituencies = []; return allConstituencies; });
+  }
+  function wireConstPicker(card) {
+    var input    = card.querySelector('#commsConstFilter');
+    var dropdown = card.querySelector('#commsConstDropdown');
+    var launch   = card.querySelector('#commsConstLaunch');
+    if (!input || !dropdown || !launch) return;
+    var selected = '';
+
+    function renderDropdown(list, filterText) {
+      var q = filterText.trim().toLowerCase();
+      var matches = q ? list.filter(function (n) { return n.toLowerCase().indexOf(q) !== -1; }) : list;
+      dropdown.innerHTML = '';
+      if (!matches.length) {
+        var none = document.createElement('div');
+        none.className = 'comms-const-item muted';
+        none.textContent = list.length ? 'No matches' : 'Could not load the constituency list';
+        dropdown.appendChild(none);
+      } else {
+        matches.slice(0, 60).forEach(function (name) {
+          var item = document.createElement('div');
+          item.className = 'comms-const-item';
+          item.textContent = name;
+          item.addEventListener('mousedown', function (e) { e.preventDefault(); pick(name); });
+          dropdown.appendChild(item);
+        });
+      }
+      dropdown.hidden = false;
+    }
+    function pick(name) {
+      selected = name;
+      input.value = name;
+      dropdown.hidden = true;
+      launch.disabled = false;
+    }
+    function unpick() {
+      selected = '';
+      launch.disabled = true;
+    }
+
+    loadConstituencies().then(function (list) {
+      input.addEventListener('focus', function () { renderDropdown(list, input.value); });
+      input.addEventListener('input', function () { unpick(); renderDropdown(list, input.value); });
+      input.addEventListener('blur', function () { setTimeout(function () { dropdown.hidden = true; }, 150); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var exact = list.find(function (n) { return n.toLowerCase() === input.value.trim().toLowerCase(); });
+          if (exact) pick(exact);
+        }
+      });
+    });
+    launch.addEventListener('click', function () {
+      if (!selected) return;
+      window.open('/confirmed.html?status=ok&preview_constituency=' + encodeURIComponent(selected), '_blank', 'noopener');
     });
   }
 
@@ -1512,8 +2303,11 @@ function ASVAGoldenPathMain() {
       document.getElementById('tab-live').addEventListener('click', function () { showTab('live'); });
       document.getElementById('tab-human').addEventListener('click', function () { showTab('human'); });
       document.getElementById('tab-comms').addEventListener('click', function () { showTab('comms'); });
+      document.getElementById('tab-sharing').addEventListener('click', function () { showTab('sharing'); });
       document.getElementById('tab-style').addEventListener('click', function () { showTab('style'); });
+      document.getElementById('tab-history').addEventListener('click', function () { showTab('history'); });
 
+      rubricCalibratedAt = data.rubric_calibrated_at || null;
       pendingEntries = (data.recommendations || []).map(function (rec) { return { rec: rec }; });
       renderPendingList();
       refreshCount();

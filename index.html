@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
   <link rel="manifest" href="site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ASVA - AI Safety Voter Alliance</title>
@@ -48,13 +48,15 @@
   }
   </script>
   <script>(function(){try{var t=localStorage.getItem('asva-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
-  <link rel="stylesheet" href="app.css?v=20260914b" data-turbo-track="reload">
+  <link rel="stylesheet" href="app.css?v=20261217a" data-turbo-track="reload">
   <script type="module" src="turbo.js"></script>
+  <script src="/share-menu.js?v=20261102a" defer></script>
+  <script src="/source-tag.js?v=20261218a" defer></script>
 </head>
 <body class="page-home" data-nav-title="Welcome">
 
 <nav class="sitenav" id="sitenav" data-turbo-permanent>
-  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
+  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo_transparent.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
   <span class="sitenav-current" id="sitenavCurrent" aria-hidden="true"></span>
   <div class="sitenav-links" id="sitenavLinks">
     <a class="sitenav-welcome" href="index.html">Welcome</a>
@@ -64,22 +66,68 @@
     <span class="sitenav-sep">|</span>
     <a href="overview.html">National Overview</a>
     <span class="sitenav-sep">|</span>
-    <a href="scorecard.html">Local Scorecard</a>
+    <a href="scorecard.html">Constituency Scorecard</a>
     <span class="sitenav-sep">|</span>
     <a href="founding-statement.html">Founding Statement</a>
+    <a class="sitenav-share-item" href="share.html">Share ASVA</a>
     <span class="sitenav-sep">|</span>
     <a href="about.html">About Us</a>
   </div>
   <div class="sitenav-right">
-    <a href="share.html" class="sitenav-share-link" aria-label="Share this site" title="Share this site"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
+    <a href="share.html" class="sitenav-share-link" aria-label="Share ASVA" title="Share ASVA"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
   </div>
   <button class="sitenav-toggle" id="sitenavToggle" type="button" aria-label="Show menu" aria-expanded="false" aria-controls="sitenavLinks"></button>
   <script>
     (function(){
-      function normPage(p){ return (p || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index'; }
+      function normPage(p){ p = (p || '').split('?')[0].split('#')[0].replace(/^[a-z]+:\/\/[^\/]+/i, ''); if(/^\/?scorecard\/[^\/]+/.test(p)) return 'scorecard'; return p.split('/').pop().replace(/\.html$/, '') || 'index'; }   // /scorecard/<seat>/ pages count as the scorecard
       var nav = document.getElementById('sitenav');
       var toggle = document.getElementById('sitenavToggle');
       var currentEl = document.getElementById('sitenavCurrent');
+      // On narrow phones, shrink the mobile page name until it fits beside the
+      // logo and hamburger. If it still won't fit on one line at a readable
+      // size, let it wrap onto two lines (still within the logo's height).
+      function fitCurrent(){
+        if(!currentEl) return;
+        currentEl.style.fontSize = '';
+        currentEl.style.whiteSpace = '';
+        if(!currentEl.clientWidth) return; // hidden (desktop layout)
+        var size = parseFloat(getComputedStyle(currentEl).fontSize);
+        // Measured exactly (Safari rounds scrollWidth, so a title a fraction of
+        // a pixel too wide got cut with "…"), with a small margin to spare.
+        function overflows(){
+          if(currentEl.scrollWidth > currentEl.clientWidth) return true;
+          if(getComputedStyle(currentEl).whiteSpace !== 'nowrap') return currentEl.scrollHeight > size * 1.15 * 2 + 2;   // wrapped: two lines at most
+          var r = document.createRange(); r.selectNodeContents(currentEl);
+          return r.getBoundingClientRect().width > currentEl.clientWidth - 2;
+        }
+        function shrinkTo(min){
+          while(overflows() && size > min){ size = Math.max(min, size - 1); currentEl.style.fontSize = size + 'px'; }
+        }
+        shrinkTo(16);
+        if(overflows()){ currentEl.style.whiteSpace = 'normal'; shrinkTo(12); }
+      }
+      window.addEventListener('resize', fitCurrent);
+      // Refit once the title's web font has really arrived (Safari can report
+      // fonts as ready before it has), and whenever the title's space changes.
+      if(document.fonts){
+        if(document.fonts.ready) document.fonts.ready.then(function(){ fitCurrent(); refitSoon(); });
+        if(document.fonts.load) document.fonts.load("22px 'DM Serif Display'").then(function(){ fitCurrent(); refitSoon(); }, function(){});
+        if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCurrent(); refitSoon(); });
+      }
+      window.addEventListener('load', fitCurrent);
+      // iPhone Safari can report the font loaded a moment before it redraws the
+      // text with it, so a fit run at that instant measures the narrower
+      // stand-in font and leaves the title cut. Re-check a few times over the
+      // first seconds, and whenever the page is shown again (e.g. returning
+      // from another app, when Safari restores it without reloading).
+      function refitSoon(){ [60, 250, 700, 1500, 3000, 6000].forEach(function(ms){ setTimeout(fitCurrent, ms); }); }
+      refitSoon();
+      window.addEventListener('pageshow', refitSoon);
+      document.addEventListener('turbo:load', refitSoon);
+      if(currentEl && window.ResizeObserver){
+        var fitW = 0;
+        new ResizeObserver(function(){ if(currentEl.clientWidth !== fitW){ fitW = currentEl.clientWidth; fitCurrent(); } }).observe(currentEl);
+      }
       function closeMenu(){ if(nav) nav.classList.remove('open'); if(toggle) toggle.setAttribute('aria-expanded','false'); }
       function setActive(page){
         var current = normPage(page || location.pathname);
@@ -90,7 +138,7 @@
           if(on) activeText = a.textContent;
         });
         if(!activeText){ var nt = document.body.getAttribute('data-nav-title'); if(nt){ activeText = nt; } else { var h = document.querySelector('h1'); if(h) activeText = h.textContent.trim(); } }
-        if(currentEl) currentEl.textContent = activeText;
+        if(currentEl){ currentEl.textContent = activeText; fitCurrent(); }
       }
       if(toggle){ toggle.addEventListener('click', function(){ var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
       document.querySelectorAll('#sitenav .sitenav-links a').forEach(function(a){ a.addEventListener('click', closeMenu); });
@@ -142,24 +190,27 @@
       <h1>Make AI safety an issue they <em>can&rsquo;t ignore.</em></h1>
       <p>We&rsquo;ve graded every MP on AI safety. See what mark your MP got and pledge your vote, to turn quiet concern into real pressure.</p>
       <div class="home-btns">
-        <a class="home-btn home-btn-ghost" href="scorecard.html">Find your MP&rsquo;s grade</a>
         <a class="home-btn home-btn-red" href="pledge.html">Sign the Pledge</a>
+        <a class="home-btn home-btn-ghost" href="scorecard.html">Find your MP&rsquo;s grade</a>
       </div>
       <p class="home-hero-why">New here? <a href="why-ai-safety.html">Why AI safety matters</a></p>
     </div>
 
     <!-- Live showcase: a real rated MP, cycling through five different grades.
          Prev/next arrows (desktop) flank the card; on mobile a tap on the far
-         left/right of the card steps back/forward. -->
-    <div class="home-gcard-wrap" id="home-gcard-wrap" hidden>
+         left/right of the card steps back/forward. It starts as a shimmering
+         placeholder (is-loading) so the hero never shows a gap while the
+         ratings load. -->
+    <div class="home-gcard-wrap is-loading" id="home-gcard-wrap" aria-busy="true">
       <button class="gc-nav gc-prev" id="gc-prev" type="button" aria-label="Previous MP">&lsaquo;</button>
       <div class="home-gcard" id="home-gcard">
         <div class="gc-fade" id="gc-fade">
           <div class="gc-top">
-            <div class="gc-who"><span class="gc-name" id="gc-name">&mdash;</span><span class="gc-const" id="gc-const">&mdash;</span></div>
-            <div class="gc-badge" id="gc-badge">&mdash;</div>
+            <span class="gc-photo" id="gc-photo" aria-hidden="true"></span>
+            <div class="gc-who"><span class="gc-name" id="gc-name">&nbsp;</span><span class="gc-const" id="gc-const">&nbsp;</span></div>
+            <div class="gc-badge" id="gc-badge"></div>
           </div>
-          <ul class="gc-bullets" id="gc-bullets"></ul>
+          <ul class="gc-bullets" id="gc-bullets"><li class="gc-skel-li"></li><li class="gc-skel-li"></li><li class="gc-skel-li"></li></ul>
           <a class="gc-link" id="gc-link" href="scorecard.html">View full scorecard</a>
         </div>
       </div>
@@ -175,7 +226,7 @@
       <h2>How ASVA works:</h2>
     </div>
     <div class="home-step"><div class="st-num">1</div><div><h3>We grade every MP</h3><p>All 650 MPs are graded A to F on their AI safety record, from what they&rsquo;ve said to how they&rsquo;ve voted. This is backed by evidence you can see for yourself.</p></div></div>
-    <div class="home-step"><div class="st-num">2</div><div><h3>You pledge your vote</h3><p>Sign in two minutes, saying that this grade will affect how you vote. No expertise needed.</p></div></div>
+    <div class="home-step"><div class="st-num">2</div><div><h3>You pledge your vote</h3><p>Sign in two minutes, saying that this grade will affect how you vote.</p></div></div>
     <div class="home-step"><div class="st-num">3</div><div><h3>MPs feel the pressure</h3><p>Every MP will see that, in their own constituency, there are votes that depend directly on their AI safety record.</p></div></div>
     <div class="home-scale">
       <h3>One clear grade, A to F.</h3>
@@ -195,8 +246,8 @@
         <div class="mm-eye">The National Overview</div>
         <h3>See how the whole country scores</h3>
       </div>
-      <div class="home-mini" id="home-minimap" aria-hidden="true"></div>
-      <p class="mm-desc">Every constituency, coloured by its MP&rsquo;s grade. Find your area, spot the marginal seats and see where a pledge goes furthest.</p>
+      <a class="home-mini" id="home-minimap" href="overview.html" aria-label="Open the National Overview map"></a>
+      <p class="mm-stat" id="mm-stat" hidden></p>
       <div class="mm-foot"><a class="mm-go" href="overview.html">Explore the map</a></div>
     </div>
   </aside>
@@ -216,7 +267,7 @@
     <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
     <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   </button>
-  <div class="sitefooter-links"><a href="privacy.html">Data Privacy Notice</a></div>
+  <div class="sitefooter-links"><span>Email us at: <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a></span><a href="privacy.html">Data Privacy Notice</a></div>
 </footer>
 
 <script>
@@ -257,6 +308,7 @@
       var h3 = document.querySelector('.home-mapmod .mm-h h3');
       var mini = document.getElementById('home-minimap');
       if(!svg || !h3 || !mini) return;
+      if(mini.classList.contains('is-live')) return;     // the live map sizes itself
       var range = document.createRange();
       range.selectNodeContents(h3);
       var rects = range.getClientRects(), w = 0;
@@ -267,6 +319,117 @@
       svg.style.width = Math.round(w) + 'px';
     }
 
+    // ── Shared lookups ───────────────────────────────────────────────────────
+    // Live ratings and the visitor's likely constituency are used by both the
+    // mini map and the MP card, so each is fetched once per page view.
+    var ratingsP = null, localMpP = null;
+    function getRatings(){
+      if(!ratingsP) ratingsP = fetch('/api/current-ratings', { cache: 'no-store' })
+        .then(function(res){ return res.ok ? res.json() : { ratings: {} }; });
+      return ratingsP;
+    }
+    function getLocalMp(){
+      if(!localMpP) localMpP = fetch('/api/local-mp', { cache: 'no-store' })
+        .then(function(res){ return res.ok ? res.json() : {}; })
+        .catch(function(){ return {}; });
+      return localMpP;
+    }
+
+    // ── Live mini National Overview ──────────────────────────────────────────
+    // All 650 seats, coloured by their MP's grade (build-time grades from
+    // mini-map.json, with live ratings laid over them, as on the overview).
+    // The map starts all grey (as unscored seats are); when the card scrolls
+    // into view the graded seats colour in once, sweeping from north to south.
+    // (It deliberately doesn't single out the visitor's own seat.)
+    // Falls back to the decorative honeycomb above if the map can't load.
+    var MINI_GRADE = { A:'#2D5A3D', B:'#4CAF73', C:'#A8D5B0', D:'#F2A0A0', E:'#D94040', F:'#8B1A1A', DNR:'#F0D080', '?':'#cccccc' };
+    var mini = null;   // { hexes, svg, uses, played, io } for the current page view
+
+    function miniReducedMotion(){ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    function miniGrade(g){ g = (g || '').trim().toUpperCase(); return MINI_GRADE[g] ? g : '?'; }
+
+    function stopMini(){
+      if(mini && mini.io){ mini.io.disconnect(); mini.io = null; }
+    }
+
+    function loadMiniMap(){
+      stopMini();
+      var box = document.getElementById('home-minimap');
+      if(!box) return;
+      box.classList.add('is-live');
+      var state = mini = {};
+      fetch('/mini-map.json')
+        .then(function(res){ if(!res.ok) throw new Error('mini-map ' + res.status); return res.json(); })
+        .then(function(m){
+          if(mini !== state) return;                       // a newer page view took over
+          if(!m || !m.hexes || !m.hexes.length) throw new Error('mini-map empty');
+          drawMini(box, m, state);
+          var cap = document.getElementById('mm-stat');
+          if(cap){ cap.textContent = 'Coloured by each MP’s AI safety grade'; cap.hidden = false; }
+          // Live grades arrive separately and refresh the map when they land.
+          getRatings().then(function(d){
+            var ratings = (d && d.ratings) || {};
+            state.hexes.forEach(function(h){ var r = ratings[h.name]; if(r && r.grade) h.grade = miniGrade(r.grade); });
+            if(mini === state) paintMini(state);
+          }).catch(function(){});
+        })
+        .catch(function(){
+          if(mini !== state) return;
+          box.classList.remove('is-live');
+          box.removeAttribute('href');
+          fillMiniMap();                                   // the old decorative honeycomb
+        });
+    }
+
+    function drawMini(box, m, state){
+      var SVGNS = 'http://www.w3.org/2000/svg', r = m.r * 0.9;   // a hairline gap between hexes
+      // Flat-top hex corners, as offsets from the centre.
+      var corners = [0, 60, 120, 180, 240, 300].map(function(a){
+        var t = a * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)];
+      });
+      var polys = '';
+      state.hexes = m.hexes.map(function(row){
+        return { name: row[0], x: row[1], y: row[2], grade: miniGrade(row[3]) };
+      });
+      state.hexes.forEach(function(h, i){
+        // North first: delay grows towards the south, with a little jitter.
+        var d = Math.round((h.y - m.y0) / m.h * 1200 + (i * 37 % 80));
+        var pts = corners.map(function(c){ return (h.x + c[0]).toFixed(1) + ',' + (h.y + c[1]).toFixed(1); }).join(' ');
+        polys += '<polygon class="mm-c" points="' + pts + '" style="--d:' + d + 'ms"/>';
+      });
+      box.innerHTML =
+        '<svg viewBox="' + m.x0 + ' ' + m.y0 + ' ' + m.w + ' ' + m.h + '" xmlns="' + SVGNS + '" role="img" aria-label="Map of all 650 UK constituencies, coloured by their MP’s AI safety grade">' +
+        '<g class="mm-hexes">' + polys + '</g></svg>';
+      state.svg = box.querySelector('svg');
+      state.uses = state.svg.querySelectorAll('.mm-c');
+      paintMini(state);
+      // Colour in once the card is on screen (at once with reduced motion).
+      var play = function(){
+        if(state.played) return;
+        state.played = true;
+        state.svg.classList.add('is-in');
+        paintMini(state);
+      };
+      if(miniReducedMotion() || !('IntersectionObserver' in window)){ play(); return; }
+      state.io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if(e.isIntersecting){ play(); if(state.io){ state.io.disconnect(); state.io = null; } }
+        });
+      }, { threshold: 0.35 });
+      state.io.observe(box);
+    }
+
+    function paintMini(state){
+      if(!state.uses) return;
+      for(var i = 0; i < state.uses.length; i++){
+        var h = state.hexes[i];
+        // Grey until revealed. Set as a style rather than the fill attribute,
+        // so the colour change transitions reliably across browsers.
+        state.uses[i].style.fill = state.played ? MINI_GRADE[h.grade] : MINI_GRADE['?'];
+        state.uses[i].classList.toggle('mm-g', h.grade !== '?');   // graded seats swell slightly as they colour in
+      }
+    }
+
     // ── Live MP showcase card ────────────────────────────────────────────────
     // Cycles through five real, confirmed ratings — each a different grade and
     // each with at least three evidence bullets. A ~1s crossfade between MPs;
@@ -274,8 +437,8 @@
     // left/right of the card steps back/forward.
     var GRADE_COLOUR = { A:'#2D5A3D', B:'#4CAF73', C:'#A8D5B0', D:'#F2A0A0', E:'#D94040', F:'#8B1A1A', DNR:'#F0D080', '?':'#cccccc' };
     var GRADE_DISPLAY = { DNR:'?' };                 // "No Response" shows as ? (in yellow)
-    var GRADE_DARK_TEXT = { C:1, D:1, DNR:1, '?':1 }; // light backgrounds need dark text
     var cards = [], idx = 0, animating = false;
+    var mps = {};                                    // /api/current-mps, for each MP's portrait
 
     function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function stop(){ if(window.__homeCardTimer){ clearInterval(window.__homeCardTimer); window.__homeCardTimer = null; } }
@@ -331,15 +494,43 @@
       var name = document.getElementById('gc-name');
       if(!name || !cards.length) return;
       var d = cards[idx];
+      setLoading(false);
       name.textContent = d.mp_name;
       document.getElementById('gc-const').textContent = d.constituency;
+      paintPhoto(d);
+      fitName();
       var badge = document.getElementById('gc-badge');
       badge.textContent = GRADE_DISPLAY[d.grade] || d.grade;
       badge.style.background = GRADE_COLOUR[d.grade] || '#0b2e42';
-      badge.style.color = GRADE_DARK_TEXT[d.grade] ? '#333' : '#fff';
+      badge.style.color = '#fff';
       document.getElementById('gc-bullets').innerHTML = d.bullets.slice(0,3).map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('');
       document.getElementById('gc-link').href = 'scorecard.html?constituency=' + encodeURIComponent(d.constituency);
       fitBullets();
+    }
+
+    // The MP's portrait in a small circle beside their name (their initials if
+    // there's no photo). Photos are preloaded, so the crossfade never shows a
+    // half-loaded one.
+    function photoId(d){ var k = findKey(mps, d.constituency); return k && mps[k] ? mps[k].id : (d.photoId || null); }
+    function photoUrl(d){ var id = photoId(d); return id ? '/api/mp-photo?id=' + encodeURIComponent(id) : ''; }
+    function initials(n){ var p = String(n || '').replace(/^(Rt Hon|Sir|Dame|Dr|Mr|Mrs|Ms|Miss)\s+/i, '').trim().split(/\s+/); return (((p[0] || '')[0] || '') + ((p[p.length - 1] || '')[0] || '')).toUpperCase(); }
+    function paintPhoto(d){
+      var el = document.getElementById('gc-photo');
+      if(!el) return;
+      var url = photoUrl(d);
+      el.innerHTML = url ? '<img src="' + esc(url) + '" alt="">' : '<span>' + esc(initials(d.mp_name)) + '</span>';
+    }
+    function preloadPhotos(){ cards.forEach(function(d){ var u = photoUrl(d); if(u){ var i = new Image(); i.src = u; } }); }
+    // A long name shrinks to fit its one line rather than being cut off.
+    function fitName(){
+      var el = document.getElementById('gc-name');
+      if(!el) return;
+      el.style.fontSize = '';
+      var size = parseFloat(getComputedStyle(el).fontSize) || 22.5, guard = 0;
+      // Measured exactly, with a pixel to spare: scrollWidth rounds, which let a
+      // name a fraction too wide through to be cut with "…".
+      function tooWide(){ var r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width > el.clientWidth - 1; }
+      while(tooWide() && size > 12 && guard < 40){ size -= 0.5; el.style.fontSize = size + 'px'; guard++; }
     }
 
     var fadeTimer = null;
@@ -371,6 +562,42 @@
     // Manual step: move immediately and restart the auto-advance countdown.
     function manual(dir){ swap(dir); start(); }
 
+    function setLoading(on){
+      var wrap = document.getElementById('home-gcard-wrap');
+      if(!wrap) return;
+      wrap.classList.toggle('is-loading', !!on);
+      if(on) wrap.setAttribute('aria-busy', 'true'); else wrap.removeAttribute('aria-busy');
+    }
+    // A small sample of showcase-ready ratings (a few per grade, with photo
+    // ids) kept in localStorage, so a returning visitor's card paints at once
+    // instead of waiting on the network. Fresh data replaces it as it arrives.
+    var CACHE_KEY = 'asva-home-cards-v1';
+    function readCache(){
+      try{
+        var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        return c && c.ratings && typeof c.ratings === 'object' ? c.ratings : null;
+      }catch(e){ return null; }
+    }
+    function writeCache(ratings){
+      try{
+        var byGrade = {}, out = {};
+        Object.keys(ratings).forEach(function(cons){
+          var r = ratings[cons] || {}, g = (r.grade || '').trim().toUpperCase();
+          var bl = Array.isArray(r.bullets) ? r.bullets.filter(function(b){ return (b || '').trim(); }) : [];
+          if(!GRADE_COLOUR[g] || g === '?' || g === 'DNR' || bl.length < 3) return;
+          (byGrade[g] = byGrade[g] || []).push(cons);
+        });
+        Object.keys(byGrade).forEach(function(g){
+          var list = byGrade[g];
+          for(var i = list.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = list[i]; list[i] = list[j]; list[j] = t; }
+          list.slice(0, 4).forEach(function(cons){
+            var r = ratings[cons], k = findKey(mps, cons);
+            out[cons] = { mp_name: r.mp_name, grade: r.grade, bullets: r.bullets.filter(function(b){ return (b || '').trim(); }).slice(0, 3), photoId: k && mps[k] ? mps[k].id : null };
+          });
+        });
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), ratings: out }));
+      }catch(e){ /* storage unavailable: no cache, still works */ }
+    }
     // One random MP from each of up to five distinct grades.
     function pickFive(ratings){
       var byGrade = {};
@@ -380,7 +607,7 @@
         if(!GRADE_COLOUR[g] || g === '?' || g === 'DNR') return;  // showcase cycles A–F only
         var bullets = Array.isArray(r.bullets) ? r.bullets.filter(function(b){ return (b || '').trim(); }) : [];
         if(bullets.length < 3) return;
-        (byGrade[g] = byGrade[g] || []).push({ constituency: cons, mp_name: r.mp_name, grade: g, bullets: bullets });
+        (byGrade[g] = byGrade[g] || []).push({ constituency: cons, mp_name: r.mp_name, grade: g, bullets: bullets, photoId: r.photoId || null });
       });
       var grades = Object.keys(byGrade);
       for(var i = grades.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = grades[i]; grades[i] = grades[j]; grades[j] = t; }
@@ -421,12 +648,12 @@
       var nc = normName(local.constituency);
       cards = cards.filter(function(c){ return normName(c.constituency) !== nc; });   // drop any existing copy
       cards.splice(Math.min(1, cards.length), 0, local);                              // insert at position 2
+      preloadPhotos();
       equalizeBulletHeight();                                                         // account for the injected card
       if(cards.length > 1) start();                                                   // ensure the cycle runs
     }
     function injectLocalMP(ratings){
-      fetch('/api/local-mp', { cache: 'no-store' })
-        .then(function(res){ return res.ok ? res.json() : {}; })
+      getLocalMp()
         .then(function(d){
           var cons = d && d.constituency;
           if(!cons) return;
@@ -444,12 +671,94 @@
       var wrap = document.getElementById('home-gcard-wrap');
       var card = document.getElementById('home-gcard');
       if(!wrap || !card) return;
+      wrap.hidden = false;
       wrap.addEventListener('mouseenter', stop);       // pause while hovered
       wrap.addEventListener('mouseleave', start);
       var prevBtn = document.getElementById('gc-prev');
       var nextBtn = document.getElementById('gc-next');
       if(prevBtn) prevBtn.addEventListener('click', function(){ manual(-1); });
       if(nextBtn) nextBtn.addEventListener('click', function(){ manual(1); });
+      // Touch screens: drag left/right and the card's contents follow the
+      // finger (as on the Why AI Safety slides), with the next MP coming in
+      // alongside from the other edge (a snapshot of this one is what moves
+      // off, so nothing blank shows between them). Let go past a quarter of
+      // the width, or flick, and the next MP slides into place; otherwise
+      // both spring back. Vertical drags still scroll; a swipe isn't also
+      // taken as a tap.
+      (function(){
+        var fadeEl = document.getElementById('gc-fade');
+        var sx = 0, sy = 0, t0 = 0, active = false, axis = '', dx = 0, w = 1, swiped = false;
+        var ghost = null, peekDir = 0, baseIdx = 0;
+        var SLIDE = 'transform .25s ease';
+        function move(el, x, anim){ el.style.transition = anim ? SLIDE : 'none'; el.style.transform = 'translateX(' + x + 'px)'; }
+        function dropGhost(){ if(ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); ghost = null; peekDir = 0; }
+        // A snapshot of this MP stays under the finger while the real card
+        // shows the neighbour on that side (re-picked if the drag turns back).
+        function peek(dir){
+          if(dir === peekDir) return;
+          if(ghost){ dropGhost(); idx = baseIdx; paint(); }
+          ghost = fadeEl.cloneNode(true);
+          ghost.removeAttribute('id');
+          Array.prototype.forEach.call(ghost.querySelectorAll('[id]'), function(n){ n.removeAttribute('id'); });
+          ghost.setAttribute('aria-hidden', 'true');
+          ghost.style.cssText += ';position:absolute;pointer-events:none;margin:0;left:' + fadeEl.offsetLeft + 'px;top:' + fadeEl.offsetTop + 'px;width:' + fadeEl.offsetWidth + 'px;';
+          fadeEl.parentNode.insertBefore(ghost, fadeEl.nextSibling);
+          idx = (baseIdx + dir + cards.length) % cards.length;
+          paint();
+          peekDir = dir;
+        }
+        card.style.touchAction = 'pan-y';
+        card.addEventListener('pointerdown', function(e){
+          if(e.pointerType === 'mouse' || cards.length < 2 || ghost) return;
+          active = true; axis = ''; dx = 0; sx = e.clientX; sy = e.clientY; t0 = Date.now();
+          w = card.getBoundingClientRect().width || 1;
+        });
+        card.addEventListener('pointermove', function(e){
+          if(!active) return;
+          var mx = e.clientX - sx, my = e.clientY - sy;
+          if(!axis){
+            if(Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+            axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+            if(axis === 'y'){ active = false; return; }
+            stop(); clearFade(); fadeEl.classList.remove('is-fading'); animating = false;
+            baseIdx = idx;
+            try{ card.setPointerCapture(e.pointerId); }catch(err){}
+          }
+          dx = mx;
+          if(!dx) return;
+          var dir = dx < 0 ? 1 : -1;
+          peek(dir);
+          move(ghost, dx, false);
+          move(fadeEl, dir * w + dx, false);
+        });
+        function end(cancelled){
+          if(!active) return;
+          active = false;
+          if(axis !== 'x') return;
+          swiped = true; setTimeout(function(){ swiped = false; }, 400);
+          if(!ghost){ start(); return; }
+          var dir = peekDir, dt = Date.now() - t0;
+          var go = !cancelled && (Math.abs(dx) > w * 0.25 || (Math.abs(dx) > 20 && dt < 250));
+          var g = ghost;
+          if(go){
+            move(fadeEl, 0, true); move(g, -dir * w, true);
+            setTimeout(function(){ dropGhost(); fadeEl.style.transition = ''; fadeEl.style.transform = ''; }, 280);
+          } else {
+            move(fadeEl, dir * w, true); move(g, 0, true);
+            setTimeout(function(){
+              // Back to this MP underneath the snapshot, then lift it off a
+              // couple of frames later, once the photo has been redrawn.
+              idx = baseIdx; paint();
+              fadeEl.style.transition = 'none'; fadeEl.style.transform = '';
+              requestAnimationFrame(function(){ requestAnimationFrame(dropGhost); });
+            }, 280);
+          }
+          start();
+        }
+        card.addEventListener('pointerup', function(){ end(false); });
+        card.addEventListener('pointercancel', function(){ end(true); });
+        card.addEventListener('click', function(e){ if(swiped){ swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
+      })();
       card.addEventListener('click', function(e){
         if(e.target.closest('a')) return;              // let the scorecard link work
         if(window.innerWidth > 700) return;            // tap-to-cycle is mobile only
@@ -458,34 +767,80 @@
         if(x < rect.width * 0.30){ manual(-1); }
         else if(x > rect.width * 0.70){ manual(1); }
       });
-      fetch('/api/current-ratings', { cache: 'no-store' })
-        .then(function(res){ return res.ok ? res.json() : { ratings: {} }; })
+      // Show something straight away: the cached sample if there is one,
+      // otherwise the shimmering placeholder already in the markup.
+      var cached = readCache();
+      if(cached){
+        cards = pickFive(cached);
+        if(cards.length){ idx = 0; preloadPhotos(); paint(); equalizeBulletHeight(); start(); }
+      }
+      if(!cards.length) setLoading(true);
+      var gotRatings = false, gotMps = false, freshRatings = null;
+      // Portraits come from a separate (slower) lookup: the card doesn't wait
+      // for it, it just shows initials until the photos are known.
+      fetch('/api/current-mps').then(function(res){ return res.ok ? res.json() : {}; }).catch(function(){ return {}; })
+        .then(function(m){
+          mps = m || {};
+          gotMps = true;
+          if(cards.length){ preloadPhotos(); paintPhoto(cards[idx]); }
+          if(gotRatings && freshRatings) writeCache(freshRatings);
+        });
+      getRatings()
         .then(function(data){
-          var ratings = data.ratings || {};
-          cards = pickFive(ratings);
+          var ratings = (data && data.ratings) || {};
+          gotRatings = true; freshRatings = ratings;
+          if(cards.length){
+            // Already showing cached cards: refresh them in place (a grade or
+            // bullets may have changed) and drop any that no longer qualify,
+            // rather than swapping the MP the visitor is looking at.
+            var shown = cards[idx];
+            var fresh = pickFive(ratings), freshBy = {};
+            Object.keys(ratings).forEach(function(k){ freshBy[normName(k)] = k; });
+            cards = cards.map(function(c){
+              var k = freshBy[normName(c.constituency)], r = k && ratings[k];
+              if(!r || !r.mp_name || normName(r.mp_name) !== normName(c.mp_name)) return null;
+              var g = (r.grade || '').trim().toUpperCase();
+              var bl = Array.isArray(r.bullets) ? r.bullets.filter(function(b){ return (b || '').trim(); }) : [];
+              if(!GRADE_COLOUR[g] || g === '?' || g === 'DNR' || bl.length < 3) return null;
+              return { constituency: k, mp_name: r.mp_name, grade: g, bullets: bl, photoId: c.photoId };
+            }).filter(Boolean);
+            // Top back up to five with fresh picks of grades not yet shown.
+            var have = {};
+            cards.forEach(function(c){ have[c.grade] = true; });
+            fresh.forEach(function(c){ if(cards.length < 5 && !have[c.grade]){ cards.push(c); have[c.grade] = true; } });
+            var at = shown ? cards.map(function(c){ return normName(c.constituency); }).indexOf(normName(shown.constituency)) : -1;
+            idx = at >= 0 ? at : 0;
+          } else {
+            cards = pickFive(ratings);
+            idx = 0;
+          }
           if(!cards.length){ wrap.hidden = true; return; }
-          idx = 0; wrap.hidden = false; paint(); equalizeBulletHeight(); start();
+          preloadPhotos();
+          wrap.hidden = false; paint(); equalizeBulletHeight(); start();
+          if(gotMps) writeCache(ratings);
           injectLocalMP(ratings);
         })
-        .catch(function(){ wrap.hidden = true; });
+        .catch(function(){ if(!cards.length) wrap.hidden = true; });
     }
 
     function boot(){
       if(document.body && document.body.dataset.homeBooted === '1') return;
       if(document.body) document.body.dataset.homeBooted = '1';
       cards = []; idx = 0; animating = false;
-      fillMiniMap();
+      ratingsP = null; localMpP = null;                    // fresh lookups for this page view
+      loadMiniMap();
       initCard();
       // Re-measure once the web fonts are in, since text widths change with them.
-      if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ fitMiniToHeading(); fitBullets(); equalizeBulletHeight(); }); }
+      if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ fitMiniToHeading(); fitBullets(); fitName(); equalizeBulletHeight(); }); }
     }
 
     if(!window.__homeBound){
       window.__homeBound = true;
       document.addEventListener('turbo:load', boot);
       document.addEventListener('turbo:before-cache', stop);
+      document.addEventListener('turbo:before-cache', stopMini);
       var rzT;
-      window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(function(){ fitBullets(); fitMiniToHeading(); equalizeBulletHeight(); }, 150); });
+      window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(function(){ fitBullets(); fitName(); fitMiniToHeading(); equalizeBulletHeight(); }, 150); });
     }
     boot();
   })();

@@ -14,7 +14,7 @@
 import { requireMember, makeSupabase, json } from '../../../lib/member-auth.js';
 import { adminEmail } from '../../../lib/admin-auth.js';
 import { normalizeGrade, sanitizeBullets, sanitizeSources } from '../../../lib/ratings.js';
-import { sendEmail, confirmationEnabled } from '../../../lib/email.js';
+import { sendEmail, confirmationEnabled, emailLinkOrigin } from '../../../lib/email.js';
 import { newMemberSubmissionSubject, newMemberSubmissionAdminHTML } from '../../../lib/comms-templates.js';
 
 export async function onRequest(context) {
@@ -41,8 +41,8 @@ export async function onRequest(context) {
   const grade = normalizeGrade(body.grade);
   if (!grade) return json({ error: 'Invalid grade' }, 400);
 
-  const bullets = sanitizeBullets(body.bullets);
-  const sources = sanitizeSources(body.sources);
+  const bullets = sanitizeBullets(body.bullets, { limit: true });
+  const sources = sanitizeSources(body.sources, { limit: true });
   const note    = body.note ? String(body.note).trim().slice(0, 1000) : null;
 
   // Snapshot the live rating (if any) as the "current" side of the diff shown
@@ -105,7 +105,7 @@ export async function onRequest(context) {
   // member's request — their submission is already saved either way.
   try {
     if (confirmationEnabled(context.env)) {
-      const origin = new URL(context.request.url).origin;
+      const origin = emailLinkOrigin(context.request);
       await sendEmail(
         context.env,
         adminEmail(context.env),

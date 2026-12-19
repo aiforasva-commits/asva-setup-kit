@@ -87,42 +87,88 @@ increases by one.
 
 ---
 
-## Alternative: Gmail API via OAuth (not recommended)
+## Confirmation emails landing in spam (Outlook, Hotmail, Yahoo, iCloud…)
 
-An earlier version of this guide used Google Cloud Console + OAuth
-(`GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` /
-`GMAIL_FROM_ADDRESS`) instead of an App Password. It still works as a
-fallback tier in the code, but **the App Password approach above is
-strictly better for this use case** — the OAuth route has a real limitation
-worth understanding if you're deciding between them:
+Mail goes out through Google Workspace as `contact@aisafetyvoteralliance.co.uk`,
+and the domain already publishes SPF (`include:_spf.google.com`), a Google DKIM
+key (`google._domainkey`) and DMARC (`p=none`). Every email also carries a
+plain-text version, `Date` / `Message-ID` headers, and introduces itself with
+the sender's own domain. If non-Gmail inboxes still file it as spam, work
+through these in order:
 
-Google classifies `gmail.send` as a "sensitive" scope. For any app that
-hasn't completed Google's full verification review, the refresh token
-expires on a **fixed 7-day clock from the moment you authorize it** —
-regardless of activity, and regardless of whether the app's "publishing
-status" is Testing or Production. The only way to get a token that doesn't
-expire is to complete Google's verification process: a public privacy
-policy, provable domain ownership, and a review that can take days to
-weeks. Without that, confirmation emails would silently stop working every
-week.
+1. **Check DKIM is actually signing.** Publishing the DNS key isn't enough on
+   its own. In the Google Admin console → **Apps** → **Google Workspace** →
+   **Gmail** → **Authenticate email**, the status should say *Authenticating
+   email*. If it says *Not authenticating*, click **Start authentication**.
+2. **Read a received copy's headers.** Sign up with an Outlook/Hotmail address,
+   open the email → **⋯** → **View** → **View message source**, and find
+   `Authentication-Results`. You want `spf=pass`, `dkim=pass
+   header.d=aisafetyvoteralliance.co.uk` and `dmarc=pass`. Anything else
+   points straight at the problem.
+3. **Score it.** Send a confirmation to the address
+   [mail-tester.com](https://www.mail-tester.com) gives you; it lists every
+   remaining issue. Aim for 9/10 or better.
+4. **Build reputation.** A young domain sending a few, near-identical
+   "click to confirm" emails has little history with Microsoft and Yahoo,
+   which is the most likely remaining cause once 1–3 are clean. Each
+   recipient who clicks **Not junk** helps; the site's "check your spam
+   folder" note is worth keeping. Once DMARC reports show everything passing,
+   tightening DMARC to `p=quarantine` also helps a little.
 
-The App Password route has none of this — it's a different, older Google
-mechanism (used by mail clients, not OAuth apps) that isn't subject to the
-sensitive-scope review process at all.
+---
 
-If you specifically want the OAuth route anyway (e.g. you'd rather not
-enable 2-Step Verification, or you're already deep into Google Cloud
-Console for another reason), the setup is: create a Google Cloud project →
-enable the Gmail API → configure the **Google Auth Platform** (Google's
-2024 rename/restructure of "OAuth consent screen" — now a short wizard
-followed by **Branding / Audience / Data Access / Clients** tabs) → add the
-`gmail.send` scope under **Data Access** → add yourself as a test user under
-**Audience** → create OAuth client credentials under **Clients** with
-redirect URI `https://developers.google.com/oauthplayground` → use the
-[OAuth Playground](https://developers.google.com/oauthplayground) to
-exchange an authorization code for a refresh token (gear icon → your own
-credentials → scope `https://www.googleapis.com/auth/gmail.send` →
-Authorize → Exchange authorization code for tokens). Set all four
-`GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` /
-`GMAIL_FROM_ADDRESS` variables in Cloudflare, and repeat the token exchange
-weekly (or complete Google's verification) to keep it working.
+## Gmail API via OAuth (the main sender since December 2026)
+
+The site now sends through the **Gmail API first** and only falls back to the
+App Password (above) if that fails (`lib/email.js`). Why: every App Password
+send is a fresh password login from whichever Cloudflare data-centre address
+handled the request, and Google intermittently refuses those logins with
+`5.7.8 Username and Password not accepted`, even though the password is
+right. In late November and early December 2026 that silently lost about
+1 in 10 confirmation emails. The API route uses a token instead of a password
+login, so there's nothing for Google's login checks to refuse.
+
+**The 7-day token expiry doesn't apply here.** Google expires the refresh
+token after 7 days only for apps whose audience is *External* (and
+unverified). Because ASVA is on Google Workspace, the app is set to
+**Internal**, which needs no verification and whose token doesn't expire.
+(On a personal @gmail.com account, Internal isn't available; use the App
+Password there instead.)
+
+The token is cancelled if contact@'s password is changed, an admin removes
+the app, or the account is suspended. Sends then fall back to the App Password
+(which a password change also breaks), and the error shows in
+`members.confirm_send_error` as `Gmail API: token refresh 400 ... invalid_grant`.
+Redo steps 6–7 below to get a new token.
+
+### Setup (signed in as contact@aisafetyvoteralliance.co.uk)
+
+1. In [Google Cloud console](https://console.cloud.google.com), create a
+   project (ours: `asva-website-email`) **inside the aisafetyvoteralliance.co.uk
+   organisation** (Manage resources should show it under the organisation, not
+   "No organisation").
+2. **APIs & Services → Library → Gmail API → Enable.**
+3. **Google Auth Platform → Get started**: app name `ASVA website`, support
+   email contact@, **Audience: Internal**, contact email contact@, agree, Create.
+4. **Data Access → Add or remove scopes → Manually add scopes**:
+   `https://www.googleapis.com/auth/gmail.send` → Add to table → Update → Save.
+5. **Clients → Create client**: Web application, name `ASVA website`,
+   authorised redirect URI `https://developers.google.com/oauthplayground`.
+   Download the JSON (it holds the client ID and secret).
+6. In the [OAuth Playground](https://developers.google.com/oauthplayground):
+   ⚙️ → **Use your own OAuth credentials** → paste the client ID and secret.
+   Step 1 → "Input your own scopes": `https://www.googleapis.com/auth/gmail.send`
+   → **Authorize APIs** → choose contact@ → Allow.
+7. Step 2 → **Exchange authorization code for tokens** → copy the **Refresh token**.
+8. Cloudflare → Workers & Pages → asva-scorecard → Settings → (Production) →
+   Variables and secrets. Add as **Secrets** (plain variables are managed by
+   `wrangler.toml`, so the dashboard only accepts secrets; the code reads them
+   the same way): `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`,
+   `GMAIL_REFRESH_TOKEN`, `GMAIL_FROM_ADDRESS` (=
+   `contact@aisafetyvoteralliance.co.uk`). Keep `GMAIL_USER` /
+   `GMAIL_APP_PASSWORD` as the backup.
+9. Redeploy (push any commit, or Deployments → Retry deployment).
+
+To check which route is sending: Google Cloud console → project
+`asva-website-email` → APIs & Services → Gmail API → Metrics shows each
+`messages.send` call.

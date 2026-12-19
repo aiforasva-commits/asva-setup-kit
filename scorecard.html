@@ -13,11 +13,11 @@
     rather than silently shipping stale or broken constituency pages.
   -->
   <meta charset="utf-8" />
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
   <link rel="manifest" href="site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ASVA - Scorecard</title>
@@ -39,15 +39,18 @@
   <link rel="canonical" href="https://aisafetyvoteralliance.co.uk/scorecard" />
   <meta name="turbo-cache-control" content="no-cache">
   <script>(function(){try{var t=localStorage.getItem('asva-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
-  <link rel="stylesheet" href="app.css?v=20260914b" data-turbo-track="reload">
+  <link rel="stylesheet" href="app.css?v=20261217a" data-turbo-track="reload">
   <script type="module" src="turbo.js"></script>
+  <script src="/share-menu.js?v=20261102a" defer></script>
+  <script src="/source-tag.js?v=20261218a" defer></script>
+  <script src="/search-keys.js?v=20261217a" defer></script>
 </head>
 
 <body class="page-scorecard">
 
 <!-- Site navigation -->
 <nav class="sitenav" id="sitenav" data-turbo-permanent>
-  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
+  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo_transparent.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
   <span class="sitenav-current" id="sitenavCurrent" aria-hidden="true"></span>
   <div class="sitenav-links" id="sitenavLinks">
     <a class="sitenav-welcome" href="index.html">Welcome</a>
@@ -57,22 +60,68 @@
     <span class="sitenav-sep">|</span>
     <a href="overview.html">National Overview</a>
     <span class="sitenav-sep">|</span>
-    <a href="scorecard.html">Local Scorecard</a>
+    <a href="scorecard.html">Constituency Scorecard</a>
     <span class="sitenav-sep">|</span>
     <a href="founding-statement.html">Founding Statement</a>
+    <a class="sitenav-share-item" href="share.html">Share ASVA</a>
     <span class="sitenav-sep">|</span>
     <a href="about.html">About Us</a>
   </div>
   <div class="sitenav-right">
-    <a href="share.html" class="sitenav-share-link" aria-label="Share this site" title="Share this site"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
+    <a href="share.html" class="sitenav-share-link" aria-label="Share ASVA" title="Share ASVA"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
   </div>
   <button class="sitenav-toggle" id="sitenavToggle" type="button" aria-label="Show menu" aria-expanded="false" aria-controls="sitenavLinks"></button>
   <script>
     (function(){
-      function normPage(p){ return (p || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index'; }
+      function normPage(p){ p = (p || '').split('?')[0].split('#')[0].replace(/^[a-z]+:\/\/[^\/]+/i, ''); if(/^\/?scorecard\/[^\/]+/.test(p)) return 'scorecard'; return p.split('/').pop().replace(/\.html$/, '') || 'index'; }   // /scorecard/<seat>/ pages count as the scorecard
       var nav = document.getElementById('sitenav');
       var toggle = document.getElementById('sitenavToggle');
       var currentEl = document.getElementById('sitenavCurrent');
+      // On narrow phones, shrink the mobile page name until it fits beside the
+      // logo and hamburger. If it still won't fit on one line at a readable
+      // size, let it wrap onto two lines (still within the logo's height).
+      function fitCurrent(){
+        if(!currentEl) return;
+        currentEl.style.fontSize = '';
+        currentEl.style.whiteSpace = '';
+        if(!currentEl.clientWidth) return; // hidden (desktop layout)
+        var size = parseFloat(getComputedStyle(currentEl).fontSize);
+        // Measured exactly (Safari rounds scrollWidth, so a title a fraction of
+        // a pixel too wide got cut with "…"), with a small margin to spare.
+        function overflows(){
+          if(currentEl.scrollWidth > currentEl.clientWidth) return true;
+          if(getComputedStyle(currentEl).whiteSpace !== 'nowrap') return currentEl.scrollHeight > size * 1.15 * 2 + 2;   // wrapped: two lines at most
+          var r = document.createRange(); r.selectNodeContents(currentEl);
+          return r.getBoundingClientRect().width > currentEl.clientWidth - 2;
+        }
+        function shrinkTo(min){
+          while(overflows() && size > min){ size = Math.max(min, size - 1); currentEl.style.fontSize = size + 'px'; }
+        }
+        shrinkTo(16);
+        if(overflows()){ currentEl.style.whiteSpace = 'normal'; shrinkTo(12); }
+      }
+      window.addEventListener('resize', fitCurrent);
+      // Refit once the title's web font has really arrived (Safari can report
+      // fonts as ready before it has), and whenever the title's space changes.
+      if(document.fonts){
+        if(document.fonts.ready) document.fonts.ready.then(function(){ fitCurrent(); refitSoon(); });
+        if(document.fonts.load) document.fonts.load("22px 'DM Serif Display'").then(function(){ fitCurrent(); refitSoon(); }, function(){});
+        if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCurrent(); refitSoon(); });
+      }
+      window.addEventListener('load', fitCurrent);
+      // iPhone Safari can report the font loaded a moment before it redraws the
+      // text with it, so a fit run at that instant measures the narrower
+      // stand-in font and leaves the title cut. Re-check a few times over the
+      // first seconds, and whenever the page is shown again (e.g. returning
+      // from another app, when Safari restores it without reloading).
+      function refitSoon(){ [60, 250, 700, 1500, 3000, 6000].forEach(function(ms){ setTimeout(fitCurrent, ms); }); }
+      refitSoon();
+      window.addEventListener('pageshow', refitSoon);
+      document.addEventListener('turbo:load', refitSoon);
+      if(currentEl && window.ResizeObserver){
+        var fitW = 0;
+        new ResizeObserver(function(){ if(currentEl.clientWidth !== fitW){ fitW = currentEl.clientWidth; fitCurrent(); } }).observe(currentEl);
+      }
       function closeMenu(){ if(nav) nav.classList.remove('open'); if(toggle) toggle.setAttribute('aria-expanded','false'); }
       function setActive(page){
         var current = normPage(page || location.pathname);
@@ -83,7 +132,7 @@
           if(on) activeText = a.textContent;
         });
         if(!activeText){ var nt = document.body.getAttribute('data-nav-title'); if(nt){ activeText = nt; } else { var h = document.querySelector('h1'); if(h) activeText = h.textContent.trim(); } }
-        if(currentEl) currentEl.textContent = activeText;
+        if(currentEl){ currentEl.textContent = activeText; fitCurrent(); }
       }
       if(toggle){ toggle.addEventListener('click', function(){ var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
       document.querySelectorAll('#sitenav .sitenav-links a').forEach(function(a){ a.addEventListener('click', closeMenu); });
@@ -145,7 +194,7 @@
   </div>
 </div>
 
-<div id="noConstituencyPrompt" style="max-width:calc(900px - 28px);margin:12px auto 0;background:var(--panel);border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.06);padding:20px;text-align:center;font-size:20px;color:var(--ink);">Find your constituency above, or conduct a search.</div>
+<div id="noConstituencyPrompt" style="max-width:calc(900px - 28px);width:calc(100% - 28px);margin:12px auto 0;background:var(--panel);border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.06);padding:20px;text-align:center;font-size:20px;color:var(--ink);">Find your constituency above, or conduct a search.</div>
 
 <!-- Scorecard -->
 <div class="app">
@@ -164,12 +213,57 @@
       <div class="cards" id="cards">
         <div class="loading">Loading...</div>
       </div>
+      <!-- "Sign the Pledge" box under the seat's cards, worded to match the
+           current MP's grade (filled in by render() below). -->
+      <div class="sc-pledge" id="scPledgeBox" hidden></div>
       <div class="scorecard-member-edit-cta" id="scorecardMemberEditCta" hidden>
         <button type="button" class="member-edit-trigger member-edit-trigger-global" id="scorecardMemberEditBtn">
           Submit a Member edit →
         </button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- A link naming a seat: show it (and "Loading…") the moment the page is
+     parsed, before the scripts below have downloaded, so a shared link never
+     flashes the empty "find your constituency" prompt. init() takes over. -->
+<script>(function(){
+  var q = new URLSearchParams(location.search).get('constituency');
+  if (!q || document.body.getAttribute('data-ssr-constituency')) return;
+  var pr = document.getElementById('noConstituencyPrompt'), sw = document.getElementById('sheetWrap'),
+      t = document.getElementById('titleConstituency'), c = document.getElementById('cards'), s = document.getElementById('constituencySearch');
+  if (pr) pr.style.display = 'none';
+  if (sw) sw.style.display = '';
+  if (t) t.textContent = q;
+  if (c) c.innerHTML = '<div class="loading">Loading…</div>';
+  if (s) s.value = q;
+})();</script>
+
+<!-- MP card pop-up: the current MP's shareable card (drawn by share-cards.js),
+     opened by "View card" on their row, and straight away for people arriving
+     from a shared card's link (/s/mp/<seat> sends them here with ?card=1). -->
+<div class="mpcard-overlay" id="mpCardOverlay" role="dialog" aria-modal="true" aria-label="MP's AI safety grade card">
+  <div class="mpcard-box" id="mpCardBox" tabindex="-1">
+    <button type="button" class="mpcard-close" id="mpCardClose" aria-label="Close">&times;</button>
+    <div class="mpcard-cardwrap">
+      <canvas class="mpcard-canvas" id="mpCardCanvas" width="1080" height="1350" role="img" aria-label="MP's AI safety grade card"></canvas>
+      <!-- Shown in the card's place while it loads (a shared link opens the pop-up at once). -->
+      <div class="mpcard-skel" id="mpCardSkel" aria-hidden="true">
+        <div class="mpcard-skel-top"><span class="mpcard-skel-bar t1"></span><span class="mpcard-skel-bar t2"></span></div>
+        <div class="mpcard-skel-body"><span class="mpcard-skel-bar g"></span><div class="mpcard-skel-who"><span class="mpcard-skel-photo"></span><span class="mpcard-skel-lines"><span class="mpcard-skel-bar n"></span><span class="mpcard-skel-bar c"></span></span></div></div>
+      </div>
+      <p class="mpcard-loading-msg" id="mpCardLoadingMsg" role="status"></p>
+    </div>
+    <div class="mpcard-actions">
+      <button type="button" class="mpcard-btn mpcard-btn-evidence" id="mpCardEvidence">See the evidence</button>
+      <button type="button" class="mpcard-btn mpcard-btn-share" id="mpCardShare" aria-expanded="false" aria-controls="shareOptions">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+        <span id="mpCardShareLabel">Share</span>
+      </button>
+    </div>
+    <!-- Share options for this card (built by share-cards.js), shown by Share. -->
+    <div class="share-options mpcard-options" id="shareOptions" hidden></div>
   </div>
 </div>
 
@@ -254,6 +348,7 @@
   </div>
 </div>
 
+<script src="share-cards.js?v=20261211t"></script>
 <script src="editable-list.js" id="editableListScript"></script>
 <script>
 // Turbo (turbo.js) can navigate here client-side from another page (e.g. the
@@ -280,7 +375,58 @@ function ASVAScorecardMain() {
     DNR: '#F0D080',
   };
   const ORDER = {A:0, B:1, C:2, '?':3, DNR:4, D:5, E:6, F:7};
-  const GRADE_LABEL = { '?': 'TBC', DNR: '?' };
+  const GRADE_LABEL = { DNR: '?' }; // unscored ('?') shows as '?' on grey; DNR as '?' on yellow
+
+  // Possessive of a name: "Toby Perkins’", "Bury St Edmunds’", but "Stephen Kinnock’s".
+  function possessive(name) { name = String(name ?? '').trim(); return name + (/s$/i.test(name) ? '’' : '’s'); }
+
+  // The postcode last looked up in the search box, and its constituency, so
+  // the pledge box can pass it on and the pledge form starts with it filled.
+  let lastPostcode = null;   // { postcode, constituency }
+
+  // The "Sign the Pledge" box under a seat's cards. Its words follow the
+  // current MP's grade: someone unhappy with a low grade is told the pledge
+  // is how to put pressure on; a high grade, how to back MPs like them.
+  const scPledgeBox = document.getElementById('scPledgeBox');
+  function renderPledgeBox(constituency, list) {
+    if (!scPledgeBox) return;
+    if (!constituency) { scPledgeBox.hidden = true; scPledgeBox.innerHTML = ''; return; }
+    const mp = (list || []).find(r => r.current_mp);
+    const g  = mp ? String(mp.grade || '?').toUpperCase() : '?';
+    const name = mp ? escHTML(mp.name) : '';
+    const seat = escHTML(constituency);
+    // he / she from Parliament's record (data.json, scripts/fetch-data.js);
+    // "they" when we don't know.
+    const sex  = mp && mp.gender;
+    const they = sex === 'F' ? 'she' : sex === 'M' ? 'he' : 'they';
+    const them = sex === 'F' ? 'her' : sex === 'M' ? 'him' : 'them';
+    let head, sub;
+    if (mp && ['D', 'E', 'F'].includes(g)) {
+      head = `Unhappy with ${name}’s grade ${g}?`;
+      sub  = `<span>Sign the pledge to put pressure on ${them}.</span><span>Every pledge in ${seat} is a vote ${they} can’t ignore.</span>`;
+    } else if (mp && ['A', 'B'].includes(g)) {
+      head = `${name} is getting AI safety right.`;
+      sub  = `Sign the pledge to show that voters in ${seat} back leaders like ${them}.`;
+    } else if (mp && g === 'C') {
+      head = `${name} could do more on AI safety.`;
+      sub  = `<span>Sign the pledge to push ${them} further.</span><span>Every pledge in ${seat} counts.</span>`;
+    } else {
+      head = `Make AI safety count in ${seat}.`;
+      sub  = `Sign the pledge so your MP knows AI safety will decide votes here.`;
+    }
+    let href = 'pledge.html';
+    if (lastPostcode && lastPostcode.constituency.toLowerCase() === String(constituency).toLowerCase()) {
+      href += '?postcode=' + encodeURIComponent(lastPostcode.postcode.replace(/\s+/g, '').toUpperCase());
+    }
+    scPledgeBox.className = 'sc-pledge' + (mp && ['D', 'E', 'F'].includes(g) ? ' sc-pledge--low' : '');
+    scPledgeBox.innerHTML = `
+      <div class="sc-pledge-text">
+        <div class="sc-pledge-head">${head}</div>
+        <div class="sc-pledge-sub">${sub}</div>
+      </div>
+      <a class="sc-pledge-btn" href="${href}">Sign the Pledge</a>`;
+    scPledgeBox.hidden = false;
+  }
 
   function escHTML(s) {
     return String(s ?? '')
@@ -320,14 +466,14 @@ function ASVAScorecardMain() {
   }
 
   async function fetchConstituencies() {
+    // Both at once. The ratings overlay never blocks — falls back to the sheet.
+    const ratingsReq = fetch('/api/current-ratings', { cache: 'no-store' })
+      .then(rr => rr.ok ? rr.json() : null).catch(() => null);
     const res = await fetch('/data.json');
     if (!res.ok) throw new Error('Failed to load data');
     allData = await res.json();
-    // Overlay confirmed ratings at runtime (never blocks — falls back to sheet).
-    try {
-      const rr = await fetch('/api/current-ratings', { cache: 'no-store' });
-      if (rr.ok) ratingsMap = (await rr.json()).ratings || {};
-    } catch { /* keep built-in grades */ }
+    const rj = await ratingsReq;
+    if (rj) ratingsMap = rj.ratings || {};
     return allData.constituencies;
   }
 
@@ -370,6 +516,139 @@ function ASVAScorecardMain() {
   // ── Toggle card expand ────────────────────────────────────────────────────
   window.toggleCard = function(card) {
     card.classList.toggle('open');
+  };
+
+  // ── MP card pop-up ────────────────────────────────────────────────────────
+  // The current MP's share card (portrait), as on the share page. "Share"
+  // opens the share page's options below the card
+  // (people exploring the scorecard may want to share an MP they find);
+  // "See the evidence" opens this MP's row.
+  const mpCardOverlay = document.getElementById('mpCardOverlay');
+  const mpCardCanvas  = document.getElementById('mpCardCanvas');
+  let mpCardSeq = 0;
+  // Each seat's card inputs, fetched once: the MP record, photo, logo, fonts.
+  const mpCardData = {};
+  function loadMpCard(cons) {
+    const C = window.ASVACards;
+    if (!C || !cons) return Promise.resolve(null);
+    return mpCardData[cons] || (mpCardData[cons] = C.resolveMpCard(cons).then(mp => mp &&
+      Promise.all([C.loadPhoto(mp.photoId), C.loadCardLogo(), C.cardFontsReady()]).then(([photo, logo]) => ({ mp, photo, logo }))
+    ).then(d => { if (!d) delete mpCardData[cons]; return d; },     // not kept, so a retry can succeed
+           () => { delete mpCardData[cons]; return null; }));
+  }
+  window.preloadMpCard = () => loadMpCard(selectedConstituency);
+  // Draw the current MP's card, scaled down, into the thumbnail on their
+  // "See … AI safety grade" button,
+  // so the card itself invites the click. Until it loads the thumbnail shows a
+  // navy/cream placeholder in the card's shape; if it can't load, the
+  // thumbnail is hidden and the button still opens the pop-up.
+  window.drawMpThumbs = function() {
+    const cons = selectedConstituency;
+    loadMpCard(cons).then(d => {
+      if (cons !== selectedConstituency) return;
+      document.querySelectorAll('canvas.mp-thumb').forEach(cv => {
+        if (!d) { cv.classList.add('is-failed'); return; }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(cv.width / 1080, 0, 0, cv.height / 1350, 0, 0);
+        window.ASVACards.drawMpCard(ctx, d.mp, d.photo, d.logo);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        cv.classList.add('is-drawn');
+      });
+    });
+  };
+  const shareOptionsEl = document.getElementById('shareOptions');
+  const mpCardShareBtn = document.getElementById('mpCardShare');
+  function setShareOpen(open) {
+    shareOptionsEl.hidden = !open;
+    if (open) setTimeout(() => shareOptionsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+    mpCardShareBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.getElementById('mpCardShareLabel').textContent = open ? 'Hide' : 'Share';
+  }
+  mpCardShareBtn.onclick = () => setShareOpen(shareOptionsEl.hidden);
+  function closeMpCard() {
+    mpCardSeq++;
+    setShareOpen(false);
+    mpCardOverlay.classList.remove('show', 'is-loading', 'is-failed', 'is-revealed');
+    document.removeEventListener('keydown', mpCardKey);
+  }
+  function mpCardKey(e) { if (e.key === 'Escape') closeMpCard(); }
+  // While a card loads (more than a moment: a "View card" press normally
+  // finds it ready), the pop-up opens straight away with a placeholder in
+  // the card's shape, so someone arriving from a shared link sees it coming.
+  const mpCardLoadingMsg = document.getElementById('mpCardLoadingMsg');
+  function showMpCardLoading(cons, name) {
+    setShareOpen(false);
+    mpCardOverlay.classList.remove('is-failed');
+    mpCardOverlay.classList.add('is-loading', 'show');
+    mpCardLoadingMsg.textContent = name
+      ? 'Loading ' + name + (/\bMP$/i.test(name) ? '' : ' MP') + '’s card…'
+      : 'Loading the MP card for ' + cons + '…';
+    document.addEventListener('keydown', mpCardKey);
+    document.getElementById('mpCardBox').focus({ preventScroll: true });
+  }
+  // name: the MP's name if known (a shared link carries it); for this
+  // page's seat it's the current MP in the list.
+  window.openMpCard = function(cons, name) {
+    const C = window.ASVACards;
+    const my = ++mpCardSeq;
+    cons = cons || selectedConstituency;
+    if (!name && cons === selectedConstituency) name = (currentListData.find(r => r.current_mp) || {}).name;
+    const slow = setTimeout(() => { if (my === mpCardSeq && cons) showMpCardLoading(cons, name); }, 120);
+    loadMpCard(cons).then(d => {
+      clearTimeout(slow);
+      if (my !== mpCardSeq) return;
+      if (!d) {
+        if (!cons) return;
+        if (!mpCardOverlay.classList.contains('is-loading')) showMpCardLoading(cons, name);
+        mpCardOverlay.classList.add('is-failed');
+        mpCardLoadingMsg.textContent = 'Sorry, we couldn’t load this card. Please try again in a moment.';
+        return;
+      }
+      const { mp, photo, logo } = d;
+      mpCardCanvas.width = 1080;
+      mpCardCanvas.height = 1350;
+      C.drawMpCard(mpCardCanvas.getContext('2d'), mp, photo, logo);   // the portrait card, on every screen
+      mpCardCanvas.setAttribute('aria-label', possessive(mp.name || 'This MP') + ' AI safety grade card');
+      // The share options act on this card: its image, and its share link.
+      const g = (mp.grade || '').toUpperCase();
+      const said = /^[A-F]$/.test(g) ? g : (g === 'DNR' ? 'Unresponsive' : 'Unclear');
+      const who = mp.name ? mp.name + (/\bMP$/i.test(mp.name) ? '' : ' MP') : 'This MP';
+      const seatSlug = C.slugify(mp.constituency || cons || selectedConstituency);
+      C.shareCard({
+        text: who + ' is graded ‘' + said + '’ on AI safety, see what mark your MP got.',
+        url: location.origin + '/s/mp/' + seatSlug,
+        title: C.mpPreviewTitle(mp),
+        ogKey: 'mp/' + seatSlug,
+        file: 'asva-' + seatSlug + '.png',
+        blob: cb => mpCardCanvas.toBlob(b => cb(b), 'image/png')
+      });
+      setShareOpen(false);
+      if (mpCardOverlay.classList.contains('is-loading')) {
+        mpCardOverlay.classList.add('is-revealed');
+        setTimeout(() => mpCardOverlay.classList.remove('is-revealed'), 400);
+      }
+      mpCardOverlay.classList.remove('is-loading', 'is-failed');
+      mpCardOverlay.classList.add('show');
+      document.addEventListener('keydown', mpCardKey);
+      // The dialog itself takes focus (Tab reaches the buttons): focusing a
+      // button would ring it for someone arriving from a shared link.
+      document.getElementById('mpCardBox').focus({ preventScroll: true });
+    });
+  };
+  document.getElementById('mpCardClose').onclick = closeMpCard;
+  mpCardOverlay.onclick = e => { if (e.target === mpCardOverlay) closeMpCard(); };
+  document.getElementById('mpCardEvidence').onclick = () => {
+    closeMpCard();
+    // The card can open before the scorecard's rows arrive (it starts loading
+    // first on a shared link), so wait briefly for the MP's row if need be.
+    let tries = 0;
+    (function reveal() {
+      const row = cards.querySelector('.mp-card-row')?.closest('.card');
+      if (!row) { if (++tries < 50) setTimeout(reveal, 200); return; }
+      row.classList.add('open', 'card-highlight');
+      setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+      setTimeout(() => row.classList.remove('card-highlight'), 2400);
+    })();
   };
 
   // ── DOM refs ──────────────────────────────────────────────────────────────
@@ -417,6 +696,7 @@ function ASVAScorecardMain() {
   // build-constituency-pages.js (via the data-ssr-constituency body
   // attribute) — empty string on the plain, search-driven scorecard page.
   const ssrConstituency = document.body.getAttribute('data-ssr-constituency') || '';
+  const ssrUrl = ssrConstituency ? location.origin + location.pathname : '';   // that page's own clean URL, as first loaded
   function shareUrlFor(name) {
     // The static page's own pathname already encodes its constituency, so
     // while we're still showing that same one, keep the clean URL as-is
@@ -425,13 +705,17 @@ function ASVAScorecardMain() {
     // clean shared link back into a messy hybrid one. Searching to a
     // *different* constituency from here still falls back to the normal
     // query-string form below, same as it always has.
-    if (ssrConstituency && name === ssrConstituency) return location.origin + location.pathname;
-    const base = location.origin + location.pathname;
+    if (ssrConstituency && name === ssrConstituency) return ssrUrl;
+    // Another seat picked on a /scorecard/<seat>/ page: the main scorecard's URL, not that page's.
+    const base = location.origin + (ssrConstituency ? '/scorecard' : location.pathname);
     return name ? base + '?constituency=' + encodeURIComponent(name) : base;
   }
   // Reflect the current selection in the URL without adding history entries.
+  // Keeps history.state: it holds Turbo's restoration id for this entry, and
+  // without it Turbo ignores Back/Forward to here (the URL changes but the
+  // previous page stays on screen).
   function syncShareUrl(name) {
-    try { history.replaceState(null, '', shareUrlFor(name)); } catch (e) {}
+    try { history.replaceState(history.state, '', shareUrlFor(name)); } catch (e) {}
   }
   function flashShare(msg) {
     if (!scShareLabel) return;
@@ -447,7 +731,7 @@ function ASVAScorecardMain() {
       const name = selectedConstituency;
       if (!name) return;
       const url = shareUrlFor(name);
-      const shareData = { title: name + ' — ASVA scorecard', text: 'See how ' + name + '’s MP scores on AI safety:', url: url };
+      const shareData = { title: name + ' — ASVA scorecard', text: 'See how ' + possessive(name) + ' MP scores on AI safety:', url: url };
       // Native share sheet where available (mobile); otherwise copy the link.
       if (navigator.share) {
         navigator.share(shareData).catch(() => {});
@@ -542,6 +826,7 @@ function ASVAScorecardMain() {
       const match = allConstituencies.find(c => c.name.toLowerCase() === cons.toLowerCase());
       constituencyDropdown.innerHTML = '';
       if (match) {
+        lastPostcode = { postcode: pc.trim(), constituency: match.name };
         addGroupLabel('Constituency for this postcode');
         addConsItem(match.name);
       } else {
@@ -631,6 +916,7 @@ function ASVAScorecardMain() {
       noConstituencyPrompt.style.display = '';
       if (scShareBtn) scShareBtn.hidden = true;
       if (scMemberEditCta) scMemberEditCta.hidden = true;
+      renderPledgeBox(null);
       syncShareUrl('');
       return;
     }
@@ -643,6 +929,7 @@ function ASVAScorecardMain() {
     try {
       const list = await fetchCandidates(constituency);
       currentListData = list;
+      renderPledgeBox(constituency, list);
       if (!list.length) {
         cards.innerHTML = '<div class="empty">No candidates found for this constituency.</div>';
         if (scMemberEditCta) scMemberEditCta.hidden = false; // still let a member propose the first candidate for this seat
@@ -663,7 +950,9 @@ function ASVAScorecardMain() {
           const text = (r[`evidence${i}`] || '').trim();
           const url  = (r[`evidence${i}_url`] || '').trim();
           if (text) {
-            evidences.push(url
+            // Only http(s) links are clickable (scripts/fetch-data.js already
+            // drops anything else; this covers an older data.json too).
+            evidences.push(/^https?:\/\//i.test(url)
               ? `<li><a href="${escHTML(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escHTML(text)}</a></li>`
               : `<li>${escHTML(text)}</li>`
             );
@@ -681,10 +970,15 @@ function ASVAScorecardMain() {
               <div class="cell middle">
                 <div class="name">${escHTML(r.name)}${r.current_mp ? '<span class="current-mp-tag">Current MP</span>' : ''}</div>
                 ${bullets.length ? `<ul>${bullets.join('')}</ul>` : ''}
+                ${r.current_mp ? `
+                <button type="button" class="mp-card-row" onclick="event.stopPropagation(); openMpCard()">
+                  <canvas class="mp-thumb" width="216" height="270" aria-hidden="true"></canvas>
+                  <span class="mp-card-row-text">See ${escHTML(possessive(r.name))} AI safety grade<span class="mp-card-row-arrow" aria-hidden="true">&nbsp;→</span></span>
+                </button>` : ''}
               </div>
               ${r.current_mp ? `
               <div class="cell mp-badge-cell">
-                <svg viewBox="0 0 20 24" width="28" height="34" fill="#1a1a2e" xmlns="http://www.w3.org/2000/svg">
+                <svg viewBox="0 0 20 24" width="28" height="34" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                   <polygon points="2,8 2,5 5.5,7 10,2 14.5,7 18,5 18,8"/>
                   <rect x="1" y="8" width="18" height="2"/>
                   <rect x="2" y="10" width="2.5" height="10"/>
@@ -701,7 +995,7 @@ function ASVAScorecardMain() {
                 <span class="chevron">▼</span>
               </div>
             </div>
-            <div class="card-expanded">
+            <div class="card-expanded"><div class="card-expanded-clip"><div class="card-expanded-body">
               <div class="expanded-meta">
                 ${lastUpdated ? `<span>Last updated: ${escHTML(lastUpdated)}</span>` : '<span></span>'}
               </div>
@@ -713,11 +1007,12 @@ function ASVAScorecardMain() {
                   Something to add or something we got wrong? Let us know by email →
                 </a>
               </div>
-            </div>
+            </div></div></div>
           </div>
         `;
       }).join('');
       if (scMemberEditCta) scMemberEditCta.hidden = false;
+      if (list.some(r => r.current_mp)) window.drawMpThumbs();   // loads the card (so "View card" opens at once) and draws its thumbnails
 
       // If we arrived by searching a person, reveal and highlight their card.
       if (focusName) {
@@ -735,6 +1030,7 @@ function ASVAScorecardMain() {
       }
     } catch {
       cards.innerHTML = '<div class="error">Error loading candidates.</div>';
+      renderPledgeBox(null);
       if (scMemberEditCta) scMemberEditCta.hidden = true;
     }
   }
@@ -1031,10 +1327,37 @@ function ASVAScorecardMain() {
 
   // ── Init ──────────────────────────────────────────────────────────────────
   (async function init() {
+    // A link naming a seat (a shared ?constituency= link, or a /scorecard/<seat>/
+    // page) shows that seat straight away while the data loads, rather than
+    // the empty "find your constituency" prompt — on a phone connection that
+    // load takes seconds, long enough to look like the link didn't work. A
+    // shared card's link (card=1) starts loading the card at once too.
+    const early = new URLSearchParams(window.location.search);
+    const earlySeat = early.get('constituency') || ssrConstituency;
+    if (earlySeat && !ssrConstituency) {
+      titleConstituency.textContent = earlySeat;
+      constituencySearch.value = earlySeat;
+      updateClearButton();
+      noConstituencyPrompt.style.display = 'none';
+      sheetWrap.style.display = '';
+      cards.innerHTML = '<div class="loading">Loading…</div>';
+    }
+    const wantsCard = early.get('card') === '1' && !!earlySeat;
+    // A shared card's link also carries the MP's name (mp=), for the
+    // loading message; read, then tidied out of the address bar.
+    const earlyName = (early.get('mp') || '').trim().slice(0, 80);
+    if (early.has('mp')) {
+      early.delete('mp');
+      const qs = early.toString();
+      try { history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) {}   // keeps Turbo's state
+    }
+    if (wantsCard) window.openMpCard(earlySeat, earlyName || undefined);
     try {
       await loadConstituencies();
-      sheetWrap.style.display = 'none';
-      noConstituencyPrompt.style.display = '';
+      if (!earlySeat) {
+        sheetWrap.style.display = 'none';
+        noConstituencyPrompt.style.display = '';
+      }
 
       // If the user focused the search box before this resolved, it's showing
       // the "Loading constituencies…" placeholder (or, on a slow/failed first
@@ -1069,6 +1392,8 @@ function ASVAScorecardMain() {
             document.querySelector('.sheetWrap')?.scrollIntoView({behavior:'smooth', block:'start'});
           }, 300);
           if (wantsMemberEdit) window.openMemberEditModal(match.name, editMp);
+        } else if (earlySeat) {
+          render('');                                   // not a seat we know: back to the prompt
         }
       }
 
@@ -1076,7 +1401,7 @@ function ASVAScorecardMain() {
         params.delete('memberEdit');
         params.delete('editMp');
         const qs = params.toString();
-        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+        history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : ''));   // keeps Turbo's state, as in syncShareUrl()
       }
     } catch {
       cards.innerHTML = '<div class="error">Failed to load constituencies.</div>';
@@ -1098,7 +1423,7 @@ if (window.ASVAEditableList) {
     <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
     <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   </button>
-  <div class="sitefooter-links"><a href="privacy.html">Data Privacy Notice</a></div>
+  <div class="sitefooter-links"><span>Email us at: <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a></span><a href="privacy.html">Data Privacy Notice</a></div>
 </footer>
 
 </body>

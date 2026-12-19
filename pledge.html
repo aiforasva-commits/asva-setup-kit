@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
   <link rel="manifest" href="site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ASVA - Sign the Pledge</title>
@@ -29,14 +29,18 @@
   <meta name="turbo-cache-control" content="no-cache">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script>(function(){try{var t=localStorage.getItem('asva-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
-  <link rel="stylesheet" href="app.css?v=20260914b" data-turbo-track="reload">
+  <link rel="stylesheet" href="app.css?v=20261217a" data-turbo-track="reload">
   <script type="module" src="turbo.js"></script>
+  <script src="/share-menu.js?v=20261102a" defer></script>
+  <script src="/source-tag.js?v=20261218a" defer></script>
+  <script src="/search-keys.js?v=20261217a" defer></script>
+  <script src="/email-typo.js?v=20261208a" defer></script>
 </head>
 <body class="page-pledge">
 
 <!-- Site navigation -->
 <nav class="sitenav" id="sitenav" data-turbo-permanent>
-  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
+  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo_transparent.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
   <span class="sitenav-current" id="sitenavCurrent" aria-hidden="true"></span>
   <div class="sitenav-links" id="sitenavLinks">
     <a class="sitenav-welcome" href="index.html">Welcome</a>
@@ -46,22 +50,68 @@
     <span class="sitenav-sep">|</span>
     <a href="overview.html">National Overview</a>
     <span class="sitenav-sep">|</span>
-    <a href="scorecard.html">Local Scorecard</a>
+    <a href="scorecard.html">Constituency Scorecard</a>
     <span class="sitenav-sep">|</span>
     <a href="founding-statement.html">Founding Statement</a>
+    <a class="sitenav-share-item" href="share.html">Share ASVA</a>
     <span class="sitenav-sep">|</span>
     <a href="about.html">About Us</a>
   </div>
   <div class="sitenav-right">
-    <a href="share.html" class="sitenav-share-link" aria-label="Share this site" title="Share this site"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
+    <a href="share.html" class="sitenav-share-link" aria-label="Share ASVA" title="Share ASVA"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
   </div>
   <button class="sitenav-toggle" id="sitenavToggle" type="button" aria-label="Show menu" aria-expanded="false" aria-controls="sitenavLinks"></button>
   <script>
     (function(){
-      function normPage(p){ return (p || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index'; }
+      function normPage(p){ p = (p || '').split('?')[0].split('#')[0].replace(/^[a-z]+:\/\/[^\/]+/i, ''); if(/^\/?scorecard\/[^\/]+/.test(p)) return 'scorecard'; return p.split('/').pop().replace(/\.html$/, '') || 'index'; }   // /scorecard/<seat>/ pages count as the scorecard
       var nav = document.getElementById('sitenav');
       var toggle = document.getElementById('sitenavToggle');
       var currentEl = document.getElementById('sitenavCurrent');
+      // On narrow phones, shrink the mobile page name until it fits beside the
+      // logo and hamburger. If it still won't fit on one line at a readable
+      // size, let it wrap onto two lines (still within the logo's height).
+      function fitCurrent(){
+        if(!currentEl) return;
+        currentEl.style.fontSize = '';
+        currentEl.style.whiteSpace = '';
+        if(!currentEl.clientWidth) return; // hidden (desktop layout)
+        var size = parseFloat(getComputedStyle(currentEl).fontSize);
+        // Measured exactly (Safari rounds scrollWidth, so a title a fraction of
+        // a pixel too wide got cut with "…"), with a small margin to spare.
+        function overflows(){
+          if(currentEl.scrollWidth > currentEl.clientWidth) return true;
+          if(getComputedStyle(currentEl).whiteSpace !== 'nowrap') return currentEl.scrollHeight > size * 1.15 * 2 + 2;   // wrapped: two lines at most
+          var r = document.createRange(); r.selectNodeContents(currentEl);
+          return r.getBoundingClientRect().width > currentEl.clientWidth - 2;
+        }
+        function shrinkTo(min){
+          while(overflows() && size > min){ size = Math.max(min, size - 1); currentEl.style.fontSize = size + 'px'; }
+        }
+        shrinkTo(16);
+        if(overflows()){ currentEl.style.whiteSpace = 'normal'; shrinkTo(12); }
+      }
+      window.addEventListener('resize', fitCurrent);
+      // Refit once the title's web font has really arrived (Safari can report
+      // fonts as ready before it has), and whenever the title's space changes.
+      if(document.fonts){
+        if(document.fonts.ready) document.fonts.ready.then(function(){ fitCurrent(); refitSoon(); });
+        if(document.fonts.load) document.fonts.load("22px 'DM Serif Display'").then(function(){ fitCurrent(); refitSoon(); }, function(){});
+        if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCurrent(); refitSoon(); });
+      }
+      window.addEventListener('load', fitCurrent);
+      // iPhone Safari can report the font loaded a moment before it redraws the
+      // text with it, so a fit run at that instant measures the narrower
+      // stand-in font and leaves the title cut. Re-check a few times over the
+      // first seconds, and whenever the page is shown again (e.g. returning
+      // from another app, when Safari restores it without reloading).
+      function refitSoon(){ [60, 250, 700, 1500, 3000, 6000].forEach(function(ms){ setTimeout(fitCurrent, ms); }); }
+      refitSoon();
+      window.addEventListener('pageshow', refitSoon);
+      document.addEventListener('turbo:load', refitSoon);
+      if(currentEl && window.ResizeObserver){
+        var fitW = 0;
+        new ResizeObserver(function(){ if(currentEl.clientWidth !== fitW){ fitW = currentEl.clientWidth; fitCurrent(); } }).observe(currentEl);
+      }
       function closeMenu(){ if(nav) nav.classList.remove('open'); if(toggle) toggle.setAttribute('aria-expanded','false'); }
       function setActive(page){
         var current = normPage(page || location.pathname);
@@ -72,7 +122,7 @@
           if(on) activeText = a.textContent;
         });
         if(!activeText){ var nt = document.body.getAttribute('data-nav-title'); if(nt){ activeText = nt; } else { var h = document.querySelector('h1'); if(h) activeText = h.textContent.trim(); } }
-        if(currentEl) currentEl.textContent = activeText;
+        if(currentEl){ currentEl.textContent = activeText; fitCurrent(); }
       }
       if(toggle){ toggle.addEventListener('click', function(){ var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
       document.querySelectorAll('#sitenav .sitenav-links a').forEach(function(a){ a.addEventListener('click', closeMenu); });
@@ -134,22 +184,33 @@
       </div>
     </div>
     <div class="pledge-body">
-      <p>I am a registered UK voter. I recognise that frontier AI poses catastrophic risks.</p>
+      <p>I am a registered UK voter. I recognise that advanced AI poses catastrophic risks.</p>
       <div class="radio-group">
         <label class="radio-card" style="align-items:center;">
           <input type="radio" name="pledge_level" value="L1" />
           <div class="radio-card-text">
             <div class="radio-card-desc"><strong>I pledge to vote for AI safety</strong>, guided by ASVA's recommendation.</div>
           </div>
+          <span class="pledge-info">
+            <button type="button" class="pledge-info-btn" aria-label="What does this pledge mean?" aria-expanded="false" aria-controls="pledgeInfo1"><svg class="pi-i" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.2" r="1.2" fill="currentColor"/><rect x="9.1" y="8.6" width="1.8" height="6" rx=".9" fill="currentColor"/></svg></button>
+            <span class="pledge-info-popup" id="pledgeInfo1" role="tooltip"><span>When you vote, you'll use ASVA's recommendation to decide your vote, putting AI safety first.</span><span>You can withdraw your pledge at any time.</span></span>
+          </span>
         </label>
-        <label class="radio-card" style="align-items:center;">
+        <label class="radio-card" id="softerPledgeCard" style="align-items:center;" hidden>
           <input type="radio" name="pledge_level" value="L2" />
           <div class="radio-card-text">
             <div class="radio-card-desc"><strong>I pledge to meaningfully consider</strong> ASVA's recommendations when voting.</div>
           </div>
+          <span class="pledge-info">
+            <button type="button" class="pledge-info-btn" aria-label="What does this pledge mean?" aria-expanded="false" aria-controls="pledgeInfo2"><svg class="pi-i" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.2" r="1.2" fill="currentColor"/><rect x="9.1" y="8.6" width="1.8" height="6" rx=".9" fill="currentColor"/></svg></button>
+            <span class="pledge-info-popup" id="pledgeInfo2" role="tooltip"><span>When you vote, you'll give ASVA's recommendation serious weight, alongside the other issues that matter to you.</span><span>You can withdraw your pledge at any time.</span></span>
+          </span>
         </label>
       </div>
-      <div class="field-error" id="err-pledge_level" style="margin-top:8px;">Please select a pledge.</div>
+      <!-- The strong pledge is chosen for you, so the form shows straight
+           away; the softer one is one tap away for those not ready for it. -->
+      <button type="button" class="softer-pledge-link" id="softerPledgeLink" aria-controls="softerPledgeCard" aria-expanded="false">Prefer a softer pledge?</button>
+      <div class="field-error" id="err-pledge_level" style="--err-gap:8px;">Please select a pledge.</div>
     </div>
   </div>
 
@@ -164,19 +225,24 @@
         <div class="field-row">
           <div class="field">
             <label for="firstName">First name <span class="req">*</span></label>
-            <input type="text" id="firstName" autocomplete="given-name" />
+            <input type="text" id="firstName" maxlength="100" autocomplete="given-name" />
             <div class="field-error" id="err-firstName">Please enter your first name.</div>
           </div>
           <div class="field">
             <label for="lastName">Last name <span class="req">*</span></label>
-            <input type="text" id="lastName" autocomplete="family-name" />
+            <input type="text" id="lastName" maxlength="100" autocomplete="family-name" />
             <div class="field-error" id="err-lastName">Please enter your last name.</div>
           </div>
         </div>
         <div class="field">
           <label for="email">Email address <span class="req">*</span></label>
-          <input type="email" id="email" autocomplete="email" />
+          <input type="email" id="email" maxlength="254" autocomplete="email" />
           <div class="field-error" id="err-email">Please enter a valid email address.</div>
+          <div class="email-suggest" id="emailSuggest" hidden>
+            Did you mean <button type="button" class="email-suggest-use" id="emailSuggestUse"></button>?
+            <button type="button" class="email-suggest-keep" id="emailSuggestKeep">No, mine is right</button>
+          </div>
+          <div class="field-note">Your details are kept confidential. Your name and email are used only to confirm your pledge and for the purposes you opt into below.</div>
         </div>
       </div>
 
@@ -198,17 +264,17 @@
         <div id="addressPanel">
           <div class="field">
             <label for="addressLine1">Address line 1 <span class="req">*</span></label>
-            <input type="text" id="addressLine1" autocomplete="address-line1" />
+            <input type="text" id="addressLine1" maxlength="200" autocomplete="address-line1" />
             <div class="field-error" id="err-addressLine1">Please enter your address.</div>
           </div>
           <div class="field">
             <label for="addressLine2">Address line 2 <span class="hint">(optional)</span></label>
-            <input type="text" id="addressLine2" autocomplete="address-line2" />
+            <input type="text" id="addressLine2" maxlength="200" autocomplete="address-line2" />
           </div>
           <div class="field-row">
             <div class="field">
               <label for="city">Town / City</label>
-              <input type="text" id="city" autocomplete="address-level2" />
+              <input type="text" id="city" maxlength="100" autocomplete="address-level2" />
             </div>
             <div class="field">
               <label for="postcode">Postcode <span class="req">*</span></label>
@@ -216,7 +282,7 @@
               <div class="field-error" id="err-postcode">Please enter your postcode.</div>
             </div>
           </div>
-          <div class="constituency-detected" id="constituencyDetected" style="margin-top:4px;">
+          <div class="constituency-detected" id="constituencyDetected">
             <span id="detectedName"></span>
           </div>
         </div>
@@ -262,7 +328,7 @@
             </div>
           </label>
         </div>
-        <div class="field-error" id="err-contact" style="margin-top:8px;">Please select a contact preference.</div>
+        <div class="field-error" id="err-contact" style="--err-gap:8px;">Please select a contact preference.</div>
       </div>
 
       <!-- Data privacy notice -->
@@ -274,7 +340,7 @@
             I have read and accept the <a href="privacy.html" target="_blank" id="privacyLink">Data Privacy Notice</a>.
           </div>
         </label>
-        <div class="field-error" id="err-privacy" style="margin-top:8px;">You must accept the Data Privacy Notice to continue.</div>
+        <div class="field-error" id="err-privacy" style="--err-gap:8px;">You must accept the Data Privacy Notice to continue.</div>
       </div>
 
       <!-- Turnstile bot challenge -->
@@ -284,7 +350,7 @@
           data-expired-callback="onTurnstileExpired"
           data-timeout-callback="onTurnstileExpired"
           data-error-callback="onTurnstileError"></div></div>
-        <div class="field-error" id="err-turnstile" style="margin-top:6px;">Please complete the security check.</div>
+        <div class="field-error" id="err-turnstile" style="--err-gap:6px;">Please complete the security check.</div>
       </div>
 
       <!-- Submit buttons -->
@@ -337,24 +403,40 @@
       <li>Pledge level and contact preference</li>
     </ul>
     <p>When you load the homepage, we use your IP address to estimate your constituency via postcodes.io. This is used only to show you the scorecard for your estimated MP and is not stored or in any way retained.</p>
-    <p>Our website also uses Cloudflare for security purposes, which may involve processing technical data such as your IP address. Cloudflare is based in the United States; where data is transferred internationally, this is done under UK GDPR-approved safeguards (the UK Addendum to the EU Standard Contractual Clauses, or the UK extension to the EU-US Data Privacy Framework).</p>
+    <p>Our website also uses Cloudflare for security purposes, which may involve processing technical data such as your IP address (see section 5).</p>
 
     <h2>3. Why we collect it</h2>
     <ul>
       <li>To record your pledge and count members by constituency</li>
-      <li>To send you occasional essential updates from ASVA, and, if you opt in, to share your name and email address with our partner campaign organisations (<strong>ControlAI</strong> and <strong>PauseAI</strong>) so they can send you AI safety news</li>
+      <li>To send you updates from ASVA based on your preferences, and, if you opt in, to share your name and email address with our partner campaign organisations (<strong>ControlAI</strong> and <strong>PauseAI</strong>) so they can send you AI safety news</li>
       <li>To report aggregate (anonymised) membership numbers publicly</li>
     </ul>
 
     <h2>4. Legal basis</h2>
-    <p>We process your data on the basis of your explicit consent. Essential ASVA updates are a core part of membership and cannot be individually opted out of, but you may withdraw consent to all processing at any time by notifying us that consent is withdrawn. This can be done by emailing your withdrawal of consent to <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a>, which will remove you from our records.</p>
+    <p>We process your data on the basis of your explicit consent. Pre-election ASVA updates are a core part of membership and cannot be individually opted out of, but you may withdraw consent to all processing at any time by notifying us that consent is withdrawn. This can be done by emailing your withdrawal of consent to <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a>, which will remove you from our records.</p>
 
     <h2>5. How we store and share your data</h2>
-    <p>Your data is stored securely in an encrypted database. We do not sell or rent your data.</p>
-    <p>If you opt in to receive AI safety news, we share your name and email address with our partner campaign organisations; <strong>ControlAI</strong> and <strong>PauseAI</strong>, solely so they can send you their newsletters. These partners act as independent data controllers and process your data under their own privacy policies. You can withdraw this consent at any time (see "Legal basis" above), and we will ask them to remove you. We do not otherwise share your data with third parties except where required by law.</p>
+    <p>We do not sell or rent your data.</p>
+    <p><strong>Service providers.</strong> We use a small number of trusted providers to run ASVA. They process your data only on our instructions and under contracts that protect it:</p>
+    <ul>
+      <li><strong>Supabase</strong>: hosts our encrypted membership database.</li>
+      <li><strong>Google (Gmail and Google Drive)</strong>: sends our emails to you, and is used to pass the names and email addresses of opted-in members securely to partner organisations (detailed below).</li>
+      <li><strong>Cloudflare</strong>: hosts our website and protects it from attack.</li>
+    </ul>
+    <p>Some of these providers are based in, or may process data in, the United States. Where data is transferred outside the UK, this is done under UK GDPR-approved safeguards (the UK Addendum to the EU Standard Contractual Clauses, or the UK extension to the EU-US Data Privacy Framework).</p>
+    <p><strong>AI tools.</strong> We use AI tools, including Anthropic's Claude, to research MPs' public records and to help build and maintain this website. These tools are not given access to members' personal data.</p>
+    <p><strong>Partner organisations.</strong> If you opt in to receive AI safety news, we share your name and email address with our partner campaign organisations, <strong>ControlAI</strong> and <strong>PauseAI</strong>, solely so they can send you their newsletters. These partners act as independent data controllers and process your data under their own privacy policies. You can withdraw this consent at any time (see "Legal basis" above), and we will ask them to remove you.</p>
+    <p><strong>Facebook adverts and Meta.</strong> We advertise on Facebook and Instagram. Our website does not use advertising or tracking cookies when you arrive or browse.</p>
+    <p>If you came from one of our Facebook adverts, the confirmation page asks whether we may tell Meta (which runs Facebook and Instagram) that the advert led to your pledge. Until you confirm, we keep a note that you came from an advert, plus the click code Meta adds to the advert link (Meta can match it to the Facebook account that clicked). We delete both when you confirm, or with the rest of an unconfirmed sign-up. Only if you click <strong>Yes</strong> do we load the <strong>Meta Pixel</strong>, which sets a Meta advertising cookie and sends Meta the pledge, the click code and technical details (page address, browser, IP address and any existing Meta cookies), so our adverts can reach people likely to be interested. We never send Meta your name, email, postcode or other pledge details.</p>
+    <p>Our legal basis for this is your consent. If you click <strong>No</strong>, close the question, or don't choose, nothing is shared with Meta. Your answer is not remembered and the Meta Pixel is not loaded on any other page or visit. You can remove the Meta cookie by clearing your browser's cookies. Meta processes this data as described in <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Meta's Privacy Policy</a>, and may transfer it to the United States under the safeguards described above.</p>
+    <p>We also store a few small settings in your browser (not cookies): display preferences such as light/dark mode and map options, and, if you arrived from one of our adverts or printed cards, which one, so we can count how many pledges it led to. None of these is sent to anyone else.</p>
+
+    <p>We do not otherwise share your data with third parties except where required by law.</p>
+
 
     <h2>6. Retention</h2>
     <p>We retain your data for as long as you remain a member, or until you request deletion.</p>
+    <p>If you sign the pledge but don't confirm your email address, we send you one reminder after two days. If your sign-up is still unconfirmed five days after that reminder, we permanently delete everything you submitted.</p>
 
     <h2>7. Your rights</h2>
     <p>Under UK GDPR you have the right to access, correct, or delete your data, restrict or object to its processing, and request it in a portable format. You also have the right to lodge a complaint with the ICO.</p>
@@ -597,6 +679,35 @@
     document.getElementById('submitSection').style.display    = showPrivacy ? '' : 'none';
   }
 
+  // ── Email typo suggestion ("Did you mean …@gmail.com?") ─────────────────
+  // email-typo.js spots a mistyped domain. The signer either takes the fix or
+  // says theirs is right; until they choose, Sign stops on the suggestion, so
+  // a slip can't silently send the confirmation link nowhere.
+  const emailInput    = document.getElementById('email');
+  const emailSuggest  = document.getElementById('emailSuggest');
+  const emailSuggestUse = document.getElementById('emailSuggestUse');
+  let emailKeptAsTyped = '';            // address the signer said is right
+  function checkEmailTypo() {
+    const typed = emailInput.value.trim();
+    const fix = (window.ASVAEmailTypo && typed && typed !== emailKeptAsTyped) ? window.ASVAEmailTypo(typed) : '';
+    emailSuggestUse.textContent = fix;
+    emailSuggest.hidden = !fix;
+    return !fix;
+  }
+  emailInput.addEventListener('change', checkEmailTypo);
+  emailInput.addEventListener('blur', checkEmailTypo);
+  emailInput.addEventListener('input', () => { emailSuggest.hidden = true; });
+  emailSuggestUse.addEventListener('click', () => {
+    emailInput.value = emailSuggestUse.textContent;
+    emailSuggest.hidden = true;
+    clearFieldError('err-email');
+    checkProgressiveReveal();
+  });
+  document.getElementById('emailSuggestKeep').addEventListener('click', () => {
+    emailKeptAsTyped = emailInput.value.trim();
+    emailSuggest.hidden = true;
+  });
+
   // wire up reveal checks
   ['firstName','lastName','email'].forEach(id => {
     document.getElementById(id).addEventListener('input', checkProgressiveReveal);
@@ -611,15 +722,26 @@
   // ── Pledge reveal — triggered by selecting a pledge level ─────────────────
   const memberForm = document.getElementById('memberForm');
 
+  // No pledge is ticked at first, and the form stays hidden until the
+  // signer picks one. "Prefer a softer pledge?" shows the L2 option beside the
+  // strong one (not ticked). Picking either scrolls down to the next step.
+  const softerLink = document.getElementById('softerPledgeLink');
+  const softerCard = document.getElementById('softerPledgeCard');
+  softerLink.addEventListener('click', () => {
+    softerCard.hidden = false;
+    softerLink.hidden = true;
+    softerLink.setAttribute('aria-expanded', 'true');
+  });
   document.querySelectorAll('input[name="pledge_level"]').forEach(radio => {
     radio.addEventListener('change', () => {
+      clearFieldError('err-pledge_level');
       memberForm.style.opacity = '1';
       memberForm.style.pointerEvents = 'auto';
       setTimeout(() => {
-        const label = document.querySelector('#formCard .section-label');
+        // The top of the details card, a little below the menu bar.
+        const target = document.getElementById('formCard') || memberForm;
         const navH = document.querySelector('.sitenav')?.offsetHeight || 60;
-        const target = label || memberForm;
-        const y = target.getBoundingClientRect().top + window.scrollY - navH - 4;
+        const y = target.getBoundingClientRect().top + window.scrollY - navH - 20;
         window.scrollTo({ top: y, behavior: 'smooth' });
       }, 50);
     });
@@ -691,6 +813,23 @@
     if (raw) lookupConstituency(true);
   });
 
+  // Arriving from the scorecard's "Sign the Pledge" box after a postcode
+  // search (?postcode=…): fill it in and look up the constituency. Taken out
+  // of the address bar straight away so it isn't kept in a shared link.
+  (function prefillPostcode() {
+    let params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    const pc = (params.get('postcode') || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (!pc) return;
+    params.delete('postcode');
+    const q = params.toString();
+    try { history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) {}
+    if (!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc)) return;
+    postcodeInput.value = pc.slice(0, -3) + ' ' + pc.slice(-3);
+    lookupConstituency(false);
+    checkProgressiveReveal();
+  })();
+
   // ── Validation ────────────────────────────────────────────────────────────
   function showFieldError(id, msg) {
     const el = document.getElementById(id);
@@ -718,6 +857,10 @@
     const email = document.getElementById('email').value.trim();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       { showFieldError('err-email', 'Please enter a valid email address.'); ok = false; }
+    else if (!checkEmailTypo()) {
+      ok = false;
+      emailSuggest.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     if (addressMode === 'address') {
       if (!document.getElementById('addressLine1').value.trim())
         { showFieldError('err-addressLine1', 'Please enter your address.'); ok = false; }
@@ -836,6 +979,19 @@
       'cf-turnstile-response': token,
       website: document.getElementById('website').value,
     };
+    // Printed material (e.g. the protest cards' QR code) that brought them here,
+    // if any: counted, not stored with the pledge (see source-tag.js).
+    const source = window.ASVASource ? window.ASVASource() : null;
+    if (source) payload.source = source;
+    // Meta's click ID from a Facebook advert link, if it's still in the address
+    // bar. Kept with the unconfirmed sign-up only, so the confirmation page can
+    // ask whether to tell Meta (supabase/ad_tracking.sql, meta-pixel.js).
+    if (source === 'fb' || (source && source.indexOf('fb-') === 0)) {
+      try {
+        const fbclid = new URLSearchParams(location.search).get('fbclid');
+        if (fbclid) payload.fb_click_id = fbclid;
+      } catch (e) {}
+    }
 
     try {
       const res = await fetch('/api/pledge', {
@@ -849,7 +1005,12 @@
         // actually hit, so the signer knows what to do; anything else falls
         // back to the generic message in the catch below.
         let userMessage = '';
-        if (res.status === 429)
+        if (res.status === 400 && err.field === 'email' && err.message) {
+          // The email's domain can't receive mail: say so on the field itself.
+          userMessage = 'Please check your email address.';
+          showFieldError('err-email', err.message);
+          document.getElementById('email').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (res.status === 429)
           userMessage = 'Too many attempts from your connection. Please wait a few minutes, then try again.';
         else if (res.status === 403 || /security check/i.test(err.error || ''))
           userMessage = 'The security check didn’t pass. Please complete it again and re-submit.';
@@ -860,29 +1021,24 @@
         throw e;
       }
       const result = await res.json().catch(() => ({}));
-      // When an email confirmation is pending — a new signup or an existing
-      // member's edit — always show the on-page "check your email" message so
-      // that step is never skipped, even if the user clicked "Sign & view
-      // scorecard" (e.g. a misclick). Only jump straight to the scorecard when
-      // there's nothing left to confirm.
-      const confirmationPending = result.confirmation_sent || result.update_confirmation_sent;
+      // When an email confirmation is pending, always show the on-page "check
+      // your email" message so that step is never skipped, even if the user
+      // clicked "Sign & view scorecard" (e.g. a misclick). Only jump straight
+      // to the scorecard when there's nothing left to confirm.
+      //
+      // The server gives the same answer for a new sign-up, an unconfirmed
+      // one and an existing member updating their details, so this page can't
+      // be used to find out whether an address belongs to a member. The
+      // message below covers all three.
+      const confirmationPending = !!result.confirmation_sent;
       if (navigateAfter && !confirmationPending) {
         window.location.href = finalConstituency
           ? `scorecard.html?constituency=${encodeURIComponent(finalConstituency)}`
           : 'scorecard.html';
       } else {
-        if (result.update_confirmation_sent) {
-          document.getElementById('successTitle').textContent = 'Almost done, check your email';
-          document.getElementById('successMsg').textContent =
-            `You're already a member, so we've sent a confirmation link to ${document.getElementById('email').value.trim()}. ` +
-            'We’ll update your details as soon as you click it. If it doesn’t arrive, check spam or sign the pledge again for a fresh link.';
-        } else if (result.already_member) {
-          document.getElementById('successTitle').textContent = 'You’re already a member';
-          document.getElementById('successMsg').textContent =
-            'This email address is already registered with ASVA, so you’re all set. There’s no need to sign again. Thank you for your support!';
-        } else if (result.confirmation_sent) {
+        if (result.confirmation_sent) {
           const successTitle = document.getElementById('successTitle');
-          successTitle.textContent = 'One more step: confirm your email';
+          successTitle.textContent = 'Confirm your email';
           // Match the confirmation page heading size.
           successTitle.classList.add('success-title-lg');
           const successMsg = document.getElementById('successMsg');
@@ -891,14 +1047,36 @@
           successMsg.append(document.createElement('br'));
           const emailStrong = document.createElement('strong');
           emailStrong.textContent = document.getElementById('email').value.trim();
-          successMsg.append("We've sent a confirmation link to ", emailStrong, '.');
+          // Same blue as the site's text links (e.g. About Us), without the underline.
+          emailStrong.style.color = '#1a6ef5';
+          // No full stop after the address: a trailing "." reads as part of it.
+          successMsg.append("We've sent a confirmation link to ", emailStrong);
           successMsg.append(document.createElement('br'), document.createElement('br'));
-          // Smaller so the fallback note fits on a single line.
-          const fallbackNote = document.createElement('span');
-          fallbackNote.style.fontSize = '14px';
-          fallbackNote.textContent =
-            "If you don't recieve an email, check your spam folder or sign the pledge again to generate a new link.";
-          successMsg.append(fallbackNote);
+          // Same wording for new and returning members (see above).
+          successMsg.append(
+            'Click it to confirm. Already a member? It’ll go to the email address we have for you, and confirm any changes you made.',
+            document.createElement('br'), document.createElement('br')
+          );
+          // Spam guidance at the same size as the line above, with the warning
+          // itself in bold, then the fallback on its own line.
+          const spamWarning = document.createElement('strong');
+          spamWarning.textContent = 'This email may arrive in your spam folder';
+          successMsg.append(
+            spamWarning,
+            '. If so, please mark it \u201cNot spam\u201d.',
+            document.createElement('br'), document.createElement('br'),
+            "If you don't receive an email, sign the pledge again to generate a new link."
+          );
+          // A typo in the address is easiest to spot right here, next to it.
+          successMsg.append(document.createElement('br'), document.createElement('br'));
+          const fixLink = document.createElement('a');
+          fixLink.href = '#';
+          fixLink.textContent = 'Address wrong? Correct it';
+          fixLink.addEventListener('click', e => {
+            e.preventDefault();
+            reopenFormToFixEmail();
+          });
+          successMsg.append(fixLink);
           // On the new-joiner confirmation page, hide the "View the Scorecard" box.
           const scorecardBtnRow = document.getElementById('scorecardBtnRow');
           if (scorecardBtnRow) scorecardBtnRow.style.display = 'none';
@@ -937,6 +1115,28 @@
 
   document.getElementById('submitBtn').addEventListener('click', () => doSubmit(false));
 
+  // From the "Confirm your email" screen: bring the filled-in form back with
+  // the email field selected, so a mistyped address can be fixed and signed
+  // again. (An unconfirmed sign-up at the wrong address is deleted
+  // automatically, like any other one nobody confirms.)
+  function reopenFormToFixEmail() {
+    document.getElementById('successCard').style.display = 'none';
+    document.getElementById('formCard').style.display    = 'block';
+    document.getElementById('pledgeCard').style.display  = '';
+    document.getElementById('pledgeHero').style.display  = 'block';
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = false;
+    document.getElementById('spinner1').classList.remove('show');
+    document.getElementById('submitLabel').textContent = 'Sign the Pledge';
+    turnstileToken = '';
+    if (window.turnstile) {
+      try { window.turnstile.reset(turnstileWidgetId ?? undefined); } catch (e) {}
+    }
+    emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    emailInput.focus({ preventScroll: true });
+    emailInput.select();
+  }
+
   // ── AI safety news tooltip ───────────────────────────────────────────────
   (function() {
     const span = document.getElementById('aiSafetyNewsSpan');
@@ -961,6 +1161,50 @@
     span.addEventListener('mouseenter', e => { tip.style.display = 'block'; positionTip(e.clientX, e.clientY); });
     span.addEventListener('mousemove', e => { positionTip(e.clientX, e.clientY); });
     span.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  })();
+
+  // ── Pledge level (i) info-icon explainers: hover on desktop, tap on touch screens ──
+  (function() {
+    const tip = document.createElement('div');
+    tip.className = 'pledge-info-tip';
+    tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+    let openBtn = null, pointer = '';
+    function show(btn) {
+      tip.innerHTML = document.getElementById(btn.getAttribute('aria-controls')).innerHTML;
+      tip.style.display = 'block';
+      const r = btn.getBoundingClientRect(), m = 8;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      let left = Math.min(r.right, window.innerWidth - m) - tw;
+      left = Math.max(m, left);
+      let top = r.bottom + 8;
+      if (top + th > window.innerHeight - m) top = r.top - 8 - th;
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(m, top) + 'px';
+      if (openBtn && openBtn !== btn) openBtn.setAttribute('aria-expanded', 'false');
+      openBtn = btn; btn.setAttribute('aria-expanded', 'true');
+    }
+    function hide() {
+      tip.style.display = 'none';
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+      openBtn = null;
+    }
+    document.querySelectorAll('.pledge-info-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', e => { pointer = e.pointerType; });
+      btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(btn); });
+      btn.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+      btn.addEventListener('blur', hide);
+      // Don't let a tap on the icon select the pledge option it sits in.
+      btn.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        const p = pointer; pointer = '';
+        if (p === 'mouse') return;
+        if (openBtn === btn) hide(); else show(btn);   // tap or Enter toggles
+      });
+    });
+    document.addEventListener('click', e => { if (openBtn && !e.target.closest('.pledge-info-btn')) hide(); });
+    window.addEventListener('scroll', () => { if (openBtn) hide(); }, { passive: true });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
   })();
 
   // ── Toast ─────────────────────────────────────────────────────────────────
@@ -1010,7 +1254,7 @@
     <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
     <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   </button>
-  <div class="sitefooter-links"><a href="privacy.html" target="_blank">Data Privacy Notice</a></div>
+  <div class="sitefooter-links"><span>Email us at: <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a></span><a href="privacy.html" target="_blank">Data Privacy Notice</a></div>
 </footer>
 
 </body>

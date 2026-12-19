@@ -1,0 +1,52 @@
+name: ControlAI member export
+
+# Weekly, unlike PauseAI's monthly email export (partner-export.yml) — ControlAI
+# asked for a shared Drive folder updated weekly instead. Calls
+# /api/partners/export-controlai, which replaces the CSV in the shared Drive
+# folder with the new opted-in members since the last run, emails the partner a short
+# heads-up with the count, and stamps each member so they're never re-sent.
+# Cloudflare Pages Functions cannot self-schedule (only Workers have cron), so
+# this Action is the scheduler.
+#
+# Required GitHub secret:
+#   AGENT_INGEST_SECRET  — same value as the Cloudflare env var of that name.
+# Optional GitHub variable:
+#   SITE_BASE_URL        — defaults to the production domain below.
+
+on:
+  schedule:
+    - cron: '10 8 * * 1'   # weekly, Monday 08:10 UTC (09:10 BST)
+  workflow_dispatch:        # allow a manual run from the Actions tab
+    inputs:
+      skip_notify:
+        description: 'Write to Drive and stamp members, but skip emailing the notification (for inspecting the folder before the first real send)'
+        type: boolean
+        default: false
+
+jobs:
+  export:
+    if: ${{ vars.SITE_BASE_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send new members to the ControlAI Drive folder
+        env:
+          BASE_URL: ${{ vars.SITE_BASE_URL }}
+          SECRET: ${{ secrets.AGENT_INGEST_SECRET }}
+          SKIP_NOTIFY: ${{ inputs.skip_notify }}
+        run: |
+          if [ -z "$SECRET" ]; then
+            echo "AGENT_INGEST_SECRET is not set — aborting."; exit 1
+          fi
+          URL="$BASE_URL/api/partners/export-controlai"
+          if [ "$SKIP_NOTIFY" = "true" ]; then
+            URL="$URL?skip_notify=1"
+          fi
+          raw=$(curl -s -w '\n%{http_code}' -X POST \
+            "$URL" \
+            -H "Authorization: Bearer $SECRET")
+          status=$(echo "$raw" | tail -n1)
+          body=$(echo "$raw" | sed '$d')
+          echo "Export response ($status): $body"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Export request failed"; exit 1
+          fi

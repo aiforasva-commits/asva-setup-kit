@@ -7,7 +7,7 @@ ASVA is a UK-based civic campaign, not a political party or government body. It 
 ## Key pages
 
 - [Home](https://aisafetyvoteralliance.co.uk/): overview of ASVA's purpose and call to action.
-- [Local Scorecard](https://aisafetyvoteralliance.co.uk/scorecard): look up an individual MP's AI safety grade and supporting evidence by postcode, constituency, MP or candidate name.
+- [Constituency Scorecard](https://aisafetyvoteralliance.co.uk/scorecard): look up an individual MP's AI safety grade and supporting evidence by postcode, constituency, MP or candidate name.
 - [National Overview](https://aisafetyvoteralliance.co.uk/overview): a UK-wide hex map showing every constituency's grade.
 - [Why AI Safety](https://aisafetyvoteralliance.co.uk/why-ai-safety): plain-terms explanation of why AI safety is a voting issue.
 - [Sign the Pledge](https://aisafetyvoteralliance.co.uk/pledge): membership pledge to factor AI safety into voting decisions.

@@ -114,6 +114,24 @@ whole repo risks corrupting the SQL comments and doc files that explain
   `icon-192.png`, `icon-512.png`, `og-banner.png`. Ask the human for
   replacements, or generate placeholders and flag them as placeholders.
 - **Social links** in `confirmed.html` and `share.html`.
+- **Email link address**: `PRODUCTION_PAGES_HOST` and `CANONICAL_ORIGIN` at the
+  top of `lib/email.js` (your `*.pages.dev` host and your own domain).
+- **Brand artwork** in `brand/` (vector logos for printers and merch).
+- **Contributors**: the About page has a commented-out spot for contributor
+  photos (`about.html`); add your own team or leave it out.
+- **Tracked short links** in `lib/sources.js` and `source-tag.js` (with one
+  route file each in `functions/`): `/card` (a QR code on printed cards),
+  `/fb` and `/fb-<advert>` (one per Facebook/Instagram advert) and `/jf`
+  (one supporter's referral link). They count visits and pledges on Golden
+  Path's Sharing tab. Rename them for your own cards, adverts and supporters,
+  or delete the ones you don't need, keeping both lists in step.
+- **Meta Pixel**: `meta-pixel.js` ships with an empty `PIXEL_ID`, which keeps
+  the "may we tell Meta?" question hidden. Only fill it in if you run Meta
+  adverts, and check your privacy notice covers it.
+- **Cloudflare Turnstile** (the pledge form's bot check): the `data-sitekey`
+  in `pledge.html` is ASVA's. Create your own Turnstile widget in Cloudflare,
+  put its site key there and set `TURNSTILE_SECRET_KEY` (step 7), or leave
+  the secret unset and the check is skipped.
 
 ## 5. Data sources
 
@@ -173,6 +191,19 @@ improvise it:
 12. `supabase/member_sessions.sql` (must run after step 1 — foreign-keys to
     `members`)
 13. `supabase/member_submissions.sql` (must run after step 12)
+14. `supabase/member_submission_candidates.sql` (must run after step 13)
+15. `supabase/link_scanner.sql` and `supabase/confirm_send_error.sql` (after
+    step 1; they add columns to `members` for the confirmation flow)
+16. `supabase/mp_rating_history.sql` and `supabase/research_run.sql` (after
+    step 9)
+17. `supabase/share_clicks.sql`, `supabase/source_counts.sql` and
+    `supabase/signup_outcomes.sql` (counts only, no personal data; they power
+    Golden Path's Sharing tab)
+18. `supabase/constituency_expired.sql` (must run after step 17's
+    `signup_outcomes.sql`)
+19. Optional: `supabase/ad_tracking.sql` (only if you run Meta adverts, see
+    `meta-pixel.js`) and `supabase/controlai_export.sql` (only if you use the
+    weekly Drive-folder partner export, see `.dev.vars.example`)
 
 Then grab the project's `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and
 `SUPABASE_ANON_KEY` (Settings → API) for step 7.
@@ -195,6 +226,27 @@ it) and fill it in; set the **same** variables in Cloudflare Pages
 | `CF_DEPLOY_HOOK_URL` | Optional | Powers the "Redeploy site" button on the admin page |
 | `CLEANUP_CRON_SECRET` | Yes, if you run the unconfirmed sign-up cleanup | Generate any long random string; set the **same** value on the Cloudflare Worker in `workers/cleanup-cron` (see below) |
 | `SITE_TIME_ZONE` | Optional | IANA time zone for the deadline date in reminder emails, e.g. `Europe/Dublin`. Defaults to `UTC` |
+| `TURNSTILE_SECRET_KEY` | Recommended | Cloudflare Turnstile secret for the pledge form's bot check (see step 4). Unset means no check |
+| `GOOGLE_SERVICE_ACCOUNT_JSON`, `GOOGLE_DRIVE_CONTROLAI_FOLDER_ID`, `GOOGLE_DRIVE_CONTROLAI_FILE_ID`, `CONTROLAI_NOTIFY_EMAIL` | Only for the weekly Drive-folder partner export | ASVA uses it to share new opted-in members with a partner organisation through a shared Google Drive file. See `.dev.vars.example` |
+
+### Scheduled GitHub jobs
+
+The workflows in `.github/workflows/` that run on a schedule are switched off
+in a fresh copy, so they don't fail and email you before you've set them up.
+Each one starts running once the GitHub Actions **variable** named below is
+set (repo → Settings → Secrets and variables → Actions → Variables):
+
+| Workflow | What it does | Turned on by | Also needs |
+|---|---|---|---|
+| `supabase-keep-alive.yml` | Pings the database twice a week so the free plan doesn't pause it | `SITE_BASE_URL` | Secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
+| `share-images.yml` | Redraws the link preview images behind share links | `SITE_BASE_URL` | Secret `AGENT_INGEST_SECRET` |
+| `signatory-snapshot.yml` | Weekly rebuild of the campaign-signatory lists | `SITE_BASE_URL` | Secret `AGENT_INGEST_SECRET` |
+| `partner-export.yml` | Monthly email of new opted-in members to partners | `SITE_BASE_URL` | Secret `AGENT_INGEST_SECRET`, `PARTNER_EXPORT_EMAILS` in Cloudflare |
+| `controlai-export.yml` | Weekly Drive-folder partner export | `SITE_BASE_URL` | Secret `AGENT_INGEST_SECRET`, the Google settings above |
+| `supabase-backup.yml` | Nightly encrypted database backup | `BACKUP_AGE_RECIPIENT` | Secret `SUPABASE_DB_URL`; see `docs/backups.md` |
+
+Turn off any you don't want in the Actions tab (… → Disable workflow).
+`tests.yml` and `check-nav-logos.yml` run on every push and need no settings.
 
 `GOOGLE_SHEET_CANDIDATES_URL` / `GOOGLE_SHEET_CONSTITUENCIES_URL` are
 **build-time only** (see step 5) — set locally for testing, but they don't

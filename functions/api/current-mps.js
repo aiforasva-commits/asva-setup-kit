@@ -1,10 +1,34 @@
 // Proxies the UK Parliament Members API so the browser never hits parliament.uk directly.
 // Fetches all current Commons members with pagination, returns a flat map keyed by
-// lowercase constituency name: { name, party, partyName, startDate }
-// Responses are cached at the edge for 1 hour.
+// lowercase constituency name: { name, party, partyName, startDate, id }
+// `id` is the Parliament member id, used to fetch their official portrait via
+// /api/mp-photo. Responses are cached at the edge for 1 hour.
+//
+// A Pages Function's own Cache-Control header doesn't make Cloudflare cache its
+// response, so without the explicit Cache API below every request paged through
+// Parliament's API afresh (~30 sequential-ish calls) — the main reason the
+// homepage's MP card was slow to appear. Cached per colo for an hour.
 
-export async function onRequest() {
-  const TAKE = 100;
+const EDGE_TTL = 3600;
+
+export async function onRequest(context) {
+  const cacheKey = new URL('/api/current-mps', context.request.url).toString();
+  let cache = null;
+  try {
+    cache = caches.default;
+    const hit = await cache.match(cacheKey);
+    if (hit) return hit;
+  } catch (e) { cache = null; }
+
+  const res = await build();
+  if (cache && res.status === 200) {
+    try { context.waitUntil(cache.put(cacheKey, res.clone())); } catch (e) { /* best-effort */ }
+  }
+  return res;
+}
+
+async function build() {
+  const REQUESTED_TAKE = 100;
   const map  = {};
 
   const absorb = items => {
@@ -13,6 +37,7 @@ export async function onRequest() {
       const con = v.latestHouseMembership?.membershipFrom;
       if (con) {
         map[con.toLowerCase()] = {
+          id:        v.id,
           name:      v.nameDisplayAs,
           party:     v.latestParty?.abbreviation || '?',
           partyName: v.latestParty?.name || 'Unknown',
@@ -22,9 +47,9 @@ export async function onRequest() {
     }
   };
 
-  const parliamentFetch = (skip) =>
+  const parliamentFetch = (skip, take) =>
     fetch(
-      `https://members-api.parliament.uk/api/Members/Search?House=1&IsCurrentMember=true&skip=${skip}&take=${TAKE}`,
+      `https://members-api.parliament.uk/api/Members/Search?House=1&IsCurrentMember=true&skip=${skip}&take=${take}`,
       {
         headers: {
           'Accept': 'application/json',
@@ -36,7 +61,7 @@ export async function onRequest() {
     );
 
   try {
-    const firstRes = await parliamentFetch(0);
+    const firstRes = await parliamentFetch(0, REQUESTED_TAKE);
     if (!firstRes.ok) {
       return json({ error: `Parliament API returned ${firstRes.status}` }, 502);
     }
@@ -44,16 +69,23 @@ export async function onRequest() {
     absorb(firstData.items);
 
     const total = firstData.totalResults || 0;
+    // The API silently caps how many items it actually returns per page
+    // (currently 20) regardless of the `take` we ask for — step by what it
+    // actually gave us, not what we requested, or later pages get skipped
+    // over entirely and most of the roster goes missing (this was the bug:
+    // requesting take=100 but only ever receiving 20 meant each 100-wide
+    // stride left 80 members unfetched).
+    const pageSize = (firstData.items && firstData.items.length) || REQUESTED_TAKE;
 
-    if (total > TAKE) {
+    if (total > pageSize) {
       const pages = [];
-      for (let skip = TAKE; skip < total; skip += TAKE) {
-        pages.push(parliamentFetch(skip).then(r => r.ok ? r.json() : { items: [] }));
+      for (let skip = pageSize; skip < total; skip += pageSize) {
+        pages.push(parliamentFetch(skip, REQUESTED_TAKE).then(r => r.ok ? r.json() : { items: [] }));
       }
       for (const page of await Promise.all(pages)) absorb(page.items);
     }
 
-    return json(map, 200, 'public, max-age=3600');
+    return json(map, 200, `public, max-age=${EDGE_TTL}`);
   } catch (e) {
     return json({ error: e.message }, 500);
   }

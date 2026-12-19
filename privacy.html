@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
   <link rel="manifest" href="site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ASVA - Data Privacy Notice</title>
@@ -27,13 +27,15 @@
   <meta name="description" content="How the AI Safety Voter Alliance handles your data." />
   <link rel="canonical" href="https://aisafetyvoteralliance.co.uk/privacy" />
   <script>(function(){try{var t=localStorage.getItem('asva-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
-  <link rel="stylesheet" href="app.css?v=20260914b" data-turbo-track="reload">
+  <link rel="stylesheet" href="app.css?v=20261217a" data-turbo-track="reload">
   <script type="module" src="turbo.js"></script>
+  <script src="/share-menu.js?v=20261102a" defer></script>
+  <script src="/source-tag.js?v=20261218a" defer></script>
 </head>
 <body class="page-privacy">
 
 <nav class="sitenav" id="sitenav" data-turbo-permanent>
-  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
+  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo_transparent.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
   <span class="sitenav-current" id="sitenavCurrent" aria-hidden="true"></span>
   <div class="sitenav-links" id="sitenavLinks">
     <a class="sitenav-welcome" href="index.html">Welcome</a>
@@ -43,22 +45,68 @@
     <span class="sitenav-sep">|</span>
     <a href="overview.html">National Overview</a>
     <span class="sitenav-sep">|</span>
-    <a href="scorecard.html">Local Scorecard</a>
+    <a href="scorecard.html">Constituency Scorecard</a>
     <span class="sitenav-sep">|</span>
     <a href="founding-statement.html">Founding Statement</a>
+    <a class="sitenav-share-item" href="share.html">Share ASVA</a>
     <span class="sitenav-sep">|</span>
     <a href="about.html">About Us</a>
   </div>
   <div class="sitenav-right">
-    <a href="share.html" class="sitenav-share-link" aria-label="Share this site" title="Share this site"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
+    <a href="share.html" class="sitenav-share-link" aria-label="Share ASVA" title="Share ASVA"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
   </div>
   <button class="sitenav-toggle" id="sitenavToggle" type="button" aria-label="Show menu" aria-expanded="false" aria-controls="sitenavLinks"></button>
   <script>
     (function(){
-      function normPage(p){ return (p || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index'; }
+      function normPage(p){ p = (p || '').split('?')[0].split('#')[0].replace(/^[a-z]+:\/\/[^\/]+/i, ''); if(/^\/?scorecard\/[^\/]+/.test(p)) return 'scorecard'; return p.split('/').pop().replace(/\.html$/, '') || 'index'; }   // /scorecard/<seat>/ pages count as the scorecard
       var nav = document.getElementById('sitenav');
       var toggle = document.getElementById('sitenavToggle');
       var currentEl = document.getElementById('sitenavCurrent');
+      // On narrow phones, shrink the mobile page name until it fits beside the
+      // logo and hamburger. If it still won't fit on one line at a readable
+      // size, let it wrap onto two lines (still within the logo's height).
+      function fitCurrent(){
+        if(!currentEl) return;
+        currentEl.style.fontSize = '';
+        currentEl.style.whiteSpace = '';
+        if(!currentEl.clientWidth) return; // hidden (desktop layout)
+        var size = parseFloat(getComputedStyle(currentEl).fontSize);
+        // Measured exactly (Safari rounds scrollWidth, so a title a fraction of
+        // a pixel too wide got cut with "…"), with a small margin to spare.
+        function overflows(){
+          if(currentEl.scrollWidth > currentEl.clientWidth) return true;
+          if(getComputedStyle(currentEl).whiteSpace !== 'nowrap') return currentEl.scrollHeight > size * 1.15 * 2 + 2;   // wrapped: two lines at most
+          var r = document.createRange(); r.selectNodeContents(currentEl);
+          return r.getBoundingClientRect().width > currentEl.clientWidth - 2;
+        }
+        function shrinkTo(min){
+          while(overflows() && size > min){ size = Math.max(min, size - 1); currentEl.style.fontSize = size + 'px'; }
+        }
+        shrinkTo(16);
+        if(overflows()){ currentEl.style.whiteSpace = 'normal'; shrinkTo(12); }
+      }
+      window.addEventListener('resize', fitCurrent);
+      // Refit once the title's web font has really arrived (Safari can report
+      // fonts as ready before it has), and whenever the title's space changes.
+      if(document.fonts){
+        if(document.fonts.ready) document.fonts.ready.then(function(){ fitCurrent(); refitSoon(); });
+        if(document.fonts.load) document.fonts.load("22px 'DM Serif Display'").then(function(){ fitCurrent(); refitSoon(); }, function(){});
+        if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCurrent(); refitSoon(); });
+      }
+      window.addEventListener('load', fitCurrent);
+      // iPhone Safari can report the font loaded a moment before it redraws the
+      // text with it, so a fit run at that instant measures the narrower
+      // stand-in font and leaves the title cut. Re-check a few times over the
+      // first seconds, and whenever the page is shown again (e.g. returning
+      // from another app, when Safari restores it without reloading).
+      function refitSoon(){ [60, 250, 700, 1500, 3000, 6000].forEach(function(ms){ setTimeout(fitCurrent, ms); }); }
+      refitSoon();
+      window.addEventListener('pageshow', refitSoon);
+      document.addEventListener('turbo:load', refitSoon);
+      if(currentEl && window.ResizeObserver){
+        var fitW = 0;
+        new ResizeObserver(function(){ if(currentEl.clientWidth !== fitW){ fitW = currentEl.clientWidth; fitCurrent(); } }).observe(currentEl);
+      }
       function closeMenu(){ if(nav) nav.classList.remove('open'); if(toggle) toggle.setAttribute('aria-expanded','false'); }
       function setActive(page){
         var current = normPage(page || location.pathname);
@@ -69,7 +117,7 @@
           if(on) activeText = a.textContent;
         });
         if(!activeText){ var nt = document.body.getAttribute('data-nav-title'); if(nt){ activeText = nt; } else { var h = document.querySelector('h1'); if(h) activeText = h.textContent.trim(); } }
-        if(currentEl) currentEl.textContent = activeText;
+        if(currentEl){ currentEl.textContent = activeText; fitCurrent(); }
       }
       if(toggle){ toggle.addEventListener('click', function(){ var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
       document.querySelectorAll('#sitenav .sitenav-links a').forEach(function(a){ a.addEventListener('click', closeMenu); });
@@ -132,25 +180,45 @@
       <li>Parliamentary constituency</li>
       <li>Pledge level and contact preference</li>
     </ul>
-    <p>When you load the homepage, we briefly collect your IP address to estimate your constituency via postcodes.io. This is used only to show you the scorecard for your estimated MP and is not stored or in any way retained.</p>
-    <p>Our website also uses Cloudflare for security purposes, which may involve processing technical data such as your IP address. Cloudflare is based in the United States; where data is transferred internationally, this is done under UK GDPR-approved safeguards (the UK Addendum to the EU Standard Contractual Clauses, or the UK extension to the EU-US Data Privacy Framework).</p>
+    <p>When you load the homepage, we briefly collect your IP address to estimate your constituency via postcodes.io. It is used only to show your estimated MP's scorecard and is not stored or retained.</p>
 
     <h2>3. Why we collect it</h2>
     <ul>
       <li>To record your pledge and count members by constituency</li>
-      <li>To send you occasional essential updates from ASVA, and, if you opt in, to share your name and email address with our partner campaign organisations (<strong>ControlAI</strong> and <strong>PauseAI</strong>) so they can send you AI safety news</li>
+      <li>To send you updates from ASVA based on your preferences, and, if you opt in, to share your name and email address with our partner campaign organisations (<strong>ControlAI</strong> and <strong>PauseAI</strong>) so they can send you AI safety news</li>
+      <li>To check that our emails reach people and to decide which constituencies to prioritise, using the anonymous counts in section 6</li>
       <li>To report aggregate (anonymised) membership numbers publicly</li>
     </ul>
 
     <h2>4. Legal basis</h2>
-    <p>We process your data on the basis of your explicit consent. Essential ASVA updates are a core part of membership and cannot be individually opted out of, but you may withdraw consent to all processing at any time by notifying us that consent is withdrawn. This can be done by emailing your withdrawal of consent to <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a>, which will remove you from our records.</p>
+    <p>We process your data on:</p>
+    <ul>
+      <li>the basis of your explicit consent where a pledge is confirmed.</li>
+      <li>the basis of our legitimate interest in checking that our emails reach people and in deciding where to focus our campaigning, for the counts described in section 6. The counts cannot identify you, and you can object by emailing us at the address above.</li>
+    </ul>
+    <p>Pre-election ASVA updates are a core part of membership and cannot be individually opted out of. You may withdraw consent to all processing at any time by emailing <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a>, which will remove you from our records.</p>
 
     <h2>5. How we store and share your data</h2>
-    <p>Your data is stored securely in an encrypted database. We do not sell or rent your data.</p>
-    <p>If you opt in to receive AI safety news, we share your name and email address with our partner campaign organisations; <strong>ControlAI</strong> and <strong>PauseAI</strong>, solely so they can send you their newsletters. These partners act as independent data controllers and process your data under their own privacy policies. You can withdraw this consent at any time (see "Legal basis" above), and we will ask them to remove you. We do not otherwise share your data with third parties except where required by law.</p>
+    <p>We do not sell or rent your data.</p>
+    <p><strong>Service providers.</strong> We use trusted providers who process your data only on our instructions, under contracts that protect it:</p>
+    <ul>
+      <li><strong>Supabase</strong>: hosts our encrypted membership database and the counts in section 6.</li>
+      <li><strong>Google (Gmail and Google Drive)</strong>: sends our emails, and passes the names and email addresses of opted-in members to partner organisations (see below).</li>
+      <li><strong>Cloudflare</strong>: hosts our website and protects it from attack, which involves processing technical data such as IP addresses.</li>
+    </ul>
+    <p>Some of these providers may process data in the United States. Where data leaves the UK, this is done under UK GDPR-approved safeguards (the UK Addendum to the EU Standard Contractual Clauses, or the UK extension to the EU-US Data Privacy Framework).</p>
+    <p><strong>AI tools.</strong> We use AI tools, including Anthropic's Claude, to research MPs' public records and to help build this website. They are not given access to members' personal data.</p>
+    <p><strong>Partner organisations.</strong> If you opt in to AI safety news, we share your name and email address with <strong>ControlAI</strong> and <strong>PauseAI</strong>, solely so they can send you their newsletters. They act as independent data controllers under their own privacy policies. You can withdraw this consent at any time (see "Legal basis" above) and we will ask them to remove you.</p>
+    <p id="cookies"><strong>Facebook adverts and Meta.</strong> We advertise on Facebook and Instagram. Our website does not use advertising or tracking cookies when you arrive or browse.</p>
+    <p>If you came from a Facebook advert, the confirmation page asks whether we may tell Meta that the advert led to your pledge. Until you confirm, we keep a note of the advert and the click code Meta adds to the link (Meta can match it to the Facebook account that clicked). We delete both when you confirm, or with the rest of an unconfirmed sign-up.</p>
+    <p>Only if you click <strong>Yes</strong> do we load the <strong>Meta Pixel</strong>, which sets a Meta advertising cookie and sends Meta the pledge, the click code and technical details (page address, browser, IP address and any existing Meta cookies), so our adverts can reach people likely to be interested. We never send Meta your name, email, postcode or other pledge details. Our legal basis for this is your consent. If you click <strong>No</strong>, close the question or don't choose, nothing is shared and your answer is not remembered. The Pixel is not loaded on any other page or visit. You can remove the Meta cookie by clearing your browser's cookies. Meta processes this data under <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Meta's Privacy Policy</a>, and may transfer it to the United States under the safeguards described above.</p>
+    <p>We also store a few settings in your browser (not cookies): display preferences, map options, and which advert or printed card brought you, so we can count how many pledges it led to. None of these is sent to anyone else.</p>
+    <p>We do not otherwise share your data with third parties except where required by law.</p>
 
     <h2>6. Retention</h2>
     <p>We retain your data for as long as you remain a member, or until you request deletion.</p>
+    <p>If you sign the pledge but don't confirm your email address, we send one reminder after two days. If the sign-up is still unconfirmed five days after that, we permanently delete everything you submitted.</p>
+    <p><strong>Counts.</strong> Before we delete an unconfirmed sign-up, we add one to a daily count for its broad email provider (Gmail, Microsoft, Apple, Yahoo, Proton, a UK broadband provider, or other) and one to a daily count for its constituency. When a sign-up is confirmed, we add one to a daily count for its provider. The counts hold no names, addresses or other details, and nothing else about a deleted sign-up is kept. We keep them for as long as they are useful for the purposes in section 3.</p>
 
     <h2>7. Your rights</h2>
     <p>Under UK GDPR you have the right to access, correct, or delete your data, restrict or object to its processing, and request it in a portable format. You also have the right to lodge a complaint with the ICO.</p>
@@ -167,7 +235,7 @@
     <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
     <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   </button>
-  <div class="sitefooter-links"><a href="privacy.html">Data Privacy Notice</a></div>
+  <div class="sitefooter-links"><span>Email us at: <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a></span><a href="privacy.html">Data Privacy Notice</a></div>
 </footer>
 
 </body>

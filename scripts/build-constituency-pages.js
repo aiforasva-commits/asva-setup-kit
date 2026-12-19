@@ -16,7 +16,9 @@
 // of 650 pages can never ship unnoticed. See the comment at the top of
 // scorecard.html's <head> for the other half of this coupling.
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from 'fs';
+import { slugify } from '../lib/slug.js';
+import { httpUrlOrEmpty } from '../lib/safe-url.js';
 
 const SITE = 'https://aisafetyvoteralliance.co.uk';
 const OUTPUT_ROOT = 'scorecard';
@@ -28,7 +30,7 @@ const template = readFileSync('scorecard.html', 'utf8');
 // (grade ordering / labels / escaping — kept in sync by hand; see the note at
 // the top of this file and in scorecard.html)
 const GRADE_ORDER = { A: 0, B: 1, C: 2, '?': 3, DNR: 4, D: 5, E: 6, F: 7 };
-const GRADE_LABEL = { '?': 'TBC', DNR: '?' };
+const GRADE_LABEL = { DNR: '?' }; // unscored ('?') shows as '?' on grey; DNR as '?' on yellow
 
 function gradeKey(g) {
   const gg = (g || '?').toString().trim().toUpperCase() || '?';
@@ -39,18 +41,6 @@ function escHTML(s) {
   return String(s ?? '')
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-}
-
-// Constituency name -> URL slug. Diacritics are stripped (not transliterated
-// beyond that) so e.g. "Ynys Môn" -> "ynys-mon".
-function slugify(name) {
-  return name
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/'/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 }
 
 // Same card markup as the client's render() in scorecard.html, minus the
@@ -68,7 +58,7 @@ function cardHtml(r) {
   const evidences = [];
   for (let i = 1; i <= 6; i++) {
     const text = (r[`evidence${i}`] || '').trim();
-    const url  = (r[`evidence${i}_url`] || '').trim();
+    const url  = httpUrlOrEmpty(r[`evidence${i}_url`]); // http(s) only
     if (text) {
       evidences.push(url
         ? `<li><a href="${escHTML(url)}" target="_blank" rel="noopener noreferrer">${escHTML(text)}</a></li>`
@@ -90,7 +80,7 @@ function cardHtml(r) {
         </div>
         ${r.current_mp ? `
         <div class="cell mp-badge-cell">
-          <svg viewBox="0 0 20 24" width="28" height="34" fill="#1a1a2e" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 20 24" width="28" height="34" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <polygon points="2,8 2,5 5.5,7 10,2 14.5,7 18,5 18,8"/>
             <rect x="1" y="8" width="18" height="2"/>
             <rect x="2" y="10" width="2.5" height="10"/>
@@ -122,12 +112,15 @@ function cardHtml(r) {
     </div>`;
 }
 
+// Possessive of a name: "Toby Perkins'", "Bury St Edmunds'", but "Stephen Kinnock's".
+function possessive(name) { name = String(name ?? '').trim(); return name + (/s$/i.test(name) ? "'" : "'s"); }
+
 function buildMeta(constituencyName, list) {
   const current = list.find(c => c.current_mp);
   if (!current) {
     return {
       title: `${constituencyName} — AI Safety Scorecard | ASVA`,
-      description: `Find ${constituencyName}'s MP's AI safety grade and the evidence behind it, then pledge your vote.`,
+      description: `Find ${possessive(constituencyName)} MP's AI safety grade and the evidence behind it, then pledge your vote.`,
       hasContent: false,
     };
   }
@@ -136,8 +129,8 @@ function buildMeta(constituencyName, list) {
   return {
     title: `${current.name} — AI Safety Grade for ${constituencyName} | ASVA`,
     description: gradeKnown
-      ? `See ${current.name}'s AI safety grade (${grade}) as ${constituencyName}'s MP, and the evidence behind it — then pledge your vote.`
-      : `Find out where ${current.name}, ${constituencyName}'s MP, stands on AI safety, and the evidence behind it — then pledge your vote.`,
+      ? `See ${possessive(current.name)} AI safety grade (${grade}) as ${possessive(constituencyName)} MP, and the evidence behind it — then pledge your vote.`
+      : `Find out where ${current.name}, ${possessive(constituencyName)} MP, stands on AI safety, and the evidence behind it — then pledge your vote.`,
     hasContent: gradeKnown,
   };
 }
@@ -281,3 +274,13 @@ writeFileSync('sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(urlXml).join('\n')}\n</urlset>\n`
 );
 console.log(`sitemap.xml written: ${allUrls.length} URLs`);
+
+// ── evidence/index.json — the file list behind GET /api/evidence ─────────────
+// Pages serves evidence/ as plain static files with no directory listing, so
+// the research skill can't see which constituent replies exist without
+// guessing filenames. Written here because this script runs on every build.
+const evidenceFiles = existsSync('evidence')
+  ? readdirSync('evidence').filter(f => !f.startsWith('.') && f !== 'index.json').sort()
+  : [];
+writeFileSync('evidence/index.json', JSON.stringify({ generated_at: new Date().toISOString(), files: evidenceFiles }));
+console.log(`evidence/index.json written: ${evidenceFiles.length} files`);

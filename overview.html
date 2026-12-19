@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=5" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
   <link rel="manifest" href="site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASVA - National Overview</title>
@@ -28,14 +28,17 @@
   <link rel="canonical" href="https://aisafetyvoteralliance.co.uk/overview" />
   <meta name="turbo-cache-control" content="no-cache">
   <script>(function(){try{var t=localStorage.getItem('asva-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
-  <link rel="stylesheet" href="app.css?v=20260914b" data-turbo-track="reload">
+  <link rel="stylesheet" href="app.css?v=20261217a" data-turbo-track="reload">
   <script type="module" src="turbo.js"></script>
+  <script src="/share-menu.js?v=20261102a" defer></script>
+  <script src="/source-tag.js?v=20261218a" defer></script>
+  <script src="/search-keys.js?v=20261217a" defer></script>
 </head>
 <body class="page-map">
 
 <!-- ── Navigation ──────────────────────────────────────────────── -->
 <nav class="sitenav" id="sitenav" data-turbo-permanent>
-  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
+  <div class="sitenav-brand"><a href="index.html" class="sitenav-logo-link" aria-label="ASVA home"><img src="ASVA_Logo_transparent.png" alt="ASVA" class="sitenav-logo-light" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"><img src="ASVA_Logo_FS_Dark.png?v=3" alt="ASVA" class="sitenav-logo-dark" style="height:52px;width:auto;object-fit:contain" onerror="this.parentNode.outerHTML='<span class=\'sitenav-logo-text\'>ASVA</span>'"></a></div>
   <span class="sitenav-current" id="sitenavCurrent" aria-hidden="true"></span>
   <div class="sitenav-links" id="sitenavLinks">
     <a class="sitenav-welcome" href="index.html">Welcome</a>
@@ -45,22 +48,68 @@
     <span class="sitenav-sep">|</span>
     <a href="overview.html">National Overview</a>
     <span class="sitenav-sep">|</span>
-    <a href="scorecard.html">Local Scorecard</a>
+    <a href="scorecard.html">Constituency Scorecard</a>
     <span class="sitenav-sep">|</span>
     <a href="founding-statement.html">Founding Statement</a>
+    <a class="sitenav-share-item" href="share.html">Share ASVA</a>
     <span class="sitenav-sep">|</span>
     <a href="about.html">About Us</a>
   </div>
   <div class="sitenav-right">
-    <a href="share.html" class="sitenav-share-link" aria-label="Share this site" title="Share this site"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
+    <a href="share.html" class="sitenav-share-link" aria-label="Share ASVA" title="Share ASVA"><svg class="sitenav-share-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></a>
   </div>
   <button class="sitenav-toggle" id="sitenavToggle" type="button" aria-label="Show menu" aria-expanded="false" aria-controls="sitenavLinks"></button>
   <script>
     (function(){
-      function normPage(p){ return (p || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index'; }
+      function normPage(p){ p = (p || '').split('?')[0].split('#')[0].replace(/^[a-z]+:\/\/[^\/]+/i, ''); if(/^\/?scorecard\/[^\/]+/.test(p)) return 'scorecard'; return p.split('/').pop().replace(/\.html$/, '') || 'index'; }   // /scorecard/<seat>/ pages count as the scorecard
       var nav = document.getElementById('sitenav');
       var toggle = document.getElementById('sitenavToggle');
       var currentEl = document.getElementById('sitenavCurrent');
+      // On narrow phones, shrink the mobile page name until it fits beside the
+      // logo and hamburger. If it still won't fit on one line at a readable
+      // size, let it wrap onto two lines (still within the logo's height).
+      function fitCurrent(){
+        if(!currentEl) return;
+        currentEl.style.fontSize = '';
+        currentEl.style.whiteSpace = '';
+        if(!currentEl.clientWidth) return; // hidden (desktop layout)
+        var size = parseFloat(getComputedStyle(currentEl).fontSize);
+        // Measured exactly (Safari rounds scrollWidth, so a title a fraction of
+        // a pixel too wide got cut with "…"), with a small margin to spare.
+        function overflows(){
+          if(currentEl.scrollWidth > currentEl.clientWidth) return true;
+          if(getComputedStyle(currentEl).whiteSpace !== 'nowrap') return currentEl.scrollHeight > size * 1.15 * 2 + 2;   // wrapped: two lines at most
+          var r = document.createRange(); r.selectNodeContents(currentEl);
+          return r.getBoundingClientRect().width > currentEl.clientWidth - 2;
+        }
+        function shrinkTo(min){
+          while(overflows() && size > min){ size = Math.max(min, size - 1); currentEl.style.fontSize = size + 'px'; }
+        }
+        shrinkTo(16);
+        if(overflows()){ currentEl.style.whiteSpace = 'normal'; shrinkTo(12); }
+      }
+      window.addEventListener('resize', fitCurrent);
+      // Refit once the title's web font has really arrived (Safari can report
+      // fonts as ready before it has), and whenever the title's space changes.
+      if(document.fonts){
+        if(document.fonts.ready) document.fonts.ready.then(function(){ fitCurrent(); refitSoon(); });
+        if(document.fonts.load) document.fonts.load("22px 'DM Serif Display'").then(function(){ fitCurrent(); refitSoon(); }, function(){});
+        if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fitCurrent(); refitSoon(); });
+      }
+      window.addEventListener('load', fitCurrent);
+      // iPhone Safari can report the font loaded a moment before it redraws the
+      // text with it, so a fit run at that instant measures the narrower
+      // stand-in font and leaves the title cut. Re-check a few times over the
+      // first seconds, and whenever the page is shown again (e.g. returning
+      // from another app, when Safari restores it without reloading).
+      function refitSoon(){ [60, 250, 700, 1500, 3000, 6000].forEach(function(ms){ setTimeout(fitCurrent, ms); }); }
+      refitSoon();
+      window.addEventListener('pageshow', refitSoon);
+      document.addEventListener('turbo:load', refitSoon);
+      if(currentEl && window.ResizeObserver){
+        var fitW = 0;
+        new ResizeObserver(function(){ if(currentEl.clientWidth !== fitW){ fitW = currentEl.clientWidth; fitCurrent(); } }).observe(currentEl);
+      }
       function closeMenu(){ if(nav) nav.classList.remove('open'); if(toggle) toggle.setAttribute('aria-expanded','false'); }
       function setActive(page){
         var current = normPage(page || location.pathname);
@@ -71,7 +120,7 @@
           if(on) activeText = a.textContent;
         });
         if(!activeText){ var nt = document.body.getAttribute('data-nav-title'); if(nt){ activeText = nt; } else { var h = document.querySelector('h1'); if(h) activeText = h.textContent.trim(); } }
-        if(currentEl) currentEl.textContent = activeText;
+        if(currentEl){ currentEl.textContent = activeText; fitCurrent(); }
       }
       if(toggle){ toggle.addEventListener('click', function(){ var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
       document.querySelectorAll('#sitenav .sitenav-links a').forEach(function(a){ a.addEventListener('click', closeMenu); });
@@ -126,6 +175,9 @@
       <div class="toggle-group">
         <button class="active" id="btn-grade">MP View</button>
         <button id="btn-member">Member View</button>
+        <!-- Hidden for now: shown only when the page is opened with ?view=target
+             (to move into the member area once that's live). -->
+        <button id="btn-target" hidden>Target View</button>
       </div>
       <div class="map-search-wrapper">
         <input type="search" id="search-box" placeholder="Find MP or constituency" autocomplete="off" />
@@ -133,29 +185,6 @@
       </div>
     </div>
 
-    <!-- Mobile-only selected-constituency details. Sits directly below the search
-         bar and fills when a constituency is picked on the map or via search. On
-         desktop this is hidden and the side info-card is used instead. -->
-    <div class="map-info-mobile" id="info-card-mobile" aria-live="polite">
-      <h3 id="mi-name">Constituency</h3>
-      <div class="info-row">
-        <span class="info-label">Current MP</span>
-        <span class="info-value" id="mi-mp">—</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">ASVA Grade</span>
-        <span class="info-value" id="mi-grade">—</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Majority</span>
-        <span class="info-value" id="mi-majority">—</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">ASVA Members</span>
-        <span class="info-value" id="mi-members">—</span>
-      </div>
-      <a class="scorecard-link" id="mi-scorecard" href="scorecard.html">View on Scorecard →</a>
-    </div>
   </div>
 
   <div class="map-layout">
@@ -175,11 +204,14 @@
       </div>
     </div>
 
+    <!-- Target View: the most marginal seats as a ranked list, shown in place
+         of the map. Filled by renderTargets(). -->
+    <div class="target-container" id="target-view" hidden>
+      <ol class="target-list" id="target-list"></ol>
+    </div>
+
     <div class="info-panel">
       <div class="legend" id="legend"></div>
-      <div class="info-card" id="info-card">
-        <p class="placeholder">Hover or click a constituency to see details</p>
-      </div>
     </div>
   </div>
 </div>
@@ -214,14 +246,12 @@ const GRADE_BG = {
   'A': '#2D5A3D', 'B': '#4CAF73', 'C': '#A8D5B0',
   'D': '#F2A0A0', 'E': '#D94040', 'F': '#8B1A1A', 'DNR': '#F0D080', '?': '#cccccc',
 };
-const GRADE_DISPLAY = { '?': 'TBC', 'DNR': '?' };
-const GRADE_DARK_TEXT = new Set(['C', 'D', 'DNR', '?']);
+const GRADE_DISPLAY = { '?': '?', 'DNR': '?' }; // Not Scored: ? on grey; No Response: ? on yellow (as on the scorecard and share cards)
 
 // Colour-blind-safe palette: the SAME good→bad gradient, but ramped blue (good)
 // → orange (bad) instead of green→red, so grades stay distinguishable with
 // red-green colour vision deficiency. Each grade's lightness matches its GRADE_BG
-// counterpart, so the existing dark/white badge-text rule (GRADE_DARK_TEXT) keeps
-// readable contrast in either palette. DNR (yellow) and ? (grey) are already
+// counterpart. DNR (yellow) and ? (grey) are already
 // CVD-distinct, so they carry over unchanged.
 const GRADE_BG_CB = {
   'A': '#08519C', 'B': '#3182BD', 'C': '#C6DBEF',
@@ -231,8 +261,7 @@ const GRADE_BG_CB = {
 // Blue–yellow (tritan) palette: the blue–orange ramp above sits on the very
 // axis a blue–yellow deficiency confuses, so tritan viewers need a different
 // one. This ramps green (good) → magenta (bad), a diverging scheme that stays
-// distinct on the intact red–green channel. Lightness again matches GRADE_BG so
-// the GRADE_DARK_TEXT badge-text rule keeps readable contrast. DNR (yellow) and
+// distinct on the intact red–green channel. Lightness again matches GRADE_BG. DNR (yellow) and
 // ? (grey) carry over unchanged.
 const GRADE_BG_CB_BY = {
   'A': '#276419', 'B': '#7FBC41', 'C': '#E6F5D0',
@@ -252,6 +281,10 @@ function gradePalette() {
   return cbBlueYellow ? GRADE_BG_CB_BY : GRADE_BG_CB;
 }
 function gradeColour(grade) { return gradePalette()[grade] || '#cccccc'; }
+
+// Badge text for a grade. An MP with no grade at all is shown the same as
+// "Not Scored" (?). No Response is also ? (on yellow).
+function gradeLabel(grade) { const g = grade || '?'; return GRADE_DISPLAY[g] ?? escHTML(g); }
 
 // In the blue–yellow palette every coloured grade gets a thin black outline so
 // none stands out against the others; only the grey "Not Scored" (?) tiles and
@@ -313,6 +346,11 @@ let candidatesDB = {}; // keyed by exact constituency name, from data.json
 let view         = 'grade';
 let maxMembers   = 0;
 let selectedGss  = null;
+// Desktop yellow ring: it follows the mouse (hoverGss) until a click pins the
+// pop-up, then stays on the clicked hex until that pop-up is closed, when the
+// selected hex's ring is hidden (selectionRingHidden) and it follows the mouse again.
+let hoverGss            = null;
+let selectionRingHidden = false;
 let searchQuery  = '';
 let latestMemberGss = null;  // constituency of the most recent signup (member view only)
 
@@ -422,14 +460,18 @@ async function init() {
       if (match) selectedGss = match.gss;
     }
 
-    renderMap();
+    // ?view=member or ?view=target opens that view directly (e.g. for sharing).
+    const urlView = new URLSearchParams(location.search).get('view');
+    if (urlView === 'target') document.getElementById('btn-target').hidden = false;
+    if (urlView === 'member' || urlView === 'target') setView(urlView);
+    else renderMap();
     document.getElementById('map-status').style.display = 'none';
     document.getElementById('hex-svg').style.display   = 'block';
     document.getElementById('map-zoom').hidden         = false;
 
     if (selectedGss) {
       const sel = hexData.find(h => h.gss === selectedGss);
-      if (sel) renderInfoCard(sel);
+      if (sel) focusHex(sel);
     }
 
   } catch (e) {
@@ -477,12 +519,25 @@ function renderMap() {
       if (filtered.includes(h)) { poly.classList.add('highlighted'); highlighted = true; }
       else                        poly.classList.add('dimmed');
     }
-    if (selectedGss === h.gss) { poly.classList.add('highlighted'); highlighted = true; }
+    if (selectedGss === h.gss && !selectionRingHidden) { poly.classList.add('highlighted'); highlighted = true; }
+    if (hoverGss === h.gss) { poly.classList.add('hover-ring'); highlighted = true; }
 
-    poly.addEventListener('mouseenter', e => showTooltip(e, h));
-    poly.addEventListener('mousemove',  e => moveTooltip(e));
-    poly.addEventListener('mouseleave', hideTooltip);
-    poly.addEventListener('click',      () => selectConstituency(h));
+    // Hover shows a follow-cursor pop-up. Clicking/tapping a hex pins the
+    // pop-up in place with a "View Scorecard" button (see the Tooltip section).
+    poly.addEventListener('mouseenter', e => hoverHex(e, h));
+    poly.addEventListener('mousemove',  e => hoverMove(e));
+    poly.addEventListener('mouseleave', hoverLeave);
+    poly.addEventListener('click',      e => {
+      // Desktop: clicking the selected hex again while its pop-up is pinned
+      // deselects it, back to plain hover. (On touch a repeat tap just re-shows its pop-up.)
+      if (lastPointerType === 'mouse' && selectedGss === h.gss && tooltipPinned && tooltipGss === h.gss) {
+        deselectConstituency();
+        showTooltip(e, h);
+        return;
+      }
+      selectConstituency(h);
+      showTooltip(e, h, true);
+    });
 
     // Draw the celebrated tile last so its gentle expansion sits above its
     // neighbours instead of being clipped underneath them.
@@ -504,6 +559,7 @@ function renderMap() {
   if (latestPoly) svg.appendChild(latestPoly);
   if (showLatest) appendLatestChevron(svg, latestHex);
 
+  if (view === 'target') renderTargets();
   renderLegend();
 }
 
@@ -618,9 +674,24 @@ function latestLegendColour() {
   return h ? memberColour(h.members || 0, maxMembers) : BUCKET_COLOURS[0];
 }
 
+// How many seats sit under each legend grade — the same rule the map colours
+// by, so anything without a known grade counts as Not Scored (?).
+function gradeCounts() {
+  const palette = gradePalette(), counts = {};
+  for (const g of Object.keys(palette)) counts[g] = 0;
+  for (const h of hexData) {
+    const g = h.asvaGrade in palette ? h.asvaGrade : '?';
+    counts[g] = (counts[g] || 0) + 1;
+  }
+  return counts;
+}
+
+function mpsLabel(n) { return n + (n === 1 ? ' MP' : ' MPs'); }
+
 function renderLegend() {
   const el = document.getElementById('legend');
   if (view === 'grade') {
+    const counts = gradeCounts();
     const gradeEntries = Object.entries(gradePalette());
     const mainGrades = gradeEntries.filter(([g]) => g !== 'DNR' && g !== '?');
     const dnrGrade = gradeEntries.find(([g]) => g === 'DNR');
@@ -633,17 +704,20 @@ function renderLegend() {
           <div class="legend-item">
             ${hexSwatch(colour, false, true, gradeGetsOutline(grade))}
             <span>Grade ${grade}</span>
+            <span class="legend-count">${mpsLabel(counts[grade])}</span>
           </div>`).join('')}
         <div class="legend-separator"></div>
         ${dnrGrade ? `
           <div class="legend-item">
             ${hexSwatch(dnrGrade[1], false, true, gradeGetsOutline('DNR'))}
             <span>No Response</span>
+            <span class="legend-count">${mpsLabel(counts.DNR)}</span>
           </div>` : ''}
         ${notScoredGrade ? `
           <div class="legend-item">
             ${hexSwatch(notScoredGrade[1], false, true)}
             <span>Not Scored</span>
+            <span class="legend-count">${mpsLabel(counts['?'])}</span>
           </div>` : ''}
       </div>
       <div class="legend-info">
@@ -678,6 +752,11 @@ function setView(v) {
   view = v;
   document.getElementById('btn-grade').classList.toggle('active',  v === 'grade');
   document.getElementById('btn-member').classList.toggle('active', v === 'member');
+  document.getElementById('btn-target').classList.toggle('active', v === 'target');
+  // Target View swaps the map for a ranked list of the most marginal seats.
+  document.querySelector('.map-container').hidden = v === 'target';
+  document.getElementById('target-view').hidden   = v !== 'target';
+  document.getElementById('legend').hidden        = v === 'target';
   // Colour-blind mode only affects the grade palette, so hide its toggle in
   // Member View. The `colourblind`/`cbBlueYellow` state (and localStorage)
   // is untouched, so it reappears exactly as the user left it in MP View.
@@ -685,6 +764,140 @@ function setView(v) {
   if (underbar) underbar.hidden = v === 'member';
   renderMap();
 }
+
+// ── Target View ───────────────────────────────────────────────────
+// The TARGET_COUNT seats with the smallest majority. Each row's majority bar
+// is full width; the members bar under it is members ÷ majority of that width,
+// capped at full width (and marked) once members reach the majority. Seats
+// without a known majority are left out rather than counted as 0.
+const TARGET_COUNT = 5;
+
+function targetSeats() {
+  return hexData
+    .filter(h => Number.isFinite(h.majority) && h.majority > 0)
+    .sort((a, b) => a.majority - b.majority || a.name.localeCompare(b.name))
+    .slice(0, TARGET_COUNT);
+}
+
+// MP portraits for the Target View, as on the share cards: /api/mp-card gives
+// the seat's Parliament id and /api/mp-photo proxies the official portrait.
+// Looked up once per seat; until it arrives (or if there's no portrait) the
+// MP's initials are shown instead.
+const targetPhotoIds = {};   // seat name → Parliament id, or null if none
+function loadTargetPhotos(seats) {
+  const todo = seats.filter(h => !(h.name in targetPhotoIds));
+  if (!todo.length) return;
+  for (const h of todo) targetPhotoIds[h.name] = null;
+  Promise.all(todo.map(h =>
+    fetch('/api/mp-card?constituency=' + encodeURIComponent(h.name))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && d.mp && d.mp.photoId) targetPhotoIds[h.name] = d.mp.photoId; })
+      .catch(() => {})
+  )).then(() => { if (view === 'target') renderTargets(); });
+}
+
+function mpInitials(name) {
+  const parts = stripHonorifics(name || '').split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'MP';
+  return ((parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+
+// The share cards' grade words, shown under the MP's name.
+const GRADE_WORD = { A:'Excellent', B:'Supportive', C:'Adequate', D:'Sceptical', E:'Opposed', F:'Hostile', DNR:'Unresponsive', '?':'Unclear' };
+
+// Flat-topped hexagon grade badge with a white ring, matching the share cards.
+function hexGradeBadge(grade) {
+  const g = grade || '?';
+  const hex = r => {
+    const dy = r * 0.8660254;
+    return [[25 + r, 25], [25 + r / 2, 25 + dy], [25 - r / 2, 25 + dy], [25 - r, 25], [25 - r / 2, 25 - dy], [25 + r / 2, 25 - dy]]
+      .map(p => p.join(',')).join(' ');
+  };
+  const label = gradeLabel(g);
+  return `<svg class="target-grade" viewBox="0 0 50 50" aria-hidden="true">
+    <polygon points="${hex(24)}" fill="#fff"/>
+    <polygon points="${hex(20.5)}" fill="${gradeColour(g)}"/>
+    <text x="25" y="${label.length > 1 ? 31 : 33}" text-anchor="middle" font-size="${label.length > 1 ? 16 : 23}">${label}</text>
+  </svg>`;
+}
+
+// Mini UK locator: every seat as a faint hex, this seat in red with a ring
+// around it so it can be spotted at thumbnail size. All the seats share one
+// path string, built once.
+let locatorBase = '';
+function targetLocator(h) {
+  if (!locatorBase) locatorBase = hexData.map(x => 'M' + x.pts.trim().replace(/ /g, 'L') + 'Z').join('');
+  const c = hexCentre(h.pts);
+  return `<svg class="target-locator" viewBox="0 0 600 850" aria-hidden="true">
+    <path class="loc-base" d="${locatorBase}"/>
+    <circle class="loc-ring" cx="${c.x}" cy="${c.y}" r="62"/>
+    <polygon class="loc-seat" points="${h.pts}"/>
+  </svg>`;
+}
+
+function renderTargets() {
+  const list = document.getElementById('target-list');
+  if (!list) return;
+  const seats = targetSeats();
+  if (!seats.length) {
+    list.innerHTML = '<li class="target-empty">No majority data available.</li>';
+    return;
+  }
+  loadTargetPhotos(seats);
+  list.innerHTML = seats.map(h => {
+    const members = h.members || 0;
+    const over    = members >= h.majority;
+    const pct     = Math.min(members / h.majority, 1) * 100;
+    // Majority on the left, member count on the right; a tick once members
+    // reach the majority (the bar turns green too).
+    const memLabel = `<strong>${members.toLocaleString()}</strong> ${members === 1 ? 'Member' : 'Members'}${over ? ' &#10003;' : ''}`;
+    return `
+      <li>
+        <button type="button" class="target-row${h.gss === selectedGss ? ' selected' : ''}" data-gss="${escHTML(h.gss)}">
+          <span class="target-face">
+            <span class="target-photo">
+              <span class="target-initials">${escHTML(mpInitials(h.mpName))}</span>
+              ${targetPhotoIds[h.name] ? `<img src="/api/mp-photo?id=${encodeURIComponent(targetPhotoIds[h.name])}" alt="" onerror="this.remove()">` : ''}
+            </span>
+            ${hexGradeBadge(h.asvaGrade)}
+          </span>
+          <span class="target-body">
+            <span class="target-top">
+              <span class="target-name">${escHTML(h.name)}</span>
+              <span class="target-mp">${escHTML(h.mpName || 'Unknown')} &middot; <span class="target-word">${GRADE_WORD[h.asvaGrade] || GRADE_WORD['?']}</span></span>
+            </span>
+            <span class="target-bar-label"><span>Majority <strong>${h.majority.toLocaleString()}</strong></span><span>${memLabel}</span></span>
+            <span class="target-track"><span class="target-bar target-bar-members${over ? ' over' : ''}${members > 0 ? ' nonzero' : ''}" style="width:${pct}%"></span></span>
+          </span>
+          ${targetLocator(h)}
+        </button>
+        <div class="target-reveal${h.gss === selectedGss ? ' open' : ''}"><div>
+          <a class="target-scorecard-btn" href="scorecard.html?constituency=${encodeURIComponent(h.name)}">View Scorecard →</a>
+        </div></div>
+      </li>`;
+  }).join('');
+}
+
+document.getElementById('target-list').addEventListener('click', e => {
+  const row = e.target.closest('.target-row');
+  if (!row) return;
+  const h = hexData.find(x => x.gss === row.dataset.gss);
+  if (!h) return;
+  // Clicking a seat slides open a View Scorecard button under its card,
+  // easing the seats below down; clicking it again closes it. Updated in
+  // place rather than re-rendering the list, so the CSS transition can run.
+  // (The hidden map catches up when the view is switched: setView re-renders.)
+  selectedGss = selectedGss === h.gss ? null : h.gss;
+  selectionRingHidden = false;
+  for (const li of document.querySelectorAll('#target-list li')) {
+    const r = li.querySelector('.target-row');
+    if (!r) continue;
+    const on = r.dataset.gss === selectedGss;
+    r.classList.toggle('selected', on);
+    const reveal = li.querySelector('.target-reveal');
+    if (reveal) reveal.classList.toggle('open', on);
+  }
+});
 
 // ── Colour-blind palette toggles ──────────────────────────────────
 // Reflect the current toggle state on the buttons and the slide-out group.
@@ -738,7 +951,7 @@ function onSearch(val) {
     : [];
   if (matches.length === 1) {
     selectedGss = matches[0].gss;
-    renderInfoCard(matches[0]);
+    selectionRingHidden = false;
   }
   renderMap();
 }
@@ -769,6 +982,7 @@ function pickFromDropdown(h, label) {
   searchQuery = label.toLowerCase().trim();
   hideDropdown();
   selectConstituency(h);
+  focusHex(h);
 }
 
 function addConsItem(h) {
@@ -821,97 +1035,111 @@ function showDropdown(term) {
 // ── Info panel ────────────────────────────────────────────────────
 function selectConstituency(h) {
   selectedGss = h.gss;
+  selectionRingHidden = false;
   renderMap();
-  renderInfoCard(h);
 }
 
-function renderInfoCard(h) {
-  const card    = document.getElementById('info-card');
-  const gradeBg = gradeColour(h.asvaGrade);
-  const members = h.members || 0;
-
-  const mpName = h.mpName || 'Unknown';
-
-  card.innerHTML = `
-    <h3>${h.name}</h3>
-
-    <div class="info-row">
-      <span class="info-label">Current MP</span>
-      <span class="info-value">${mpName}</span>
-    </div>
-
-    <div class="info-row">
-      <span class="info-label">ASVA Grade</span>
-      <span class="info-value">
-        ${h.asvaGrade
-          ? `<span class="grade-badge" style="background:${gradeBg};color:${GRADE_DARK_TEXT.has(h.asvaGrade) ? '#333' : '#fff'}">${GRADE_DISPLAY[h.asvaGrade] ?? h.asvaGrade}</span>`
-          : '<span style="color:#999">TBC</span>'}
-      </span>
-    </div>
-
-    <div class="info-row">
-      <span class="info-label">Majority</span>
-      <span class="info-value">${h.majority != null ? h.majority.toLocaleString() : '—'}</span>
-    </div>
-
-    <div class="info-row">
-      <span class="info-label">ASVA Members</span>
-      <span class="info-value">${members}</span>
-    </div>
-
-    <a class="scorecard-link" href="scorecard.html?constituency=${encodeURIComponent(h.name)}">
-      View on Scorecard →
-    </a>
-  `;
-
-  fillMobileInfo(h);
+// Show a hex's pinned pop-up (with View Scorecard) without a click on the map:
+// after picking a search result, or opening ?constituency=. Scrolls the hex
+// into view first if it's off screen, then waits for the scroll (and, on
+// touch, the closing keyboard) to settle, since scrolling hides the pop-up.
+function focusHex(h) {
+  const svg = document.getElementById('hex-svg');
+  if (!svg || svg.style.display === 'none' || view === 'target') return;
+  const touch = lastPointerType !== 'mouse';
+  if (touch && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  setTimeout(() => {
+    const find = () => svg.querySelector(`polygon[data-gss="${CSS.escape(h.gss)}"]`);
+    let poly = find();
+    if (!poly) return;
+    const r = poly.getBoundingClientRect();
+    const margin = 120;   // leave room for the pop-up beside it
+    if (r.top < margin || r.bottom > window.innerHeight - margin) {
+      poly.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    setTimeout(() => {
+      poly = find();
+      if (!poly || selectedGss !== h.gss) return;
+      const b = poly.getBoundingClientRect();
+      showTooltip({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }, h, true);
+    }, 150);
+  }, touch ? 300 : 0);
 }
 
-// Fill the mobile-only details box under the search bar. Mirrors the fields of
-// the desktop info-card, so a tap or search shows details without having to
-// scroll to the panel below the map.
-function fillMobileInfo(h) {
-  const box = document.getElementById('info-card-mobile');
-  if (!box) return;
-
-  const gradeBg      = gradeColour(h.asvaGrade);
-  const members      = h.members || 0;
-  const mpName       = h.mpName || 'Unknown';
-
-  document.getElementById('mi-name').textContent = h.name;
-  document.getElementById('mi-mp').textContent = mpName;
-
-  document.getElementById('mi-grade').innerHTML = h.asvaGrade
-    ? `<span class="grade-badge" style="background:${gradeBg};color:${GRADE_DARK_TEXT.has(h.asvaGrade) ? '#333' : '#fff'}">${GRADE_DISPLAY[h.asvaGrade] ?? h.asvaGrade}</span>`
-    : '<span style="color:#999">TBC</span>';
-
-  document.getElementById('mi-majority').textContent =
-    h.majority != null ? h.majority.toLocaleString() : '—';
-
-  document.getElementById('mi-members').textContent = members;
-
-  const link = document.getElementById('mi-scorecard');
-  link.href = `scorecard.html?constituency=${encodeURIComponent(h.name)}`;
-  box.classList.add('has-selection');
+function deselectConstituency() {
+  selectedGss = null;
+  hideTooltip();
+  renderMap();
 }
 
 // ── Tooltip ───────────────────────────────────────────────────────
 const tooltip = document.getElementById('tooltip');
+// Was the last pointer a finger/pen (no hover)? pointerdown fires before the
+// compat mouseenter a tap produces, so showTooltip can read it.
+let lastPointerType = 'mouse';
+// A pinned pop-up carries a clickable "View Scorecard" button, so it stays put
+// rather than following the cursor. Taps always pin (no hover on touch); on
+// desktop a click pins.
+let tooltipPinned = false;
+let tooltipGss    = null;   // which hex the pop-up is showing
+let tooltipByMouse = false; // shown by a mouse (desktop) rather than touch
 
-function showTooltip(e, h) {
+// Move the desktop hover ring to the hex with this gss (null clears it),
+// without re-rendering the map.
+function setHoverRing(gss) {
+  const svg = document.getElementById('hex-svg');
+  const sel = gss && svg.querySelector(`polygon[data-gss="${CSS.escape(gss)}"]`);
+  if (gss === hoverGss && sel && sel.classList.contains('hover-ring')) return;
+  svg.querySelectorAll('polygon.hover-ring').forEach(p => p.classList.remove('hover-ring'));
+  hoverGss = gss || null;
+  if (sel) { sel.classList.add('hover-ring'); svg.appendChild(sel); }  // on top of neighbours
+}
+// A desktop pinned pop-up has closed: drop the selected hex's ring so the ring
+// follows the mouse again (onto hoverTo, if the mouse is over a hex).
+function unstickRing(hoverTo) {
+  selectionRingHidden = true;
+  hoverGss = hoverTo || null;
+  renderMap();
+}
+document.addEventListener('pointerdown', e => { lastPointerType = e.pointerType || 'mouse'; }, true);
+
+const DARK_TEXT_GRADES = new Set(['C', 'D', '?', 'DNR']);
+
+function showTooltip(e, h, pinned) {
   const partyName = PARTY_NAMES[h.party] || h.party || '?';
   const members   = h.members || 0;
-  const grade     = h.asvaGrade ? (GRADE_DISPLAY[h.asvaGrade] ?? h.asvaGrade) : 'TBC';
+  const g         = h.asvaGrade || '?';
+  const gradeWord = g === '?' ? 'Not Scored' : g === 'DNR' ? 'No Response' : `Grade ${escHTML(g)}`;
+  const gradeBg   = gradeColour(g);
+  // White text, except dark on the pale pills: C and D (pale in every palette),
+  // Not Scored (grey) and No Response (yellow).
+  const gradeFg   = DARK_TEXT_GRADES.has(g) ? '#141428' : '#fff';
+  const gradeText = `<span class="tip-grade" style="background:${gradeBg};color:${gradeFg}">${gradeWord}</span>`;
   const mpName    = h.mpName;
   const isLatest  = view === 'member' && latestMemberGss && h.gss === latestMemberGss;
   const detail = view === 'member'
-    ? `${partyName} · ${members} member${members !== 1 ? 's' : ''}`
-    : `${partyName} · Grade ${grade}`;
+    ? `${escHTML(partyName)} · ${members} member${members !== 1 ? 's' : ''}`
+    : `${escHTML(partyName)} · ${gradeText}`;
   tooltip.innerHTML =
     (isLatest ? '<span class="tip-latest-badge">Newest Member</span>' : '') +
-    `<strong>${h.name}</strong>` +
-    (mpName ? mpName + '<br>' : '') +
+    `<strong>${escHTML(h.name)}</strong>` +
+    (mpName ? escHTML(mpName) + '<br>' : '') +
     detail;
+  // A tap has no hover, so on touch the pop-up is always pinned.
+  const wasMousePinned = tooltipPinned && tooltipByMouse;
+  tooltipPinned = !!pinned || lastPointerType !== 'mouse';
+  tooltipByMouse = lastPointerType === 'mouse';
+  if (tooltipByMouse) {
+    if (tooltipPinned)        setHoverRing(null);          // the selection ring takes over
+    else if (wasMousePinned)  unstickRing(h.gss);          // pinned pop-up replaced by hover
+    else                      setHoverRing(h.gss);
+  }
+  tooltipGss    = h.gss;
+  if (tooltipPinned) {
+    tooltip.innerHTML +=
+      `<a class="tip-scorecard-btn" href="scorecard.html?constituency=${encodeURIComponent(h.name)}">View Scorecard →</a>`;
+  }
+  tooltip.classList.toggle('is-pinned', tooltipPinned);
   tooltip.style.display = 'block';
   moveTooltip(e);
 }
@@ -930,12 +1158,50 @@ function moveTooltip(e) {
   tooltip.style.top  = y + 'px';
 }
 function hideTooltip() {
+  const wasMousePinned = tooltipPinned && tooltipByMouse;
   tooltip.style.display = 'none';
+  tooltipPinned = false;
+  if (wasMousePinned) unstickRing(null);
+  else if (hoverGss) setHoverRing(null);
+  cancelHoverSwitch();
 }
+
+// Hover handling. Unpinned, the pop-up simply follows the cursor. Pinned (after
+// a click), the mouse has to cross neighbouring hexes to reach the button, so
+// passing over them doesn't replace it: only resting on another hex for
+// HOVER_SWITCH_MS does. Reaching the pop-up itself cancels the switch.
+const HOVER_SWITCH_MS = 350;
+let hoverSwitchTimer = null, hoverPending = null;
+function cancelHoverSwitch() {
+  if (hoverSwitchTimer) clearTimeout(hoverSwitchTimer);
+  hoverSwitchTimer = null; hoverPending = null;
+}
+function hoverHex(e, h) {
+  if (!tooltipPinned) { showTooltip(e, h); return; }
+  if (lastPointerType !== 'mouse') return;            // touch compat events: leave the pinned tap alone
+  cancelHoverSwitch();
+  if (h.gss === tooltipGss) return;                   // same hex (the map re-renders on click)
+  hoverPending = { h, clientX: e.clientX, clientY: e.clientY };
+  hoverSwitchTimer = setTimeout(() => {
+    const p = hoverPending; cancelHoverSwitch();
+    if (p) showTooltip(p, p.h);
+  }, HOVER_SWITCH_MS);
+}
+function hoverMove(e) {
+  if (!tooltipPinned) { moveTooltip(e); return; }
+  if (hoverPending) { hoverPending.clientX = e.clientX; hoverPending.clientY = e.clientY; }
+}
+function hoverLeave() {
+  if (!tooltipPinned) { hideTooltip(); return; }
+  cancelHoverSwitch();
+}
+tooltip.addEventListener('mouseenter', cancelHoverSwitch);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTooltip(); });
 
 // ── Wire up controls ──────────────────────────────────────────────
 document.getElementById('btn-grade').addEventListener('click', () => setView('grade'));
 document.getElementById('btn-member').addEventListener('click', () => setView('member'));
+document.getElementById('btn-target').addEventListener('click', () => setView('target'));
 document.getElementById('btn-cb').addEventListener('click', () => setColourblind(!colourblind));
 document.getElementById('btn-cb-by').addEventListener('click', () => setBlueYellow(!cbBlueYellow));
 searchBox.addEventListener('input', e => { onSearch(e.target.value); showDropdown(e.target.value); });
@@ -944,7 +1210,7 @@ document.addEventListener('click', e => {
   if (!searchBox.contains(e.target) && !searchDropdown.contains(e.target)) hideDropdown();
 });
 
-// Dismiss the follow-cursor tooltip on touch. It has no hover to end it, and
+// Dismiss a pinned or touch pop-up. It has no hover to end it, and
 // being position:fixed it otherwise stays stuck on screen while the page
 // scrolls. A tap anywhere that isn't a map hex closes it; scrolling clears it
 // too. The white info card below keeps the tapped constituency's details.
@@ -959,6 +1225,348 @@ document.addEventListener('click', e => {
   if (!onHex) hideTooltip();
 });
 window.addEventListener('scroll', hideTooltip, { passive: true });
+
+// ── Touch: press and hold to zoom in, then move ───────────────────
+// A quick swipe still scrolls the page (or pans the map when zoomed). Holding
+// a finger still for HOLD_MS zooms the map in, centred on the hex under the
+// finger, and the page stops scrolling. While the finger stays down the map
+// can be moved, in one of two ways (both built so they can be compared; pick
+// with ?nav=joystick, default edge):
+//   edge     — the finger picks hexes directly on the enlarged map; holding it
+//              in the outer part of the map glides the map that way.
+//   joystick — the hex at the centre of the map is picked; moving the finger
+//              away from where it first pressed moves the map in that
+//              direction, faster the further away it is.
+// Lifting the finger zooms back out to the earlier zoom level, centred on the
+// picked hex, and leaves its pop-up (with View Scorecard) open, like a tap.
+// Uses touch events rather than pointer events because only a non-passive
+// touchmove can stop the browser scrolling once the drag begins.
+let scrubbing = false;
+let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
+(function initTouchScrub(){
+  const svg = document.getElementById('hex-svg');
+  if (!svg) return;
+  const NAV = new URLSearchParams(location.search).get('nav') === 'joystick' ? 'joystick' : 'edge';
+  const HOLD_MS = 300;
+  const MOVE_CANCEL_PX = 10;   // moving further than this before the hold = a normal swipe
+  const FINGER_LIFT_PX = 48;   // keep the pop-up clear of the finger
+  const ZOOM_MS = 147;   // zoom in / snap back (was 220; made 50% faster)
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Joystick: no movement within DEAD_PX of the first press; beyond it the map
+  // moves at JOY_GAIN screen px per second per px of offset (capped).
+  const DEAD_PX = 14, JOY_GAIN = 5, JOY_MAX = 900;
+  // Edge: the outer EDGE_FRAC of the visible map (each side) glides it, so the
+  // still area is about the middle fifth. Speed builds gently
+  // to EDGE_SPEED px/s, with an extra EDGE_BOOST kicking in near the very edge.
+  const EDGE_FRAC = 0.4, EDGE_SPEED = 1100, EDGE_BOOST = 550;
+
+  let timer = null, startX = 0, startY = 0, lastX = 0, lastY = 0;
+  let currentHex = null, suppressClickUntil = 0;
+  let prevW = 0, raf = 0, lastT = 0, tween = null;
+
+  // Hex centres in map units, worked out once.
+  let centres = null;
+  function hexNear(x, y) {
+    if (!centres || centres.length !== hexData.length) {
+      centres = hexData.map(h => ({ h, c: hexCentre(h.pts) }));
+    }
+    let best = null, bd = 13 * 13;   // within about a hex's radius
+    for (const e of centres) {
+      const dx = e.c.x - x, dy = e.c.y - y, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = e.h; }
+    }
+    return best;
+  }
+  function toMap(cx, cy) {
+    const m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  }
+  function toScreen(x, y) {
+    const m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    const p = new DOMPoint(x, y).matrixTransform(m);
+    return { x: p.x, y: p.y };
+  }
+  function polyFor(h) { return h ? svg.querySelector(`polygon[data-gss="${CSS.escape(h.gss)}"]`) : null; }
+
+  // The part of the map that's on screen (below the sticky site header).
+  function visibleMap() {
+    const r = svg.getBoundingClientRect();
+    const nav = document.getElementById('sitenav');
+    const navBottom = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+    return {
+      left: Math.max(r.left, 0), right: Math.min(r.right, window.innerWidth),
+      top: Math.max(r.top, navBottom, 0), bottom: Math.min(r.bottom, window.innerHeight),
+    };
+  }
+  // Pop-up centred horizontally on a point, above it (below if no room), kept
+  // inside the visible map so it's seen while zoomed in.
+  function placeAbove(x, y, lift) {
+    const margin = 8, m = visibleMap();
+    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+    let left = x - tw / 2;
+    left = Math.max(m.left + margin, Math.min(left, m.right - tw - margin));
+    let top = y - lift - th;
+    if (top < m.top + margin) top = y + lift;
+    top = Math.max(m.top + margin, Math.min(top, m.bottom - th - margin));
+    tooltip.style.left = left + 'px';
+    tooltip.style.top  = top + 'px';
+  }
+  function placePopup(h) {
+    if (!h) return;
+    if (NAV === 'edge') { placeAbove(lastX, lastY, FINGER_LIFT_PX); return; }
+    const c = hexCentre(h.pts), s = toScreen(c.x, c.y);
+    const r = svg.getBoundingClientRect();
+    placeAbove(s.x, s.y, 14 * r.width / mapZoom.vb.w);
+  }
+
+  // Which hex is picked right now: under the finger (edge) or at the map's centre (joystick).
+  function pickedHex() {
+    const vb = mapZoom.vb;
+    if (NAV === 'joystick') return hexNear(vb.x + vb.w / 2, vb.y + vb.h / 2);
+    const p = toMap(lastX, lastY);
+    return hexNear(p.x, p.y);
+  }
+  function update() {
+    const h = pickedHex();
+    if (h !== currentHex) {
+      const old = polyFor(currentHex);
+      if (old) old.classList.remove('scrub-current');
+      currentHex = h;
+      const poly = polyFor(h);
+      if (poly) { poly.classList.add('scrub-current'); svg.appendChild(poly); }   // on top, so its ring shows
+      if (h) showTooltip({ clientX: lastX, clientY: lastY }, h, true);
+      else   hideTooltip();
+    }
+    if (h) placePopup(h);
+  }
+
+  // Set the view from a centre point and width. While holding, the centre may
+  // reach any hex (even at the coast), so it's kept inside the map rather than
+  // keeping the whole view inside it.
+  function setView(cx, cy, w, loose) {
+    const vb = mapZoom.vb, B = mapZoom.BASE;
+    const h = w * B.h / B.w;
+    if (loose) {
+      cx = Math.max(B.x, Math.min(B.x + B.w, cx));
+      cy = Math.max(B.y, Math.min(B.y + B.h, cy));
+    }
+    vb.w = w; vb.h = h; vb.x = cx - w / 2; vb.y = cy - h / 2;
+    if (!loose) mapZoom.clampPan();
+    mapZoom.apply();
+  }
+  function animateTo(cx, cy, w, loose, done) {
+    const vb = mapZoom.vb;
+    const from = { cx: vb.x + vb.w / 2, cy: vb.y + vb.h / 2, w: vb.w };
+    if (!loose) {
+      // Aim for where the view will settle once kept inside the map, so it doesn't jump at the end.
+      const B = mapZoom.BASE, h = w * B.h / B.w;
+      cx = Math.max(B.x + w / 2, Math.min(B.x + B.w - w / 2, cx));
+      cy = Math.max(B.y + h / 2, Math.min(B.y + B.h - h / 2, cy));
+    }
+    if (reduceMotion) { setView(cx, cy, w, loose); if (done) done(); return; }
+    tween = { from, to: { cx, cy, w }, loose, done, t0: performance.now() };
+    startLoop();
+  }
+  function startLoop() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
+  function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+  // Screen-px-per-second velocity the map's view should move at right now.
+  function velocity() {
+    if (NAV === 'joystick') {
+      const dx = lastX - startX, dy = lastY - startY, d = Math.hypot(dx, dy);
+      if (d <= DEAD_PX) return { x: 0, y: 0 };
+      const s = Math.min(JOY_MAX, (d - DEAD_PX) * JOY_GAIN);
+      return { x: dx / d * s, y: dy / d * s };
+    }
+    // Edge: speed rises (squared, so it starts gently) through the outer band.
+    const m = visibleMap();
+    const bx = (m.right - m.left) * EDGE_FRAC, by = (m.bottom - m.top) * EDGE_FRAC;
+    const push = (inside, band) => {
+      if (inside >= band) return 0;
+      const k = 1 - Math.max(0, inside) / band;
+      return k * k * EDGE_SPEED + Math.pow(k, 4) * EDGE_BOOST;
+    };
+    return {
+      x: push(m.right - lastX, bx) - push(lastX - m.left, bx),
+      y: push(m.bottom - lastY, by) - push(lastY - m.top, by),
+    };
+  }
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (tween) {
+      const k = Math.min(1, (now - tween.t0) / ZOOM_MS);
+      const e = 1 - Math.pow(1 - k, 3);   // ease out
+      const f = tween.from, t = tween.to;
+      setView(f.cx + (t.cx - f.cx) * e, f.cy + (t.cy - f.cy) * e, f.w + (t.w - f.w) * e, tween.loose || k < 1);
+      if (scrubbing) update();
+      if (k < 1) { raf = requestAnimationFrame(frame); return; }
+      const done = tween.done; tween = null;
+      if (done) done();
+    }
+    if (!scrubbing) return;
+    const v = velocity();
+    if (v.x || v.y) {
+      const vb = mapZoom.vb, r = svg.getBoundingClientRect();
+      const k = vb.w / r.width;   // map units per screen px
+      setView(vb.x + vb.w / 2 + v.x * dt * k, vb.y + vb.h / 2 + v.y * dt * k, vb.w, true);
+      update();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function startScrub() {
+    timer = null;
+    if (!mapZoom) return;
+    scrubbing = true;
+    svg.classList.add('scrubbing');
+    hideHint(true);
+    heldOnce = true;
+    if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }  // Android only
+    currentHex = null;
+    const vb = mapZoom.vb;
+    prevW = vb.w;
+    // Zoom in noticeably: hexes about 3.5× their full-map size, or a bit more if already zoomed.
+    const w = Math.max(110, Math.min(170, prevW * 0.5));
+    const p = toMap(lastX, lastY);
+    const h = hexNear(p.x, p.y);
+    const c = h ? hexCentre(h.pts) : p;
+    if (NAV === 'edge') {
+      // Keep the pressed hex under the finger rather than jumping it to the
+      // middle, so the finger is already on it once the map has zoomed.
+      const r = svg.getBoundingClientRect();
+      const fx = (lastX - r.left) / r.width, fy = (lastY - r.top) / r.height;
+      const nh = w * mapZoom.BASE.h / mapZoom.BASE.w;
+      animateTo(c.x - (fx - 0.5) * w, c.y - (fy - 0.5) * nh, w, true);
+    } else {
+      startX = lastX; startY = lastY;   // the joystick's rest point
+      animateTo(c.x, c.y, w, true);
+    }
+    update();
+    startLoop();
+  }
+  // ── "Press and hold to navigate" hint ──
+  // Shown as soon as anyone touches the map (and again on a pinch, double tap,
+  // sideways swipe or quick run of taps). Gone the moment they press and hold,
+  // and not shown again on this visit once they have.
+  let heldOnce = false;
+  let hintEl = null, hintTimer = null, tapTimes = [], lastTapAt = 0, lastTapX = 0, lastTapY = 0;
+  function showHint() {
+    if (scrubbing || heldOnce) return;
+    if (!hintEl) {
+      hintEl = document.createElement('div');
+      hintEl.className = 'map-hold-hint';
+      hintEl.setAttribute('role', 'status');
+      hintEl.textContent = 'Press and hold to navigate';
+      hintEl.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);z-index:5;' +
+        'background:rgba(17,17,17,.88);color:#fff;font-size:1.15rem;font-weight:600;padding:14px 22px;border:2px solid #fff;' +
+        'border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;' +
+        'opacity:0;transition:opacity .2s, transform .2s;';
+      svg.parentElement.appendChild(hintEl);
+    }
+    // Dead centre of the map, the same spot every time (it doesn't follow scrolling).
+    const sr = svg.getBoundingClientRect(), br = svg.parentElement.getBoundingClientRect();
+    hintEl.style.left = (sr.left - br.left + sr.width / 2) + 'px';
+    hintEl.style.top  = (sr.top - br.top + sr.height / 2) + 'px';
+    if (hintEl.style.opacity !== '1') {
+      requestAnimationFrame(() => { hintEl.style.opacity = '1'; hintEl.style.transform = 'translate(-50%,-50%) scale(1)'; });
+    }
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, 3500);
+  }
+  function hideHint(now) {
+    clearTimeout(hintTimer);
+    if (!hintEl) return;
+    hintEl.style.opacity = '0';
+    hintEl.style.transform = 'translate(-50%,-50%) scale(.94)';
+    if (now === true) hintEl.style.transition = 'none';
+    setTimeout(() => { if (hintEl) hintEl.style.transition = 'opacity .2s, transform .2s'; }, 30);
+  }
+  function noteTap(x, y) {
+    const now = Date.now();
+    // Double tap: a second tap close by within 350ms (someone trying to zoom).
+    if (now - lastTapAt < 350 && Math.abs(x - lastTapX) + Math.abs(y - lastTapY) < 40) showHint();
+    lastTapAt = now; lastTapX = x; lastTapY = y;
+    // Hunting: three taps on the map within 5 seconds.
+    tapTimes = tapTimes.filter(t => now - t < 5000);
+    tapTimes.push(now);
+    if (tapTimes.length >= 3) { tapTimes = []; showHint(); }
+  }
+  let swipeChecked = false;
+
+  function cancelHold() { if (timer) { clearTimeout(timer); timer = null; } }
+  function endScrub() {
+    cancelHold();
+    if (!scrubbing) return;
+    scrubbing = false;
+    svg.classList.remove('scrubbing');
+    suppressClickUntil = Date.now() + 500;
+    const old = polyFor(currentHex);
+    if (old) old.classList.remove('scrub-current');
+    const h = currentHex || pickedHex();
+    currentHex = null;
+    hideTooltip();
+    const vb = mapZoom.vb;
+    const c = h ? hexCentre(h.pts) : { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
+    // Back to the earlier zoom, now centred on the picked hex (as far as the map edges allow).
+    animateTo(c.x, c.y, prevW, false, () => {
+      if (!h) { renderMap(); return; }
+      selectConstituency(h);                         // re-renders the map, updates the card
+      const poly = polyFor(h);
+      if (!poly) return;
+      const b = poly.getBoundingClientRect();
+      showTooltip({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }, h, true);
+    });
+  }
+  svg.addEventListener('touchstart', e => {
+    cancelHold();
+    if (e.touches.length !== 1) {                         // pinch etc. — leave it alone,
+      if (!scrubbing) showHint();                         // but point them to press and hold
+      endScrub(); return;
+    }
+    if (scrubbing || tween) return;
+    const t = e.touches[0];
+    startX = lastX = t.clientX; startY = lastY = t.clientY;
+    swipeChecked = false;
+    showHint();                                       // any touch: point them to press and hold
+    timer = setTimeout(startScrub, HOLD_MS);
+  }, { passive: true });
+  svg.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (!t) return;
+    lastX = t.clientX; lastY = t.clientY;
+    if (scrubbing) {
+      e.preventDefault();                             // stop the page scrolling
+      if (!tween) update();
+    } else {
+      if (timer && Math.abs(lastX - startX) + Math.abs(lastY - startY) > MOVE_CANCEL_PX) {
+        cancelHold();                                 // it's a swipe, not a hold
+      }
+      // A mostly sideways swipe over the full map: probably trying to move it.
+      const dx = Math.abs(lastX - startX), dy = Math.abs(lastY - startY);
+      if (!swipeChecked && dx > 30 && dx > dy * 1.5 && !svg.classList.contains('zoomed')) {
+        swipeChecked = true; showHint();
+      }
+    }
+  }, { passive: false });
+  svg.addEventListener('touchend', e => {
+    if (e.touches.length !== 0) return;
+    const wasTap = timer && Math.abs(lastX - startX) + Math.abs(lastY - startY) <= MOVE_CANCEL_PX;
+    endScrub();
+    if (wasTap) noteTap(lastX, lastY);
+  });
+  svg.addEventListener('touchcancel', endScrub);
+  window.addEventListener('scroll', cancelHold, { passive: true });
+  // No long-press menu over the map, and no stray click after a hold.
+  svg.addEventListener('contextmenu', e => { if (scrubbing || timer || Date.now() < suppressClickUntil) e.preventDefault(); });
+  document.addEventListener('click', e => {
+    if (Date.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+})();
 
 // Reflect a persisted colour-blind preference on the toggle buttons at load.
 // Suppress the slide-out animation for the initial (already-chosen) state so a
@@ -980,7 +1588,7 @@ window.addEventListener('scroll', hideTooltip, { passive: true });
 (function() {
   const tip = document.createElement('div');
   tip.style.cssText = 'display:none;position:fixed;background:#111;color:#fff;border-radius:8px;padding:12px 14px;width:240px;font-size:0.78rem;line-height:1.6;box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:9999;pointer-events:none;';
-  tip.innerHTML = '<p style="margin-bottom:8px;">Grades are given based on public information found or submitted to ASVA. This information is shown in the constituency scorecard.</p><p style="margin-bottom:8px;">No Response means that we have found insufficient public information and the MP has not responded to queries from ASVA.</p><p>Not Scored means that ASVA has not yet scored this MP.</p>';
+  tip.innerHTML = '<p style="margin-bottom:8px;">Grades are given based on public information found or submitted to ASVA. This information is shown in the constituency scorecard.</p><p style="margin-bottom:8px;">Not Scored means ASVA has found insufficient public information to grade the MP.</p><p style="margin-bottom:8px;">No Response means ASVA has found insufficient public information to grade the MP and the MP has not responded to queries from ASVA.</p><p>For more details see the relevant section of our Founding Statement.</p>';
   document.body.appendChild(tip);
 
   // Position the tip near the cursor, but keep it fully on screen by
@@ -1010,6 +1618,18 @@ window.addEventListener('scroll', hideTooltip, { passive: true });
   });
   document.getElementById('legend').addEventListener('mouseout', e => {
     if (e.target.closest('#gradeInfoLink')) tip.style.display = 'none';
+  });
+  // Touch screens can't hover, so a tap shows (or hides) that row's MP count.
+  // (Mouse clicks are left to hover alone, so a clicked row doesn't stick open.)
+  let legendPointer = '';
+  document.getElementById('legend').addEventListener('pointerdown', e => { legendPointer = e.pointerType; });
+  document.getElementById('legend').addEventListener('click', e => {
+    if (legendPointer === 'mouse') return;
+    const item = e.target.closest('.legend-item');
+    if (!item || !item.querySelector('.legend-count')) return;
+    const on = !item.classList.contains('is-tapped');
+    document.querySelectorAll('#legend .legend-item.is-tapped').forEach(el => el.classList.remove('is-tapped'));
+    item.classList.toggle('is-tapped', on);
   });
 })();
 
@@ -1049,6 +1669,7 @@ window.addEventListener('scroll', hideTooltip, { passive: true });
   const centre = () => ({ x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 });
   function reset(){ vb.x = BASE.x; vb.y = BASE.y; vb.w = BASE.w; vb.h = BASE.h; apply(); }
 
+  mapZoom = { vb, BASE, apply, clampPan };
   zin.addEventListener('click',    () => { const c = centre(); zoomAt(0.7,     c.x, c.y); });
   zout.addEventListener('click',   () => { const c = centre(); zoomAt(1 / 0.7, c.x, c.y); });
   zreset.addEventListener('click', reset);
@@ -1057,6 +1678,9 @@ window.addEventListener('scroll', hideTooltip, { passive: true });
   // it doesn't also select a constituency.
   let active = null, moved = false, sx = 0, sy = 0, svbx = 0, svby = 0;
   svg.addEventListener('pointerdown', e => {
+    // Clear any leftover drag flag first: a touch drag never fires a click to
+    // consume it, so it would otherwise swallow the next tap (e.g. after reset).
+    if (active === null) moved = false;
     if (vb.w >= BASE.w - 0.5) return;                    // not zoomed → normal behaviour
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (active !== null) return;                         // ignore extra fingers
@@ -1067,6 +1691,7 @@ window.addEventListener('scroll', hideTooltip, { passive: true });
   });
   svg.addEventListener('pointermove', e => {
     if (e.pointerId !== active) return;
+    if (scrubbing) return;                               // a held finger scrubs instead of panning
     const r = svg.getBoundingClientRect();
     if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 4) moved = true;
     vb.x = svbx - (e.clientX - sx) * vb.w / r.width;
@@ -1096,7 +1721,7 @@ init();
     <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
     <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   </button>
-  <div class="sitefooter-links"><a href="privacy.html">Data Privacy Notice</a></div>
+  <div class="sitefooter-links"><span>Email us at: <a href="mailto:contact@aisafetyvoteralliance.co.uk">contact@aisafetyvoteralliance.co.uk</a></span><a href="privacy.html">Data Privacy Notice</a></div>
 </footer>
 
 </body>

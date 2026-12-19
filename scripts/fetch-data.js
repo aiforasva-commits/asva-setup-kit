@@ -17,6 +17,9 @@
 // the Function's runtime bindings on deploy.
 
 import { writeFileSync, readFileSync } from 'fs';
+import { sameMp } from '../lib/mp-match.js';
+import { httpUrlOrEmpty } from '../lib/safe-url.js';
+import { buildMiniMap } from '../lib/mini-map.js';
 
 const CANDIDATES_URL     = process.env.GOOGLE_SHEET_CANDIDATES_URL
   || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQtB8nRucg3b1UmBPL0dDveJIch6jsBWTNSHkaxt7RooNzibEMh7AeINTNrMP-u1tdySdiz-eKFk1Ra/pub?gid=0&single=true&output=csv';
@@ -194,12 +197,40 @@ async function fetchConfirmedRatings() {
   }
 }
 
+// ── Current MPs' gender, from Parliament's Members API (optional) ─────────────
+// Only used for the scorecard's "Sign the Pledge" box wording ("a vote she
+// can't ignore", "MPs like him"). Keyed by normalised constituency name;
+// value { gender: 'F' | 'M', name }. If Parliament can't be reached the map is
+// empty and the box falls back to "they".
+async function fetchMpGenders() {
+  const map = {};
+  try {
+    for (let skip = 0; skip < 1000; skip += 20) {
+      const res = await fetch(`https://members-api.parliament.uk/api/Members/Search?House=1&IsCurrentMember=true&skip=${skip}&take=20`,
+        { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = await res.json();
+      const items = body.items || [];
+      for (const { value: v } of items) {
+        const con = v?.latestHouseMembership?.membershipFrom;
+        if (con && (v.gender === 'F' || v.gender === 'M')) map[normName(con)] = { gender: v.gender, name: v.nameDisplayAs || '' };
+      }
+      if (items.length < 20 || skip + 20 >= (body.totalResults || 0)) break;
+    }
+    console.log(`MP genders: ${Object.keys(map).length} fetched from Parliament`);
+  } catch (e) {
+    console.warn(`Warning: Could not fetch MP genders — ${e.message}`);
+  }
+  return map;
+}
+
 // ── Fetch everything in parallel ──────────────────────────────────────────────
-const [candidatesText, constituenciesText, ge2024, confirmedRatings] = await Promise.all([
+const [candidatesText, constituenciesText, ge2024, confirmedRatings, mpGenders] = await Promise.all([
   fetchCSV(CANDIDATES_URL,     'Candidates'),
   fetchCSV(CONSTITUENCIES_URL, 'Constituencies'),
   fetch2024Results(),
   fetchConfirmedRatings(),
+  fetchMpGenders(),
 ]);
 
 // ── Parse Constituencies tab ──────────────────────────────────────────────────
@@ -284,13 +315,13 @@ for (const row of candRows) {
   const b4            = (row[COL.b4]            || '').trim();
   const b5            = (row[COL.b5]            || '').trim();
   const ev1           = (row[COL.ev1]           || '').trim();
-  const ev1url        = (row[COL.ev1url]        || '').trim();
+  const ev1url        = httpUrlOrEmpty(row[COL.ev1url]); // http(s) only
   const ev2           = (row[COL.ev2]           || '').trim();
-  const ev2url        = (row[COL.ev2url]        || '').trim();
+  const ev2url        = httpUrlOrEmpty(row[COL.ev2url]); // http(s) only
   const ev3           = (row[COL.ev3]           || '').trim();
-  const ev3url        = (row[COL.ev3url]        || '').trim();
+  const ev3url        = httpUrlOrEmpty(row[COL.ev3url]); // http(s) only
   const ev4           = (row[COL.ev4]           || '').trim();
-  const ev4url        = (row[COL.ev4url]        || '').trim();
+  const ev4url        = httpUrlOrEmpty(row[COL.ev4url]); // http(s) only
   const lastUpdated   = (row[COL.lastUpdated]   || '').trim();
   const currentMp       = (row[COL.currentMp]      || '').trim();
   const sheetMajority   = (row[COL.majority]       || '').trim();
@@ -438,11 +469,16 @@ if (confirmedRatings.length) {
   const hexByKey = {};
   for (const hex of hexMap) hexByKey[normName(hex.name)] = hex;
 
-  let applied = 0, unmatched = 0;
+  let applied = 0, unmatched = 0, stale = 0;
   for (const r of confirmedRatings) {
     const key = normName(r.constituency);
     const hex = hexByKey[key];
     if (!hex) { unmatched++; console.warn(`  [RATING NO SEAT] "${r.constituency}" — no matching hex`); continue; }
+    if (hex.mpName && !sameMp(r.mp_name, hex.mpName)) {
+      stale++;
+      console.warn(`  [STALE RATING] "${r.constituency}" — rating is for "${r.mp_name}", current MP is "${hex.mpName}"; skipped`);
+      continue;
+    }
 
     hex.asvaGrade = r.grade;
 
@@ -452,12 +488,12 @@ if (confirmedRatings.length) {
       grade: r.grade,
       bullet1: bullets[0] || '', bullet2: bullets[1] || '', bullet3: bullets[2] || '',
       bullet4: bullets[3] || '', bullet5: bullets[4] || '',
-      evidence1: sources[0]?.title || '', evidence1_url: sources[0]?.url || '',
-      evidence2: sources[1]?.title || '', evidence2_url: sources[1]?.url || '',
-      evidence3: sources[2]?.title || '', evidence3_url: sources[2]?.url || '',
-      evidence4: sources[3]?.title || '', evidence4_url: sources[3]?.url || '',
-      evidence5: sources[4]?.title || '', evidence5_url: sources[4]?.url || '',
-      evidence6: sources[5]?.title || '', evidence6_url: sources[5]?.url || '',
+      evidence1: sources[0]?.title || '', evidence1_url: httpUrlOrEmpty(sources[0]?.url),
+      evidence2: sources[1]?.title || '', evidence2_url: httpUrlOrEmpty(sources[1]?.url),
+      evidence3: sources[2]?.title || '', evidence3_url: httpUrlOrEmpty(sources[2]?.url),
+      evidence4: sources[3]?.title || '', evidence4_url: httpUrlOrEmpty(sources[3]?.url),
+      evidence5: sources[4]?.title || '', evidence5_url: httpUrlOrEmpty(sources[4]?.url),
+      evidence6: sources[5]?.title || '', evidence6_url: httpUrlOrEmpty(sources[5]?.url),
       last_updated: (r.updated_at || '').slice(0, 10),
     };
 
@@ -476,11 +512,27 @@ if (confirmedRatings.length) {
     }
     applied++;
   }
-  console.log(`Supabase ratings overlay: applied to ${applied} seat(s)${unmatched ? `, ${unmatched} unmatched` : ''}`);
+  console.log(`Supabase ratings overlay: applied to ${applied} seat(s)${unmatched ? `, ${unmatched} unmatched` : ''}${stale ? `, ${stale} stale (previous MP) skipped` : ''}`);
+}
+
+// ── Current MP's gender (for the pledge box wording) ──────────────────────────
+// Set only when Parliament's MP for the seat has the same surname as our
+// current MP, so a by-election or a name mismatch falls back to "they".
+{
+  const surname = s => normName(stripHonorifics(s)).split(' ').pop() || '';
+  let set = 0;
+  for (const [seat, list] of Object.entries(candidatesMap)) {
+    const g = mpGenders[normName(seat)];
+    const mp = list.find(c => c.current_mp);
+    if (g && mp && surname(mp.name) && surname(mp.name) === surname(g.name)) { mp.gender = g.gender; set++; }
+  }
+  console.log(`MP genders: set for ${set} current MP(s)`);
 }
 
 // ── Write output ──────────────────────────────────────────────────────────────
 writeFileSync('data.json', JSON.stringify({ constituencies, candidates: candidatesMap, hexMap }));
+// Compact positions + grades for the home page's mini map (see lib/mini-map.js).
+writeFileSync('mini-map.json', JSON.stringify(buildMiniMap(hexMap)));
 
 const total = Object.values(candidatesMap).reduce((n, c) => n + c.length, 0);
 console.log(

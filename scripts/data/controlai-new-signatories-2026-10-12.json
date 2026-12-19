@@ -1,0 +1,266 @@
+{
+  "recommendations": [
+    {
+      "constituency": "Bolton South and Walkden",
+      "mp_name": "Yasmin Qureshi",
+      "party": "Labour",
+      "recommended_grade": "B",
+      "rationale": "⚑ Newly listed on the ControlAI statement, named backer of Sobel's superintelligence bill and a PauseAI DeepMind-letter signatory — a solid B; no x-risk-specific parliamentary work found, so not an A under the current rubric (live card is A — reviewer's call).",
+      "bullets": [
+        "Signed ControlAI & PauseAI; backs Sobel's superintelligence bill",
+        "Asked about AI in NHS diagnosis",
+        "Linked media literacy to generative AI",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "Signed PauseAI letter to Google DeepMind",
+          "url": "https://pauseai.info/dear-sir-demis-2025"
+        },
+        {
+          "title": "Named backer of Sobel's superintelligence bill (press report)",
+          "url": "https://britbrief.co.uk/environment/policy/40-mps-urge-pm-to-ban-superintelligent-ai-to-save-humanity.html"
+        },
+        {
+          "title": "Written question by MP",
+          "url": "https://questions-statements.parliament.uk/written-questions/detail/2025-04-07/44429"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "Didcot and Wantage",
+      "mp_name": "Olly Glover",
+      "party": "Liberal Democrat",
+      "recommended_grade": "B",
+      "rationale": "Newly listed on the ControlAI campaign statement (qualifying signature → B floor); not on either PauseAI letter and no x-risk-specific work found, so B rather than A.",
+      "bullets": [
+        "Signed the ControlAI campaign statement",
+        "Not a PauseAI campaign signatory",
+        "No other AI-safety record found"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Parliamentary profile on parliament.uk",
+          "url": "https://members.parliament.uk/member/5318"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "Foyle",
+      "mp_name": "Colum Eastwood",
+      "party": "Social Democratic & Labour Party",
+      "recommended_grade": "B",
+      "rationale": "ControlAI campaign statement signatory (qualifying → B); other AI record is written questions on AI's impact on jobs, which is not x-risk-specific, so not an A.",
+      "bullets": [
+        "Signed the ControlAI campaign statement",
+        "Not a PauseAI campaign signatory",
+        "Asked about AI's impact on jobs",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Written question by MP",
+          "url": "https://questions-statements.parliament.uk/written-questions/detail/2024-12-19/21536"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "Glenrothes and Mid Fife",
+      "mp_name": "Richard Baker",
+      "party": "Labour",
+      "recommended_grade": "B",
+      "rationale": "Newly listed on the ControlAI campaign statement (qualifying → B); only other AI record is a written question on sovereign AI capacity, not x-risk-specific.",
+      "bullets": [
+        "Signed the ControlAI campaign statement",
+        "Not a PauseAI campaign signatory",
+        "Asked about UK sovereign AI capacity",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Written question by MP",
+          "url": "https://questions-statements.parliament.uk/written-questions/detail/2026-06-25/900740"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "Harrogate and Knaresborough",
+      "mp_name": "Tom Gordon",
+      "party": "Liberal Democrat",
+      "recommended_grade": "B",
+      "rationale": "Newly listed on the ControlAI campaign statement (qualifying → B); other tech record is on police algorithm transparency and online harms, not x-risk-specific. Sits on the Science, Innovation and Technology Committee but no AI-risk action found there.",
+      "bullets": [
+        "Signed the ControlAI campaign statement",
+        "Not a PauseAI campaign signatory",
+        "Pressed for police algorithm transparency",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Written question by MP",
+          "url": "https://questions-statements.parliament.uk/written-questions/detail/2026-07-06/16116"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "South Holland and The Deepings",
+      "mp_name": "Sir John Hayes",
+      "party": "Conservative",
+      "recommended_grade": "B",
+      "rationale": "ControlAI campaign statement signatory (qualifying → B); told the Commons not to wait too long to regulate AI, which is supportive but general rather than x-risk-specific, so not an A.",
+      "bullets": [
+        "Signed the ControlAI campaign statement",
+        "Not a PauseAI campaign signatory",
+        "Warned against delay in regulating AI",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Hansard (record of MP's words in Parliament)",
+          "url": "https://hansard.parliament.uk/Commons/2026-06-17/debates/6272449D-1898-40B9-AA34-0B55C169B19E/NationalSecurity(StateThreats)Bill#contribution-27B3644A-FABA-4C13-A54E-0F29CAC249AA"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "Southport",
+      "mp_name": "Patrick Hurley",
+      "party": "Labour",
+      "recommended_grade": "B",
+      "rationale": "⚑ ControlAI signatory and named backer of Sobel's superintelligence bill — a solid B; no further x-risk-specific work found, so not an A under the current rubric (live card is A — reviewer's call).",
+      "bullets": [
+        "Signed ControlAI statement & backs Sobel's superintelligence bill",
+        "Not a PauseAI campaign signatory",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Named backer of Sobel's superintelligence bill (press report)",
+          "url": "https://britbrief.co.uk/environment/policy/40-mps-urge-pm-to-ban-superintelligent-ai-to-save-humanity.html"
+        },
+        {
+          "title": "Parliamentary profile on parliament.uk",
+          "url": "https://members.parliament.uk/member/5052"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "Stourbridge",
+      "mp_name": "Cat Eccles",
+      "party": "Labour",
+      "recommended_grade": "B",
+      "rationale": "Now on the ControlAI statement (live card wrongly says not) and a named backer of Sobel's superintelligence bill; also asked whether the Government will legislate on AI. Qualifying signatures → B; no x-risk-specific active work found for A.",
+      "bullets": [
+        "Signed ControlAI statement & backs Sobel's superintelligence bill",
+        "Not a PauseAI campaign signatory",
+        "Asked if Government will legislate on AI",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Named backer of Sobel's superintelligence bill (press report)",
+          "url": "https://britbrief.co.uk/environment/policy/40-mps-urge-pm-to-ban-superintelligent-ai-to-save-humanity.html"
+        },
+        {
+          "title": "Written question by MP",
+          "url": "https://questions-statements.parliament.uk/written-questions/detail/2025-06-26/63251"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    },
+    {
+      "constituency": "Torbay",
+      "mp_name": "Steve Darling",
+      "party": "Liberal Democrat",
+      "recommended_grade": "B",
+      "rationale": "Newly listed on the ControlAI campaign statement (qualifying → B); also asked what the Government is doing to regulate AI, which is supportive but not x-risk-specific.",
+      "bullets": [
+        "Signed the ControlAI campaign statement",
+        "Not a PauseAI campaign signatory",
+        "Asked how Government will regulate AI",
+        "No AI-related posts found on X"
+      ],
+      "sources": [
+        {
+          "title": "Listed in ControlAI Campaign Statement",
+          "url": "https://controlai.org/statement"
+        },
+        {
+          "title": "PauseAI letter to the Prime Minister signatory list",
+          "url": "https://pauseai.uk/campaigns"
+        },
+        {
+          "title": "Written question by MP",
+          "url": "https://questions-statements.parliament.uk/written-questions/detail/2025-12-11/906996"
+        }
+      ],
+      "model": "claude-opus-5-5"
+    }
+  ]
+}

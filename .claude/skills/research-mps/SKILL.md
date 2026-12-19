@@ -51,7 +51,7 @@ full-depth research, allow outbound HTTPS to this standing allowlist:
 - **Voting/record trackers** — `theyworkforyou.com`, `parallelparliament.co.uk`,
   `publicwhip.org.uk`, `whocanivotefor.co.uk`
 - **AI-safety orgs & campaigns** — `controlai.org` (campaign-statement
-  signatories), `safe.ai`, `pauseai.info` (incl. the `dear-sir-demis-2025`
+  signatories), `safe.ai`, `pauseai.uk/campaigns/dear-sir-demis-2025` (the DeepMind
   open letter), `pauseai.uk` (the `/campaigns` signatory list),
   `longtermresilience.org`,
   `cser.ac.uk`, `turing.ac.uk`, `adalovelaceinstitute.org`,
@@ -91,13 +91,80 @@ The response:
   total_mps, phase,                // phase = "unscored" (initial sweep) | "refresh"
   unscored_remaining, refresh_remaining, pending_review,
   remaining,                       // remaining in the current phase
-  returned,
-  mps: [{ constituency, mp_name, party, majority }]   // ordered MOST-MARGINAL FIRST
+  offset, returned,
+  refresh_unreviewed,               // Claude-only cards still to refresh
+  mps: [{ constituency, mp_name, party, majority,
+          live_grade, human_reviewed_at,   // human_reviewed_at null = Claude-only card
+          last_checked_at }]               // null = never checked
+                                     // order: new MPs first, then MOST-MARGINAL FIRST
 }
 ```
 The queue orders seats by marginality (smallest majority first) and only returns
 seats that still need work: unscored ones first, and — once none remain — a
-refresh pass over already-scored seats. Seats awaiting review are skipped.
+refresh pass over already-scored seats. The refresh pass puts the
+**least-recently-checked seats first** (never-checked first; ingest and
+`POST /api/research/checked` both stamp `last_checked_at`), then **Claude-only
+cards before human-reviewed ones**, then most-marginal first. `&offset=N` skips
+the first N seats of the phase, for manual runs. Newly elected MPs (by-election winners, or a seat whose
+only rating belongs to the previous MP) jump to the front of the unscored list;
+a previous MP's rating is never returned as `live_grade`. Seats awaiting review
+are skipped.
+
+**Redraft mode — `?redraft=1`.** This returns only the seats that already have a
+pending draft, so drafts written under an older version of this skill can be
+redone. Ingest replaces a seat's pending draft. Use it when the user asks to
+redo or refresh the pending drafts. Add `&before=2026-10-19T21:00:00Z` to get
+only drafts written before the October 2026 recalibration. Without it, redraft
+mode also returns drafts written under the current rules.
+
+**Human-reviewed seats (`human_reviewed_at` set) — build on the reviewer's
+card, don't start over.** That card is the reviewer's final word as of that
+date. Load it from `GET {ASVA_SITE_ORIGIN}/api/current-ratings` (public; keyed by
+constituency), then:
+- Look only for what is **new since `human_reviewed_at`**: a new signature on
+  any roster, or a statement, question, vote or post dated after the review.
+- **Run the per-seat news and X search on every reviewed seat, before you
+  decide "nothing new".** The roster checks and the whole-House Hansard
+  search are shared across seats, so they're cheap. They can't see what an
+  MP says in the press, on X or Bluesky, or in a speech outside Parliament.
+  So for each seat, also run:
+  - **X:** WebSearch in `extended` mode, no `site:`, using the method in the
+    X/Twitter check below: `"<MP name>" MP on X AI`, then
+    `superintelligence`, `extinction` and `AI ban`. Bluesky too, if the MP
+    posts there.
+  - **News:** a general web search: `"<MP name>" AI`, `"<MP name>"
+    superintelligence` and `"<MP name>" AI safety`. Add the MP's local paper
+    and own website (`"<MP name>" <constituency> AI`).
+
+  Only results dated after `human_reviewed_at` count. That's at least 7
+  searches a seat. The November 2026 run marked 488 reviewed seats "nothing
+  new" at 20–40 seats a minute, which is too fast for these searches, so
+  press and X statements made since review could have been missed. Don't
+  shortcut this to save allowance: once the unscored and redraft backlogs
+  are clear, the weekly run has allowance to spare, and this is the best
+  use of it. Never mark a seat checked unless its per-seat searches ran.
+  If they couldn't run (searches blocked or failing), leave the seat
+  unchecked and report it.
+- **Nothing new → don't change the card.** In the normal refresh run, don't
+  ingest anything for that seat. Mark it checked (`POST /api/research/checked`;
+  see the weekly run) and count it in the report as "reviewed card still
+  current". **One exception: dead or API source links.** If the card cites a
+  raw API URL (`pauseai.uk/api/signatories`, `hansard-api…`,
+  `questions-statements-api…`) or the retired `pauseai.info` site, re-submit
+  the card with grade and bullets unchanged. Swap each bad link for its
+  readable page: PauseAI API → `pauseai.uk/campaigns`; `pauseai.info`
+  DeepMind list → `pauseai.uk/campaigns/dear-sir-demis-2025` if the MP
+  signed it, otherwise drop it; a WQ API search → the MP's
+  `members.parliament.uk/member/<id>/writtenquestions` page on a `?` card,
+  otherwise drop it. Start the rationale with `Source-link tidy only, no new
+  evidence`. In redraft mode, the seat already has a stale draft that would
+  overwrite the reviewer's card if confirmed. So re-submit the reviewed card
+  **exactly as it is**, with grade, bullets and sources unchanged and rationale
+  `No new evidence since review on <date>; reviewed card resubmitted unchanged`.
+- **Something new → change only what it requires.** Keep the reviewer's
+  bullets, wording and sources. Add or replace only what the new evidence
+  changes, re-grade from the table if it changes the signals, and say in the
+  rationale what's new and when it happened.
 
 **Show the plan first (do this every run).** Before doing any research, print a
 short table of the batch in the exact order it will be worked:
@@ -137,29 +204,42 @@ search. So:
 Resolve the MP once with `members-api.parliament.uk` (name/constituency → member
 id) so you are searching the right person.
 
+**Hansard API: search everyone by date, then match on `MemberId`.** The
+`queryParameters.memberId` filter is unreliable. With a `startDate` it often
+returns an error body instead of results, and on some members it returns
+nothing even when they spoke. The reliable method:
+1. Run one search across all MPs for each term (`artificial intelligence`,
+   `AI`, `superintelligence`, `chatbot`, `deepfake`) with
+   `queryParameters.house=Commons`, a `startDate`, and `take=100`, paging
+   with `skip`.
+2. Keep the results whose `MemberId` matches the MP.
+
+That's a few dozen calls for the whole House rather than several per MP, so
+do it once at the start of a run and reuse it for every seat. `scripts/hansard-ai-since.py`
+does this. Written questions *do* filter correctly by member:
+`questions-statements-api.parliament.uk/api/writtenquestions/questions?askingMemberId=<id>&tabledWhenFrom=<YYYY-MM-DD>&take=200`.
+
 For each MP, look for, in rough priority order:
 
 - **Signatory checks — always run these, every MP.** Check each public
   signatory list for the MP's name and record the result either way (signed
   *or* confirmed-not-listed):
   - The **ControlAI campaign statement** — `controlai.org`.
-  - **Alex Sobel's Artificial Superintelligence Bill** — official record at
-    `bills-api.parliament.uk/api/v1/Bills/4288` (the `bills.parliament.uk` page
-    itself bot-blocks a plain fetch; use the API, or search "Artificial
-    Superintelligence Bill" `bills.parliament.uk`). Alex Sobel (Leeds Central
-    and Headingley) is the sole *official* sponsor on the parliamentary record,
-    but a cross-party group of MPs has separately and publicly backed the bill
-    via a letter to the PM, reported by name in press coverage (e.g. BritBrief,
-    MLex, Pinsent Masons, Startup Fortune — search "<MP name>" Sobel
-    superintelligence bill, or "Artificial Superintelligence Bill" MPs backing
-    list). **Treat a confirmed named backer exactly like a ControlAI
-    signatory** for grading (see the rubric) — it's at least as x-risk-specific
-    as a campaign statement. Unlike ControlAI/PauseAI there is no single
-    canonical list to prove *absence* from, so this is a positive-only check:
-    cite the specific press article naming the MP when found, but don't add a
-    "did not back it" bullet or source when not found (there's nothing
-    authoritative to point to) — the combined ControlAI/PauseAI bullet already
-    covers the absence case.
+  - **Alex Sobel's cross-party letter to the PM**, which asks for a ban on
+    superintelligent AI and an international agreement for the same. **Check
+    the MP's constituency against the roster in
+    [`sobel-letter-signatories.md`](sobel-letter-signatories.md)** (49 MPs,
+    including 9 who signed late), and re-check ControlAI's copy of the letter
+    for newer names.
+    It also gives the citation and bullet wording reviewers use. In past
+    reviews this was the most common thing the drafts missed: reviewers added
+    it to 35 cards and moved most of them up a grade. Alex Sobel
+    (Leeds Central and Headingley) also sponsors the Artificial
+    Superintelligence Bill (`bills-api.parliament.uk/api/v1/Bills/4288`).
+    Signing the letter counts as a qualifying x-risk signature (see the rubric).
+    This is a positive-only check. When the MP isn't on the roster, add no
+    bullet or source for it, because the ControlAI/PauseAI bullet already
+    covers absence.
   - The **PauseAI politician open letters.** There are two rosters to check, on
     two different sites — check **both**:
     - **`pauseai.uk` — the current UK campaign.** The `https://pauseai.uk/campaigns`
@@ -174,10 +254,15 @@ For each MP, look for, in rough priority order:
       This is the authoritative, name-checkable list for the current pauseai.uk
       campaign — check every MP against it. Note it covers MPs **and Peers**; the
       Peers are out of this skill's MP-only scope.
-    - **`pauseai.info` — the earlier letter.** The June 2026 letter to Google
+    - **`pauseai.uk/campaigns/dear-sir-demis-2025` — the earlier letter**
+      (it moved from `pauseai.info`, which now returns 404). The June 2026 letter to Google
       DeepMind is a flat, name-checkable roster at
-      `https://pauseai.info/dear-sir-demis-2025` (MPs, MSPs, Senedd MS, MLAs and
+      `https://pauseai.uk/campaigns/dear-sir-demis-2025` (MPs, MSPs, Senedd MS, MLAs and
       Peers, each with title). Check that page by name directly.
+
+    PauseAI UK's other campaign page, `/campaigns/support-sobel-bill` ("Support
+    the Artificial Superintelligence Bill", October 2026), is a write-to-your-MP
+    campaign with **no signatory list**, so there's nothing to check there.
 
     Re-check `https://pauseai.uk/campaigns` each pass in case a newer campaign has
     replaced the current one — if the letter it describes has changed, the
@@ -186,13 +271,14 @@ For each MP, look for, in rough priority order:
 
   Being a signatory is a positive signal; *not* appearing is itself a finding
   worth recording (see the ControlAI-proof rule below). Confirm presence/absence
-  against the actual lists (the `/api/signatories` JSON and the `pauseai.info`
-  roster), not just a search snippet. Both fetch cleanly in most sessions; if
+  against the actual lists (the `/api/signatories` JSON and the DeepMind
+  letter roster), not just a search snippet. Both fetch cleanly in most sessions; if
   `pauseai.uk` is egress-blocked, fall back to web search for the current letter
-  and still check the `pauseai.info` roster directly.
+  and still check the DeepMind letter roster directly.
 
-  **State BOTH campaigns on every card — signed or not. Never leave one silent.**
-  Each draft must carry an explicit ControlAI finding *and* an explicit PauseAI
+  **State BOTH campaigns on every B, C and `?` card, signed or not. Never leave
+  one silent.** (A cards keep only the ControlAI line and D–F cards carry no
+  campaign lines; see below.) Each of those drafts must carry an explicit ControlAI finding *and* an explicit PauseAI
   finding, plus each campaign's list URL as a source. A card that names only one
   campaign is ambiguous — a reader cannot tell whether the other was *not signed*
   or simply *not checked*, and the missing line wrongly implies a status either
@@ -214,18 +300,31 @@ For each MP, look for, in rough priority order:
   whenever it can be, leaving more of the 4-bullet cap for the substantive
   record. (The ingest endpoint enforces the ControlAI/PauseAI half of this
   automatically via `lib/signatory-status.js` — including the same-polarity
-  merge — and will add or combine a campaign bullet + source as needed, but
+  merge — and will add or combine a campaign bullet + source where your draft
+  says nothing. If your line contradicts its stored list, it keeps your line
+  and flags the draft with `signatory_conflict` for the reviewer. Still,
   draft it correctly yourself so the reviewer sees the real finding, not a
-  backfilled default. It does **not** know about Sobel's Bill, so folding that
-  in is on you.)
+  backfilled default. It does **not** know about the Sobel letter, so adding
+  that bullet is on you.)
 
-  **Fold in a confirmed Sobel's Bill backer, don't give it a separate bullet.**
-  When the MP is a named backer, add it to whichever signatory bullet you're
-  already writing rather than spending a second slot on it — e.g. `Signed
-  ControlAI statement & backs Sobel's superintelligence bill`, or, if that's
-  their only qualifying signal, `Backs Sobel's superintelligence bill` on its
-  own. Since there's no "not backing" bullet for this one (see above), a
-  non-backer's card is unaffected — just the usual ControlAI/PauseAI bullet.
+  **Give a Sobel letter signatory its own bullet, placed first.** Reviewers
+  always keep it as a separate line, using the wording in the roster file,
+  ahead of the ControlAI line. On an **A** card (letter + ControlAI) the usual
+  set is the letter bullet, `Signed the ControlAI campaign statement`, and at
+  most one concrete action. **An A card lists the signatures it has, with no
+  lone `Not a … signatory` line.** Reviewers removed "Not a PauseAI" from
+  ControlAI signers and "Not a ControlAI" (with its list link) from Allison
+  Gardner, who has the PauseAI letter instead. On A, ingest only checks a
+  ControlAI signature the MP actually has. The exception is an A card with no
+  signatures at all (Ed Davey): keep `Not a ControlAI or PauseAI signatory`
+  last, as the reviewer did.
+  A non-signatory's card is unchanged and keeps just the usual ControlAI/PauseAI
+  bullet.
+
+  **D, E and F cards carry no campaign bullets or campaign-list sources.**
+  Reviewers strip them so every slot goes to the opposition record, and ingest
+  skips the campaign check for these grades. The campaign check above still
+  runs, because a signature changes the grade.
 - **X/Twitter check — always run this, every MP.** Search the MP's own X
   account for AI-related posts, not just whatever turns up incidentally in
   general web search. An MP's own posts are often the clearest and most
@@ -236,31 +335,57 @@ For each MP, look for, in rough priority order:
   - Resolve the MP's handle from their `members.parliament.uk` profile (it
     lists social links) or their own website; if not listed, search `"<MP
     name>" MP X account`.
-  - Search `site:x.com "<MP name>" AI` (or `from:<handle> AI` if the handle is
-    known) via WebSearch to surface AI-mentioning posts. Look for both
+  - **How to search X (checked October 2026).** x.com no longer serves posts
+    to automated fetches: a post page and X's own embed endpoint
+    (`publish.x.com/oembed`) both return HTTP 402, and X's API is paid. A
+    standard WebSearch with `site:x.com` returns no X results. What does work
+    is **WebSearch in `extended` mode without the `site:` operator**, e.g.
+    `"<MP name>" MP on X superintelligence`. That returns indexed posts with
+    the post text in the result title (`<Name> on X: "<post text>" / X`) and
+    the exact `x.com/<handle>/status/<id>` URL. Run it with `AI`,
+    `superintelligence`, `extinction` and `AI ban`. Treat the indexed title as
+    the post's text. You can cite that URL, but you can't open it, so never
+    quote beyond what the title shows. Coverage is patchy: some known posts
+    don't appear. So a search that finds nothing is **not** evidence of
+    absence. Don't write `No AI-related posts found on X`; write `X posts
+    could not be fully checked` in the rationale instead. Also check
+    Bluesky (`bsky.app`), which is fully searchable, for MPs who post there.
+  - Look for both
     supportive and dismissive/pro-acceleration framing — the same both-ways
-    lens as the rest of this step.
+    lens as the rest of this step. **Also search
+    `superintelligence`, `superintelligent`, `extinction` and `ban`.** In
+    September 2026 several MPs posted about superintelligence after the
+    Coxon/Anthropic resignation and the Sobel letter ("gambling with our
+    lives"). Reviewers found those posts and used them to change grades
+    (Darren Jones C→B, Ian Byrne C→B, Al Carns ?→C, Tristan Osborne ?→B). The
+    drafts had missed every one of them. **Run the same terms as a general
+    web search too** (`"<MP name>" superintelligence`, `"<MP name>" AI
+    treaty`). Speeches outside Parliament, such as party-conference speeches,
+    never show up in Hansard. For example, Ed Davey's September 2026 conference
+    call for a global treaty to pause superintelligent AI was missed on a card
+    that said "No clear AI-safety position found".
   - Cite a genuine AI-related post with `Post on X by MP` (source style below)
     and link the **specific post**, never the bare profile page.
-  - Record the negative result too: if the search turns up no AI-related posts
-    from the MP's own account, say so in a bullet (e.g. `No AI-related posts
-    found on X`) rather than silently omitting the check — there's no single
-    canonical "not listed" proof URL for this one (unlike the signatory
-    lists), so the bullet itself is the record that the check was run.
-  - `x.com`/`twitter.com` fetches can be blocked or rate-limited — if so, rely
-    on WebSearch snippets and don't skip the check; flag the domain under
-    "Suggested access for future sweeps" if a specific post you wanted to open
-    couldn't be fetched.
+  - Never put an X-absence bullet on any card, `?` included: the search can't
+    prove absence (see above). Reviewers already deleted it from every A–F card.
+- **Constituent correspondence — check the repo's `evidence/` folder.** ASVA
+  members sometimes forward an MP's reply about AI risk. It's saved as
+  `evidence/<constituency-slug>-<mp>-…` and served at
+  `{ASVA_SITE_ORIGIN}/evidence/<file>`. `GET {ASVA_SITE_ORIGIN}/api/evidence`
+  (public) lists them: `{ files: [{ name, url }] }`. An MP's own written reply is first-hand
+  evidence of their stance. For example, Paul Holmes's reply rejecting a
+  superintelligence ban on "stifling innovation" grounds took his card from
+  ? to D. Cite it as `Email between constituent and MP`.
 - **Signing is a floor only for the sources that explicitly name
   extinction/superintelligence risk — and even then it's a floor, not the
   whole finding.** Of the signatory sources checked above, three qualify as
   explicitly invoking extinction-level or superintelligence risk: the
   **ControlAI campaign statement**, the **PauseAI letter to the Prime
-  Minister** (the `pauseai.uk` `/campaigns` roster), and being a **confirmed
-  named backer of Alex Sobel's Artificial Superintelligence Bill** (see
-  above — treated identically to a ControlAI signature). Any **one** of those
-  three is worth at least a B (see the rubric). The earlier **PauseAI letter
-  to Google DeepMind** (`pauseai.info`) does not itself invoke extinction/
+  Minister** (the `pauseai.uk` `/campaigns` roster), and **signing the Sobel
+  letter to the PM** (see above). Any **one** of those three is worth at
+  least a B. **The Sobel letter plus ControlAI or the PauseAI PM letter is an A** (see the
+  rubric). The earlier **PauseAI letter
+  to Google DeepMind** does not itself invoke extinction/
   superintelligence risk, so signing *only* that letter does not reach B on
   its own — still record it as a positive signal, but it supports at most a C
   alongside the rest of the record.
@@ -273,7 +398,18 @@ For each MP, look for, in rough priority order:
   superintelligence** (not AI regulation in general), tabled an EDM or written
   questions **specifically on x-risk or superintelligence**, sponsored a bill
   **targeting frontier-AI/superintelligence risk** (e.g. a bill to restrict or
-  prohibit superintelligent systems), taken a specific, cited action **on
+  prohibit superintelligent systems), co-signed a binding control on frontier
+  AI such as the **AI "kill switch" amendment to the Cyber Security and
+  Resilience Bill**. **Check the MP's constituency against the 15 sponsors in
+  the "kill switch" section of
+  [`sobel-letter-signatories.md`](sobel-letter-signatories.md)**, which also
+  gives the citation and bullet. A sponsor who also has a **qualifying**
+  signature (ControlAI, the PauseAI PM letter or the Sobel letter) is A (Chris
+  Bloore). A sponsor with no qualifying signature is B, whether they have no
+  signature (Melanie Ward) or only the PauseAI DeepMind letter (George
+  Freeman: the reviewer kept him at B, Nov 2026). The
+  October 2026 runs found three sponsors whose cards had missed it. Also taken a
+  specific, cited action **on
   x-risk specifically** within a relevant committee/APPG (see the membership
   rule below), or repeatedly and specifically spoken publicly about
   extinction-level AI risk? Search the MP's name together with terms like
@@ -326,7 +462,8 @@ line or one anti-oversight vote is a lead, not the conclusion — chase it the s
 way you chase a signatory's active work. Pull the Hansard / TheyWorkForYou /
 Parallel Parliament record, read the surrounding quote so you are not misreading
 a nuance, and look for a *pattern* (repeated statements, a consistent voting
-record, a ministerial position). Genuine, evidenced opposition to effective
+record, a ministerial position). If the chase finds nothing more, one clear
+statement still supports D (not E/F). Genuine, evidenced opposition to effective
 AI-safety governance is a **D/E/F** (see the rubric) — do not soften it to a C or
 `?` because the finding is negative; a documented anti-regulation stance is
 exactly what the scorecard exists to record. (Absence of any record is still a
@@ -386,56 +523,189 @@ does not by itself clear the bar for A or B; it has to be *about* x-risk or
 superintelligence specifically. This is what separates B from C below, and
 what A requires on top of a qualifying signature.
 
+**Qualifying x-risk signals.** These are the things that clear the x-risk
+rule:
+1. ControlAI campaign statement
+2. Sobel letter to the PM (roster file)
+3. PauseAI letter to the Prime Minister
+4. A public statement **explicitly backing a ban, prohibition or international
+   treaty on superintelligent AI**, e.g. an X post agreeing with the proposed
+   international ban, or **signing an early day motion that calls for one**
+   (EDM 1133 "Global pause on superintelligent AI", Nov 2026; see "x-risk
+   early day motions" below)
+5. Landmark leadership on frontier/catastrophic AI risk, e.g. convening the
+   Bletchley summit and founding the AI Safety Institute
+
+Simply *mentioning* loss-of-control or AI risk without backing such action is
+not a qualifying signal. On its own it is a `?`; it reaches C only if the MP
+also pushed for some form of regulation (see the C rule below).
+
+**How reviewers actually grade.** This table comes from 175 human-reviewed
+cards; follow it:
+
+| Record | Grade |
+|---|---|
+| Sobel letter **+** ControlAI or the PauseAI PM letter | **A** (28 of 29 for ControlAI; the one B card was out of date. PauseAI PM letter + Sobel letter is A by reviewer ruling, Oct 2026: Allison Gardner) |
+| One qualifying signal + x-risk-specific active work (kill-switch amendment, led an x-risk debate, sponsored the superintelligence bill) | **A** |
+| ControlAI alone, PauseAI PM letter alone, or both together (with or without the DeepMind letter) | **B** (43 of 44; the A is Chris Bloore, who also co-signed the kill-switch amendment) |
+| Sobel letter alone | **B** (11 of 11) |
+| Co-sponsored the AI kill-switch amendment, plus a qualifying signature (ControlAI, PauseAI PM letter or Sobel letter) | **A** (Chris Bloore; Brian Leishman, John Whitby, Samantha Niblett drafted A in Oct 2026) |
+| Co-sponsored the AI kill-switch amendment, with no qualifying signature (none, or only the PauseAI DeepMind letter) | **B** (Melanie Ward; George Freeman, who has only the DeepMind letter: reviewer ruling, Nov 2026) |
+| Signed a tracked x-risk early day motion (e.g. EDM 1133, a global pause on superintelligent AI), no other qualifying signal | **B**, even for the MP who tabled it (reviewer ruling, Nov 2026: Victoria Collins) |
+| Signed a tracked x-risk EDM **plus** ControlAI, the PauseAI PM letter, the Sobel letter or the kill-switch amendment | **A** (reviewer ruling, Nov 2026: Steve Darling, ControlAI + EDM 1133; Wera Hobhouse and Tom Gordon were already A) |
+| PauseAI letter to Google DeepMind alone | **C** (reviewer ruling, Nov 2026: the letter is about Google breaching its safety commitments, not superintelligence or loss-of-control risk, so it is a push for regulation, not a qualifying signal) |
+| No signature, but a statement backing a superintelligence ban/treaty, or landmark frontier-risk leadership | **B** (Ian Byrne, Darren Jones, Rishi Sunak). A single post or remark backing it counts as one signal, like a signature. |
+| No signature, but a **party leader's formal commitment** to a superintelligence treaty (e.g. a conference speech setting it as party policy), followed up in Parliament | **A** (reviewer ruling, Oct 2026: Ed Davey, who proposed a treaty to pause superintelligent AI and a UK-based international AI safety agency, then pressed the PM at PMQs on frontier models skipping AI Security Institute testing) |
+| No qualifying signal, but has **pushed for regulation** of AI in some way | **C** |
+| No qualifying signal, and AI engagement that is neutral, mixed, or warns of risks without pushing for regulation | **`?`** |
+| Prioritises growth over safeguards | **D** |
+| Actively campaigns against safeguards | **E** |
+| Dismisses the risk or a pause outright | **F** |
+
+The table has no exceptions. Reviewers corrected the few inconsistent cards in
+October 2026 (Neil Duncan-Jordan to A, Darren Jones to B, Lisa Nandy to `?`, and
+Vikki Slade to A after she signed ControlAI). **When a refresh finds a new
+signature, re-grade the card from the table** rather than keeping its old
+grade.
+
 - **A / B / C** — increasing alignment with ASVA's safety principles, gated by
   the x-risk rule above.
-  - **A** = strong, active champion who has *done* things specifically on
-    superintelligence/extinction risk, not just signed: signed a **qualifying**
-    campaign statement (the ControlAI statement, the PauseAI letter to the
-    Prime Minister, or confirmed backing of Alex Sobel's Artificial
-    Superintelligence Bill — see the signatory rule above; the PauseAI letter
-    to Google DeepMind does not qualify on its own) **and** shown active
-    governance work that is itself specifically about x-risk/superintelligence
-    — secured or led a debate framed around catastrophic/extinction-level AI
-    risk, tabled an EDM or written questions specifically on x-risk or
-    superintelligence, sponsored a bill targeting frontier-AI/superintelligence
-    risk, took a specific, cited committee/APPG action on x-risk specifically
-    (never bare membership — see the membership rule above), or repeatedly and
-    specifically spoken publicly about extinction-level AI risk. Securing and
-    leading a parliamentary debate specifically on catastrophic/extinction-level
-    AI risk is itself strong evidence for an A. **Careful with Sobel's Bill
-    specifically:** *backing* it (the ~40-MP letter) only satisfies the
-    signature half of A — it is not itself the separate active-work item, so a
-    backer with nothing else found is a B, not an A. *Sponsoring* it is
-    different: Alex Sobel himself authored and introduced the bill, which is
-    both the qualifying signature and substantial active work on its own
-    (same as "sponsored a bill targeting frontier-AI/superintelligence risk"
-    above) — strong evidence for an A in his specific case.
-  - **B** = is a signatory of the ControlAI campaign statement, the PauseAI
-    letter to the Prime Minister, **or** a confirmed named backer of Alex
-    Sobel's Artificial Superintelligence Bill — nothing more is required for
-    B, since all three explicitly name extinction/superintelligence risk. A
-    signature only on the PauseAI letter to Google DeepMind does not reach B
-    on its own (see the signatory rule above).
-  - **C** = some positive engagement, but it falls short of B/A because either
-    it doesn't specifically address x-risk/superintelligence (general
-    AI-safety/regulation support, statements, or committee work), or the only
-    signature found is on the PauseAI letter to Google DeepMind.
+  - **A** = a qualifying signatory who has gone further on
+    superintelligence/extinction risk specifically. In practice that means one
+    of two things:
+    - **Signed the Sobel letter and either ControlAI or the PauseAI letter to
+      the PM.** Reviewers grade this A even when nothing else is found.
+    - **One qualifying signal plus x-risk-specific active work.** This covers
+      securing or leading a debate framed around catastrophic/extinction-level
+      risk, sponsoring a bill or co-signing an amendment that targets
+      frontier-AI/superintelligence risk (e.g. the AI kill-switch amendment), or
+      repeatedly and specifically speaking about extinction-level risk.
+    - **A party leader's formal superintelligence-treaty commitment, followed
+      up in Parliament**, even with no signatures (Ed Davey). A one-off post
+      or remark backing a treaty is still B (Darren Jones).
+
+    General AI activity never makes an A. Written questions on copyright, the
+    NHS, jobs, defence procurement, deepfakes or data centres leave a ControlAI
+    signatory at B. Reviewers moved David Reed, Shockat Adam, Allison Gardner
+    and Llinos Medi from A down to B for exactly this.
+  - **B** = exactly one qualifying signal (see the list above), plus whatever
+    general AI record they have. ControlAI with the PauseAI PM letter is still
+    one kind of signal, so it stays B. Signing only the PauseAI letter to
+    Google DeepMind does not reach B: it is a C. It isn't a qualifying signal
+    either, so it doesn't lift a kill-switch sponsor to A.
+  - **C** = no qualifying signal, but the MP has **in some way pushed for
+    regulation of AI** (rule set by the reviewer, Oct 2026). Talking about AI
+    risks is not enough on its own: the MP must have argued for some form of
+    rules, oversight or legal limits on AI. "Regulation" is read broadly — any
+    push for binding or state-backed constraints on AI counts. Examples:
+    - calling for regulation, a regulator, statutory safeguards, oversight, or
+      limits, e.g. a statutory AI regulator, halting AI policing, an
+      Accountability for Algorithms Act
+    - proposing, sponsoring or backing a bill, amendment or new clause that
+      regulates AI (including narrow ones, e.g. on AI chatbots and children,
+      deepfake abuse, or AI in employment decisions)
+    - pressing a minister to bring forward AI legislation, or criticising the
+      Government for delaying it, even as a partisan or jobs-framed point
+      (Joy Morrissey: `?`→C)
+    - backing an international agreement or rules on AI, short of a
+      superintelligence ban (which is a qualifying signal)
+    - mentioning loss-of-control risk **and** calling for rules to address it
+    - signing only the PauseAI DeepMind letter (a campaign signature demanding
+      enforceable accountability for safety commitments — treat as a push for
+      regulation)
+
+    **Expect this to be fuzzy, with lots of borderline cases.** Warnings about
+    AI risk and calls for regulation often come together. The test is: *did the
+    MP ask for AI to be regulated, constrained or overseen — or only describe
+    the danger?* A speech that warns about chatbots harming children and ends
+    "the Online Safety Act must cover them" is a C. A speech that only warns
+    about chatbots harming children is a `?`. When the push is implicit or
+    ambiguous (e.g. "the Government must act" with no indication of what
+    action), grade `?`, say in the rationale that it is borderline, and quote
+    the line so the reviewer can decide.
+
+    **A question is a push only if it asks for a rule.** `Will the government
+    legislate / make X mandatory / ban X / give the regulator powers?` is a C.
+    `What is the government doing about…`, `Do existing rules adequately
+    protect…`, `What did the AISI make of…` or `Will the government press
+    <company>…` is a `?`. Reviewers moved nine such C drafts to `?` in October
+    2026 (Jessica Toale, Juliet Campbell, Lisa Smart, Joshua Dean, Sarah Bool,
+    Blair McDougall, Charlotte Nichols, Neil Coyle, Angus MacDonald). **The
+    rule must target AI itself.** A safeguard on a wider category (political
+    adverts in general: Jodie Gosling) or a ban on one foreign product for
+    security reasons (DeepSeek: Alicia Kearns) is a `?`.
+  - **`?` for neutral or mixed engagement, or for risk warnings with no push
+    for regulation, not C.** Warning that AI is dangerous or harmful — e.g.
+    about chatbots, children, misinformation, weaponisation, loss of control
+    or a major AI incident — is a `?` unless the MP also pushed for some form
+    of regulation. Reviewers moved 13 drafts
+    from C/B/A down to `?` because the engagement they cited didn't take a
+    safety-leaning position. That includes:
+    - questions about AI *use or adoption*, e.g. in cancer diagnosis, schools
+      access, NHS efficiency, SME investment, financial advice, defence AI
+      units
+    - AI and copyright work on its own, even from a Secretary of State pledging
+      copyright legislation (Lisa Nandy: `?`)
+    - AI-and-workforce inquiries
+    - asking for the National AI Strategy to be updated or for a register of
+      automated decision systems
+    - speaking in an AI debate without pushing for any regulation
+    - a passing remark, in a debate about something else, that criminals now
+      use AI, e.g. deepfake CEO-impersonation fraud in a debate on the Serious
+      Fraud Office, without arguing for any AI safeguard (David Pinto-Duschinsky:
+      `?`, not C). Describing AI misuse is not the same as arguing for making AI
+      safer.
+    - a record that cuts both ways, e.g. signing an AI treaty while championing
+      AI surveillance, or backing the AI Security Institute while preferring
+      voluntary rules (Shabana Mahmood, Kanishka Narayan, Martin Wrigley,
+      Mark Garnier), or a push for AI rules alongside championing military AI
+      targeting or warning against EU-style regulation (Dan Jarvis, Ben
+      Obese-Jecty, Ben Spencer: C→`?`). Neutral adoption questions don't make
+      a record mixed, though: Tan Dhesi's call for the UK to be "a beacon for
+      AI regulation" next to AI growth-zone questions is a C (`?`→C).
+
+    Ask: *did they push for AI to be regulated, or just talk or ask about
+    AI?* Only the former is a C.
 - **D / E / F** — inadequate engagement with, or active opposition to, effective
   AI-safety governance — the mirror of A–C, and just as evidence-based.
-  - **D** = leans against effective safety governance — e.g. consistently
-    prioritises "innovation/growth" over safeguards, or is dismissive of AI
-    safety concerns, without a hard record of opposition.
-  - **E** = actively works against safety governance — e.g. voted or campaigned
-    against binding regulation, an AI Bill, or independent oversight.
-  - **F** = clear, vocal opposition to, or dismissal of, AI risk and its
-    regulation — e.g. calls AI risk hype / "doomerism", champions deregulation
-    or an "AI arms race", or leads against safeguards.
+  - **D** = prioritises growth/innovation over safeguards without campaigning
+    against them. Examples: a minister championing AI growth zones or making
+    the UK an "AI powerhouse"; deferring promised safeguards to focus on
+    innovation; preferring "agile, pro-innovation" regulation; a constituent
+    reply rejecting a superintelligence ban as stifling innovation;
+    crediting the UK's AI lead to being free of the EU's "restrictive AI Act"
+    (Mike Wood), a D from a single on-record statement (Oct 2026): still
+    chase it for a pattern, but one clear statement is enough for D.
+    **Military AI on its own is not a D** (reviewer ruling, Nov 2026).
+    Pledging or pushing to use AI, autonomy or drones in defence, e.g. to
+    make the Army "10 times more lethal" (John Healey) or to "match the speed"
+    of adversaries' AI (Wes Streeting), is adoption, so it is a `?`. It only
+    counts towards D–F alongside a statement putting growth ahead of safety
+    rules or arguing against them. A neutral question about defence AI stays
+    `?` too.
+  - **E** = actively works against safety governance. Examples: founding or
+    leading a pro-acceleration group while attacking AI rules as red tape (Alan
+    Mak); urging cuts to AI regulation (Kemi Badenoch); recommending that
+    an existing AI safeguard be scrapped as burdensome, e.g. the GDPR
+    human-review rule on automated decisions (Iain Duncan Smith: D→E);
+    calling a pause on AI "a betrayal of British talent" (Liz Kendall).
+    Reviewers moved four D drafts and one `?` draft up to E, so don't stop at
+    D when the MP is *campaigning*. Streamlining drone or uncrewed-systems
+    testing rules isn't campaigning against AI safeguards (Fred Thomas was
+    drafted E→`?` in Nov 2026, since he proposed a new regulator rather than
+    removing one).
+  - **F** = clear, vocal dismissal of AI risk and its regulation. Examples:
+    framing AI as a race to win and calling a slowdown or pause impossible
+    even while acknowledging loss-of-control risk (Danny Kruger); calling AI
+    risk hype or "doomerism"; leading against safeguards.
   A D–F needs the same standard of evidence as an A–C: cite the vote, the quote,
-  the record. Never infer opposition from silence — that is a `?`.
+  the record. Never infer opposition from silence — that is a `?`. A merely
+  light-touch preference alongside some safety-positive acts is a mixed `?`,
+  not a D.
 - **`?`** ("Not Scored") — **the default when there is simply not enough public
-  information to grade them.** Use this whenever search turns up nothing
-  substantive on their AI-safety stance. This keeps the seat effectively
-  *unscored* rather than judging them; it does not imply anything negative.
+  information to grade them**, or when what exists is neutral or mixed (see
+  above). This keeps the seat effectively *unscored* rather than judging them;
+  it does not imply anything negative.
 - **DNR** ("Did Not Respond") — **reserved for after ASVA has actually contacted
   the MP and they have not replied.** Do **not** assign DNR from research alone
   — a thin public record is a `?`, not a DNR. Only use DNR when the task
@@ -452,12 +722,14 @@ scale:** don't soften a well-evidenced anti-regulation record up to a `?` or C �
 a documented D/E/F is as important to record as an A. And when **refreshing an already-scored
 seat, never propose a grade below its current live grade unless you have specific
 new evidence that justifies the drop** — a thinner search this run is not a reason
-to downgrade, so if you can't beat the existing grade with evidence, leave it at
-least where it is. **The x-risk rule is the one exception:** if the existing
-live grade's own bullets/sources don't actually support it under the current
-rubric (e.g. an A resting on general committee membership or non-x-risk work
-with no qualifying signature, or a B resting only on the PauseAI letter to
-Google DeepMind), that mismatch *is* the specific reason needed to correct it
+to downgrade. **The exception is when the existing grade doesn't fit the
+current rubric.** If the live grade's own bullets and sources don't support it
+under the rubric above, that mismatch *is* the specific reason needed to
+correct it. Examples: an A resting on non-x-risk work; a B with no qualifying
+signal; a C resting only on neutral AI questions, or (since the Oct 2026 C rule) a C
+resting only on risk warnings with no push for regulation. Reviewers moved Adam Dance and
+Luke Charters from B to `?`, and James Cartlidge from C to `?`, after the drafts
+had kept the old grade "rather than downgrading". Correct it
 — re-grade it down to what the existing record actually supports and say so
 plainly in the rationale ("previously graded under a looser rubric — the
 record shows X, which supports C, not A"), rather than leaving a stale
@@ -471,8 +743,8 @@ For each MP produce:
   "mp_name": "<as returned by the queue>",
   "party": "<as returned, or corrected if clearly wrong>",
   "recommended_grade": "A|B|C|?|DNR|D|E|F",
-  "rationale": "<one sentence: why this grade>",
-  "bullets": ["<one short phrase — see Bullet style>", "... at most 4, hard cap"],
+  "rationale": "<why this grade: aim for under 500 characters, at most 1,000 (ingest cuts anything longer)>",
+  "bullets": ["<one concrete finding — see Bullets>", "... aim for 2–3, at most 4"],
   "sources": [{ "title": "<source-type wording — see Source style>", "url": "https://..." }]
   // at most 4, hard cap — same limit as bullets. One source per distinct fact
   // you relied on where the 4 slots allow; the two campaign list URLs usually
@@ -483,68 +755,88 @@ For each MP produce:
 Keep `constituency` byte-identical to the queue value — it is the key the review
 and build steps match on.
 
-**Bullet style — keep them scorecard-length, capped at 4.** Each bullet is a
-single short phrase of roughly 3–8 words, one idea, no trailing full stop,
-written to read as a chip on the scorecard — not a sentence. **Every card
-carries at most 4 bullets — no exceptions, this is a hard cap, not a
-guideline. But 4 should be the exception, not the target.** Reaching 4 is only
-right when either the record genuinely won't condense to 3 (see amalgamate
-below — try that first) or there are truly 4 separate, individually
-interesting findings each backed by its own link. Never add a 4th bullet just
-to fill the slot — a thin or generic finding (a general overview/profile page,
-routine constituency casework, anything not specifically bearing on the grade)
-doesn't merit one; 3 honest bullets beat 4 where the last is padding. The
-mandatory ControlAI/PauseAI signatory coverage claims one slot when it combines
-(see above — neither signed, or both signed) or two when it doesn't (signed
-one, not the other); the X/Twitter check (also always run) claims one more
-when it found something to say either way. That leaves one to two slots —
-sometimes just one — for the entire substantive governance record (or the
-opposition record, for a D–F). When the record supports more than fits:
-- **Amalgamate first.** Combine closely related findings into one composite
-  bullet rather than dropping them — e.g. `Tabled EDM & written questions on
-  AI risk` instead of two separate bullets, or `Led AI-risk debate; sits on
-  AI APPG` if both are genuinely x-risk-specific. A slightly denser bullet
-  beats a lost finding.
-- **Otherwise choose the best, not the first.** If findings don't amalgamate
-  cleanly, keep only the strongest/most specific ones — the ones that most
-  directly drive the grade — and leave the rest to the `rationale`. Never pick
-  bullets by recency or the order you found them; pick by how much each one is
-  doing to justify the
-  grade.
-Never put sub-clauses, sources, or reviewer asides in a bullet; uncertainty
-and "a reviewer could go X" notes belong in `rationale`, never in `bullets`.
+**Bullets — aim for 2–3, never more than 4.** Reviewers cut drafts from an
+average of 3.7 bullets to 2.8. Of the reviewed cards, 93 ended with 3 bullets,
+61 with 2 and 21 with 4. The usual shapes are:
+- **A** — the signatures the MP has (Sobel letter first), and at most one
+  concrete action. No lone `Not a … signatory` line (see above). Give
+  separate proposals separate bullets: the reviewer split Ed Davey's treaty
+  and international-agency proposals into two.
+- **B** — the signature line, one concrete AI action if there is one, and
+  `Not a PauseAI campaign signatory` when that's the mixed case.
+- **C** — one or two concrete pushes for regulation, then the campaign line
+  last.
+- **`?`** — what little exists (or `No public statements on AI safety found`),
+  then the campaign line.
+- **D–F** — two or three concrete opposition findings, with no campaign line.
 
-Good (style to match):
-`Backed safer AI standards` · `Spoke publicly on AI risk` · `Open to further AI
-safeguards` · `Opposed stronger AI oversight in debate` · `Downplayed AI risks
-in interviews` · `Co-sponsored AI safety motion` · `Supported delay to AI
-regulation` · `Argued AI risk is overstated` · `Backed cross-party AI committee`
-· `Supports independent testing` · `No public statements on AI safety found` ·
-`Not a ControlAI or PauseAI signatory` · `Signed both ControlAI and PauseAI
-campaigns` · `Insufficient public record to grade` · `Voted against stronger
-oversight` · `Called for stronger oversight` · `Dismissed AI risk as "bullshit"
-on X` · `No AI-related posts found on X`
+**Order:** positive or substantive findings first, and the `Not a … signatory`
+line **last**.
+
+**Describe one specific act concretely. Don't summarise or inflate.** This is
+the biggest style change reviewers make. They replace abstract or aggregate
+bullets with a plain description of the single most telling thing the MP said
+or did. These bullets run longer than the old 3–8-word chips, at about 6–15
+words. Lead with a verb: `Asked if/whether…`, `Called for…`, `Warned…`,
+`Signed…`, `Pushes…`. Real reviewer rewrites:
+- `24 written questions on AI issues` + `Sustained AI oversight questioning
+  since 2024` → `Asked if the government was removing limits on AI use to
+  resist cyber attacks`
+- `Chaired Treasury Committee AI inquiry` + `Report warned of serious AI harm`
+  → `Commented that the UK's financial system was not prepared for a major AI
+  incident`
+- `Warned of AGI risk to democracy` → `Spoke about AI driving misinformation`
+  (the draft overstated what was said)
+- `Led repeated AI safety debates` → `Spoke of the importance of trust for AI
+  to be used`
+- `~30-question AI oversight WQ campaign` → `Asked if government had a public
+  register of automated decision-making systems`
+- `Questioned AI data centres and copyright` → `Asked how local communities
+  would benefit from data centres`
+
+Never let a bullet claim more than its source shows. Leading, championing,
+"sustained campaigns" and "AGI risk" all need to be literally in the source.
+Reviewers consistently scaled such claims back down.
+
+**Cut filler on graded cards.** Leave out bullets such as `Limited further AI
+activity found`, `No verified further AI governance activity`, `No AI-related
+posts found on X` (never use this one, even on `?`; see the X check), `First-term MP, limited record`, and bare roles like `On
+Science and Technology Committee` or `Lib Dem spokesperson on AI`. Reviewers
+deleted them. Absence bullets belong only on `?` cards. Uncertainty and "a
+reviewer could go X" notes go in `rationale`, never in `bullets`.
+
+Good (taken from reviewed cards):
+`Signed letter to PM asking for ban on superintelligent AI and international
+agreement for the same` · `Signed the ControlAI
+campaign statement` · `Asked if the government would make it mandatory for
+developers to prevent AI-generated CSAM` · `Pressed the government to assess if
+mandatory tests of powerful AI would reduce the danger to the public` ·
+`Warned AI chatbots are 'terribly dangerous for our children' and called
+for regulating them now` · `Called for
+statutory AI regulator` · `Agreed with proposed international ban on
+superintelligence` · `Co-signed AI 'kill switch' amendment` · `Views a pause
+on AI as a betrayal of British talent and interests` · `Backs removal of
+'burdensome' regulations around uncrewed systems` · `Replied to request to
+prevent superintelligent AI by raising concerns of stifling innovation` ·
+`Founded pro-acceleration parliamentary group` · `No public statements on AI
+safety found` · `Not a ControlAI or PauseAI signatory`
 
 For a `?` ("Not Scored") draft, keep bullets factual about the *absence* of a
-record (e.g. `No public statements on AI safety found`, `Not a ControlAI or
-PauseAI signatory` — or, if the mix differs, the two separate bullets). Only
-use a "did not respond"
-style bullet once the task tells you
-ASVA has actually contacted the MP — that is the DNR case, not research alone.
+record (e.g. `No public statements on AI safety found`, `No AI-related written
+questions tabled`, `Not a ControlAI or PauseAI signatory`). If there's a
+neutral AI item, state it plainly instead, e.g. `Asked about AI in cancer
+diagnosis`. Only use a "did not respond" style bullet once the task tells you
+ASVA has actually contacted the MP. That is the DNR case, not research alone.
 
 **Always give a `?` card a record link, never just the signatory lists.** A `?`
-means "nothing substantive found" — so the reader needs a way to verify that for
-themselves. Every `?` draft must include, as a source, the MP's own parliamentary
-record: resolve them with `members-api.parliament.uk` and cite
-`https://members.parliament.uk/member/<id>` (title `Parliamentary profile on
-parliament.uk`), or their `theyworkforyou.com` record if that better shows the
-(lack of) AI footprint. A card whose only sources are the two campaign
-signatory-list URLs is not finished — add the record link.
-
-Too long (do NOT do this): `Founding Chairman of the APPG on the Fourth
-Industrial Revolution and long-standing tech-acceleration champion; proposed a
-'National Institute for AI and Robotics'.` — split into `Founded 4IR APPG` /
-`Champions AI acceleration` instead, or drop detail that isn't about AI safety.
+means "nothing substantive found", so the reader needs a way to check that for
+themselves. Every `?` draft must cite the MP's own parliamentary record.
+Resolve them with `members-api.parliament.uk` and cite
+`https://members.parliament.uk/member/<id>/writtenquestions` (title
+`Parliamentary profile on parliament.uk`), the form reviewers use. Use their
+`theyworkforyou.com` record instead if it better shows the (lack of) AI
+footprint. **Only `?` cards get the profile link.** On a graded card, a
+specific source replaces it, and reviewers removed it.
 
 **Source style — name the source *type*, not the headline.** The house style
 (see the confirmed ratings for Iqbal Mohamed and Alex Sobel) is a short `title`
@@ -570,16 +862,22 @@ trailing full stop. The pattern is `<source-type> [by MP | in <Outlet>]`:
   Prime Minister) the reader-facing page is `https://pauseai.uk/campaigns` →
   `Signed PauseAI letter to the Prime Minister` when signed, or `PauseAI letter
   to the Prime Minister signatory list` when citing it as proof the MP is *not*
-  listed. For the earlier DeepMind letter use `https://pauseai.info/dear-sir-demis-2025`
+  listed. For the earlier DeepMind letter use `https://pauseai.uk/campaigns/dear-sir-demis-2025`
   → `Signed PauseAI letter to Google DeepMind` / `PauseAI letter to Google
   DeepMind signatory list`. (Cite the `/campaigns` page, not the raw
-  `/api/signatories` endpoint, so a human reviewer can open it.)
-- Alex Sobel's Artificial Superintelligence Bill → `Bill sponsored by MP` if
-  they're Sobel himself (link `bills.parliament.uk/bills/4288`); for a named
-  backer, cite the specific press article that names them, titled
-  `Named backer of Sobel's superintelligence bill (press report)` — there's no
-  canonical list, so (per the check above) this only ever appears for a
-  confirmed positive finding, never as proof of absence.
+  `/api/signatories` endpoint, so a human reviewer can open it.) **Only cite
+  the DeepMind list when the MP signed it.** To show absence, use the
+  `/campaigns` page alone. Reviewers removed the DeepMind list from most cards
+  where it was there only as proof of absence.
+- Cite the human-readable page, never an API URL. For example, use a
+  `questions-statements.parliament.uk/written-questions/detail/…` page, not
+  `questions-statements-api…`.
+- The Sobel letter to the PM → `Letter from MPs to PM on X` linking
+  `https://x.com/alexsobel/status/2098448859659718955` (see the roster file).
+  Use it only for a signatory, never as proof of absence. For Sobel's own
+  bill, use `Bill sponsored by MP` (`bills.parliament.uk/bills/4288`).
+- A constituent's forwarded reply from the repo's `evidence/` folder →
+  `Email between constituent and MP`
 - A committee / inquiry / APPG **action** (never bare membership — see the
   membership rule above) → `<Committee> evidence` / `APPG inquiry evidence`
 
@@ -589,8 +887,11 @@ outlet's headline as the title, e.g. don't write
 `ConservativeHome: Only the Conservatives can turn Britain into a science and
 technology superpower` — write `Article in ConservativeHome`.
 
+**Source order:** the evidence behind the substantive bullets first, then
+the campaign lists. **D–F cards cite no campaign lists.**
+
 **How many sources — capped at 4, same as bullets, and 4 should be the
-exception.** List a distinct source for *each* fact the rationale/bullets lean
+exception.** Reviewed cards most often end with 3 (97 of 175). List a distinct source for *each* fact the rationale/bullets lean
 on, not just the strongest one: if you cite a committee role, a signature and
 a quote, that is three separate entries. Land on 3 as the normal case; only
 reach the 4th slot when it's genuinely earned — either the record won't
@@ -606,9 +907,9 @@ surplus source in one click, whereas a missing one costs them a hunt — but
 once 4 is reached (or 3 genuinely covers it), stop, and let any further fact
 ride on the rationale text alone rather than padding with a weak link. Even
 the thinnest card carries more than one source: a pure signatory B still
-cites the list it's on, and a `?` carries the two campaign signatory-list
-URLs **plus** the MP's parliamentary-record link (see the `?` rule above) —
-never the signatory lists alone.
+cites the list it's on, and a `?` carries the campaign signatory-list URLs
+**plus** the MP's parliamentary-record link (see the `?` rule above). It never
+carries the signatory lists alone.
 
 ### 5. Post the batch for review
 ```
@@ -646,11 +947,212 @@ curl -s -X POST "$ASVA_SITE_ORIGIN/api/recommendations/ingest" \
   --data @batch.json
 ```
 
+## Weekly scheduled run (Wednesday 21:00 to Thursday 12:00 UK)
+A scheduled task starts a fresh session every Wednesday at 20:56 UK time and
+runs this skill **unattended**. It fires again every hour, on the hour's :56,
+up to Thursday 10:56. Each firing has its own allowance of about 200 web
+searches, which a full-depth firing spends on 20 to 40 seats, so the work
+carries on firing after firing, and after any usage-limit stop.
+
+**Target: 325 seats looked at by Thursday 12:00 UK**, half the House, so every
+MP is looked at at least once a fortnight. Don't cut search depth to reach it:
+every seat still gets the full research this skill describes. Missing the
+target is fine; it is a log, not a gate. A seat counts as looked at once it is
+drafted (ingest) or marked checked (`POST /api/research/checked`). Read the
+tally with
+`GET /api/research/progress?since=<run start>&target=325` (agent secret),
+where the run start is this week's Wednesday 21:00 UK in UTC (20:00Z in
+winter, 19:00Z in summer). It returns `{ total_mps, looked_at_since,
+target_met, checked_in_window, not_in_window, never_checked, oldest }`; the
+window is 14 days. Put `looked_at_since/325` in every heartbeat note. Each later firing first checks
+whether a pending draft was posted in the last 30 minutes. If one was, another
+run is still working and it exits straight away. It also reads the latest
+heartbeat (`GET /api/research/heartbeat`, agent secret; returns
+`{ heartbeats: [{ state, note, session_url, created_at }] }`, newest first): a
+newest heartbeat less than 30 minutes old with `state: "running"` also means
+another run is active.
+
+**Repo files in an unattended run.** The scheduled session has no copy of the
+repo. Download the helper scripts this skill uses
+(`scripts/check-roster-consistency.py`, `scripts/hansard-ai-since.py`) and
+any other repo file it names from the live site. The site hides `/.claude/`,
+`/scripts/`, `/lib/`, `/docs/` and other internal folders from the public,
+so send the agent secret with every such download:
+
+```
+curl -s "$ASVA_SITE_ORIGIN/scripts/check-roster-consistency.py?v=$(date +%s)" \
+  -H "Authorization: Bearer $ASVA_AGENT_SECRET" -o scripts/check-roster-consistency.py
+```
+
+If a download starts with `<!doctype` or `<html`, the site sent its homepage
+instead of the file: the secret was refused or the route is broken. Don't
+run it. Note the failure in the report, and carry on without that script
+where the skill allows (for example, doing the whole-House Hansard search by
+hand). `/evidence/` and `/data.json` are public and need no secret.
+
+Each run:
+0. **Posts a heartbeat, then runs the whole-site roster check before touching
+   the queue.**
+   - **Heartbeat.** `POST /api/research/heartbeat` with
+     `{state:"running", note, session_url}` at the start, after each batch,
+     and when it stops (`state:"stopped"`, note = the stop reason;
+     `session_url` is optional). That way a firing that stalls or exits early
+     still leaves a record. A failed heartbeat call never stops the run: it's a
+     record, not a gate.
+   - **Signatory rebuild.** `POST /api/signatories/rebuild` (agent secret). It
+     refreshes the stored ControlAI/PauseAI lists ingest checks drafts
+     against, and returns `{ counts, changes, unresolved }`. The weekly rebuild
+     runs from GitHub, which can start late, so do this every run. If it
+     fails, carry on.
+   - **Roster check.** Run
+     `python3 -I scripts/check-roster-consistency.py`. It downloads the live
+     ControlAI page, the Sobel letter PDF, the PauseAI PM-letter JSON, the
+     DeepMind letter roster and the kill-switch amendment sponsors. It then
+     compares every live card (`/api/current-ratings`) and pending draft
+     against them, and lists:
+     - cards whose grade doesn't match the rubric table for the MP's
+       signatures;
+     - cards missing a signature bullet the MP has;
+     - pending drafts whose campaign line contradicts a live roster (the
+       stored snapshot is out of date);
+     - `untracked_edms`: early day motions on AI that mention
+       superintelligence, extinction, loss of control, a pause, a ban or a
+       treaty, which aren't yet in the script's tracked list.
+
+     The script also reads the sponsors of every **tracked x-risk EDM**
+     (`TRACKED_EDMS` in the script) and treats a signature like a ControlAI
+     one: the grade table expects B for the EDM alone and A with any other
+     qualifying signal, and a card missing the EDM bullet is listed.
+
+     **x-risk early day motions — every run.** EDMs collect signatures for
+     months, and new ones are tabled without notice. So, every run:
+     - Signers of a tracked EDM come through as mismatches above: draft them
+       like any other mismatch. Bullet, in the reviewer's wording:
+       `Co-sponsored EDM calling for a global treaty to pause development of
+       superintelligent AI` (adapt to the motion's ask). Source: `Early day
+       motion sponsored by MP` linking
+       `https://edm.parliament.uk/early-day-motion/<Id>`. The script checks
+       for that link, so always cite it.
+     - For each motion under `untracked_edms`, read its text. If it
+       **explicitly backs a ban, pause or treaty on superintelligent AI** (or
+       otherwise names extinction-level or loss-of-control risk and asks for
+       action on it), treat it as a qualifying signal: draft its sponsors
+       using the table above, marking the rationale ⚑ so the reviewer confirms
+       the motion qualifies. Report it under **"New x-risk EDMs to add to the
+       tracked list"** with its UIN, title, link and verdict, so a person adds
+       its Id to `TRACKED_EDMS` (or `REJECTED_EDMS` if it doesn't qualify).
+       The run itself never edits the script.
+     - A motion that only asks for AI rules short of that (e.g. on deepfakes
+       or chatbots) is a push for regulation: a C-level signal for an MP with
+       nothing stronger. Report it as "doesn't qualify" so it can go in
+       `REJECTED_EDMS`.
+
+     Draft every mismatched card that has no pending draft, as the run's
+     first batch, before using the queue. These are the biggest grade
+     errors, and they often sit outside the 100 seats the queue returns.
+1. Works in **batches of 10**, one after another in the same session. For each
+   batch, pick the queue mode in this order:
+   - `?limit=10&redraft=1&before=2026-10-19T21:00:00Z` while it still returns
+     seats. This redoes drafts written before the October 2026 recalibration.
+   - Then plain `?limit=10`: unscored seats first (new MPs at the front), then
+     the refresh pass.
+
+   Research, build and ingest each batch exactly as in the steps above.
+   **Every reviewed seat gets its own news and X search** (see
+   "Human-reviewed seats" in step 1), not only the shared roster and Hansard
+   checks. Expect a batch of 10 reviewed seats to take several minutes. If a
+   batch finishes in under a minute, the per-seat searches were skipped:
+   redo that batch before marking any of its seats checked.
+   **For a human-reviewed seat with nothing new, don't ingest. Mark it
+   checked instead:** `POST /api/research/checked` with
+   `{constituencies:[…]}`. That sets `last_checked_at`, and the refresh queue
+   puts the least-recently-checked seats first. Without this call the queue
+   keeps returning the same seats and the run can't move forward.
+   **After each ingest, check for signatory conflicts.** Ingest checks
+   campaign lines against a stored ControlAI/PauseAI list, which is only as
+   fresh as its last rebuild. When your line says the opposite, ingest keeps
+   your wording and flags it: the ingest response lists
+   `signatory_conflicts: [{ constituency, mp_name, conflicts: [{ campaign,
+   draft_says, snapshot_says, snapshot_date }] }]`, and the same `conflicts`
+   array is stored as `signatory_conflict` on the draft (visible in
+   `/api/recommendations/export`). For each one, re-check the live roster.
+   If you were right, call `POST /api/signatories/rebuild` and re-ingest the
+   seat, which clears the flag. If it still appears, report it under
+   **"Signatory list out of date"**, naming the MP and what the live roster
+   shows.
+2. **Stops** at the first of:
+   - the queue returning no seats in either mode
+   - **the first 12:00 UK after the run started.** At the start, record the
+     deadline:
+     `DEADLINE=$(TZ=Europe/London date -d "$( [ $(TZ=Europe/London date +%H) -lt 12 ] && echo today || echo tomorrow ) 12:00" +%s)`.
+     Before each batch, stop if `$(date +%s)` ≥ `$DEADLINE`. A Wednesday 20:56
+     start, or any Thursday-morning firing, stops at noon on Thursday. A start after noon (a manual run) gets until
+     noon the next day, rather than stopping straight away.
+   - a usage-limit or allowance error
+   - an endpoint failure (401 or 5xx) that a single retry doesn't fix
+3. Never asks questions, because nobody is watching. If a grade is genuinely
+   borderline, mark the rationale with ⚑ and keep going.
+4. Ends with a short report covering:
+   - batches run and seats drafted, grouped by grade
+   - reviewed seats searched (news and X) and found still current, and any
+     left unchecked because their searches couldn't run
+   - what stopped the run
+   - progress against the target: `looked_at_since` of 325 this week, and
+     `not_in_window` (seats not looked at in the last 14 days)
+   - what remains in the queue
+   - any ⚑ borderline cards
+   - any new Sobel-letter or ControlAI signatories found that make live cards
+     out of date
+   - new signers of a tracked x-risk EDM, and "New x-risk EDMs to add to the
+     tracked list" (or "No new x-risk EDMs found")
+   - "Suggested access for future sweeps", if any fetches were blocked
+
+   The reviewer reads this report in the session and checks the drafts at
+   `/goldenpath.html`.
+
+It never edits the skill, the code or live ratings. It only ingests drafts.
+
 ## Scheduling (optional)
 To run automatically "just after the allowance resets", the user can schedule a
 recurring Claude Code session (e.g. the `/loop` skill or a Routine) that invokes
 this skill weekly. Each firing does one batch on the subscription allowance — no
 Anthropic API key and no metered API billing are involved.
+
+## Learning from human reviews (maintenance, not a research run)
+When asked to update this skill from reviewed results, pull the reviewer's
+decisions side by side with the drafts they started from:
+```
+GET {ASVA_SITE_ORIGIN}/api/ratings/review-diffs[?changed=1]
+Authorization: Bearer {ASVA_AGENT_SECRET}
+```
+Each item has `draft` (Claude's grade/rationale/bullets/sources), `final` (what
+the reviewer saved) and `diff` (grade change, bullets/sources added and removed);
+`summary` counts them. Look for **repeated** patterns — grades moved the same way
+for the same kind of evidence, bullets reworded to a consistent style, a source
+type always added or always removed — and propose rule edits to this file citing
+the cases behind each. Treat cards confirmed unchanged as evidence a rule works.
+Ignore one-offs, and discount diffs on rows with `signatory_fixed_at` set or a
+non-`manual`/`agent-confirmed` `updated_by`, since automated passes edit those.
+Show the proposed edits to the user before committing them.
+When a calibration is applied, consider moving `RUBRIC_CALIBRATED_AT` in
+`lib/ratings.js` forward too, once the weekly run has redrafted the older
+pending drafts. The review page refuses to confirm drafts created before it
+unless the reviewer clicks through a warning.
+
+*Last calibrated 2026-11-01 against 400 reviewed current-rules drafts (drafted
+19–31 Oct, reviewed 19–31 Oct 2026): 374 (94%) kept their grade and 365 (91%)
+were untouched. `?` was very stable (289/293 kept); C was the weak band (20 of
+80 moved to `?`). Only 2 D–F drafts had been reviewed. The question-vs-push,
+mixed-record, single-statement D and DeepSeek/adverts rules come from this
+pass. Previous calibration: 2026-10-19, 175 cards. Next time, compare reviews
+of drafts created after 2026-11-01 against these rules.*
+
+*Updated 2026-10-29 after the first all-reviewed refresh run: added the X search
+method (extended search, no `site:`), the whole-House Hansard method, the
+whole-site roster check, "mark checked" for unchanged reviewed seats, the
+source-link tidy rule and the run heartbeat. The server side (mark checked,
+heartbeat, signatory rebuild and conflict flags) shipped the same week; see
+`docs/mp-rating-agent.md`.*
 
 ## Guardrails
 - This skill only ever writes **drafts**. Nothing reaches the public scorecard

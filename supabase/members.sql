@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS members (
   confirmed_at    TIMESTAMPTZ,
   confirm_token   TEXT,
   confirm_sent_at TIMESTAMPTZ,
+  confirm_reminder_sent_at TIMESTAMPTZ,    -- one reminder before deletion (see confirm_reminder.sql)
   -- Staged "edit your details" payload applied by /api/confirm (see pending_update.sql):
   pending_update  JSONB,
   created_at      TIMESTAMPTZ DEFAULT NOW()  -- confirm existence/type against prod

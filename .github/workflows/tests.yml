@@ -1,0 +1,25 @@
+# Runs the database-free security/privacy checks (npm test) on every push and
+# pull request. The 17 tests that need a local Supabase skip themselves here
+# (no SUPABASE_URL is set), so this never touches real data. A red ✗ means a
+# protected behaviour broke; it doesn't block Cloudflare deploys.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test

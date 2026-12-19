@@ -3,14 +3,20 @@
 // GET  /api/partners/export?dry_run=1 — preview the batch without sending/stamping
 //
 // Sends the batch of NEW opted-in members (name + email) to the partner
-// newsletter distributions (ControlAI, PauseAI) and stamps them so they are
-// never sent twice. "New" = confirmed, opted in to AI safety news, and not yet
-// exported (partner_exported_at IS NULL — see supabase/partner_export.sql).
+// newsletter distribution(s) configured in PARTNER_EXPORT_EMAILS (now
+// effectively PauseAI-only — ControlAI moved to its own weekly Drive-folder
+// export, see export-controlai.js) and stamps them so they are never sent
+// twice. "New" = confirmed, opted in to AI safety news, and not yet exported
+// (partner_exported_at IS NULL — see supabase/partner_export.sql).
 //
-// Auth (either is accepted):
-//   • Authorization: Bearer <AGENT_INGEST_SECRET>  — for the scheduled job.
-//   • A valid admin session cookie                 — so the site owner can run a
-//     manual send / dry-run from the browser while logged into /goldenpath.html.
+// Auth:
+//   • Send (POST): Authorization: Bearer <AGENT_INGEST_SECRET> (the scheduled
+//     job) or a valid admin session cookie (a manual send from /goldenpath.html).
+//   • Dry-run preview: admin session ONLY. The preview returns the member CSV
+//     (names + emails), and the agent secret is also held by the Claude Code
+//     research environment — keeping it off this path means no AI session can
+//     pull member personal data into its transcript. A real send only returns
+//     counts and partner recipient addresses.
 //
 // Recipients come from PARTNER_EXPORT_EMAILS (comma-separated), so a second
 // partner address can be added with no code change. The email is sent once per
@@ -38,14 +44,16 @@ export async function onRequest(context) {
   const method = request.method;
   if (method !== 'POST' && method !== 'GET') return json({ error: 'Method not allowed' }, 405);
 
-  // Either auth path is accepted.
-  const authed = agentSecretOk(context) || (await requireAdmin(context)) != null;
+  const dryRun = new URL(request.url).searchParams.get('dry_run') === '1' || method === 'GET';
+
+  // The preview returns member PII, so only an admin session may see it; the
+  // agent secret is accepted for a real send only (see header).
+  const isAdmin = (await requireAdmin(context)) != null;
+  const authed = isAdmin || (!dryRun && agentSecretOk(context));
   if (!authed) return json({ error: 'Unauthorized' }, 401);
 
   const supabase = makeSupabase(env);
   if (!supabase) return json({ error: 'Server not configured' }, 500);
-
-  const dryRun = new URL(request.url).searchParams.get('dry_run') === '1' || method === 'GET';
 
   // Fetch the pending batch: confirmed, opted-in, not yet exported.
   const { data: members, error } = await supabase

@@ -9,8 +9,14 @@ An assisted workflow for rating MPs on the AI Safety Scorecard. It:
 3. Lets you **Confirm or Reject** each one with a click on a private review page.
 4. **Publishes** confirmed ratings to the live scorecard on the next build.
 
-Nothing the agent produces is shown publicly until you confirm it. You can also
-edit any rating by hand at any time (in the review page, or directly in Supabase).
+New drafts are not shown publicly until you confirm them. Some live ratings,
+though, were never checked by a person: a one-time migration in September 2026
+published every draft then pending as an unreviewed "Claude rating" (see
+[Live ratings: Claude vs human-reviewed](#live-ratings-claude-vs-human-reviewed)),
+and some writers change live ratings without a review: the automated passes
+`ratings/add-sources` and `ratings/signatory-fix`, `npm run import-ratings`,
+and edits made directly in Supabase. You can also edit any rating by hand at
+any time (in the review page, or directly in Supabase).
 
 ---
 
@@ -146,21 +152,28 @@ overwrites a live rating — it only proposes drafts.
 | Endpoint | Auth | Purpose |
 |---|---|---|
 | `POST /api/admin/login` | none (rate-limited) | Email a magic login link to `ADMIN_EMAIL` |
-| `GET  /api/admin/verify?token=` | magic token | Activate a review session, set cookie |
+| `GET  /api/admin/verify?token=` | magic token | Page with a "Sign in" button (changes nothing, so mail scanners can't use the link up) |
+| `POST /api/admin/verify` | magic token (form) | Activate a review session, set cookie |
 | `POST /api/admin/logout` | session cookie | End the session |
 | `POST /api/admin/refresh` | session cookie | Slide the session expiry + re-issue the cookie (8 h, or 30 d when `remember`); powers the review page's "Keep me signed in" |
 | `GET  /api/recommendations?status=` | session cookie | List recommendations (default `pending`) |
-| `POST /api/recommendations/confirm` | session cookie | Publish a rating (with optional edits) |
+| `POST /api/recommendations/confirm` | session cookie | Publish a rating (with optional edits). Drafts older than `RUBRIC_CALIBRATED_AT` (lib/ratings.js) get 409 unless `force: true` |
 | `POST /api/recommendations/reject` | session cookie | Discard a draft |
 | `POST /api/recommendations/ingest` | `AGENT_INGEST_SECRET` | Skill files a batch of drafts |
 | `POST /api/recommendations/backfill-sources[?dryRun=1]` | `AGENT_INGEST_SECRET` | Bring PENDING drafts up to both-campaign signatory coverage |
 | `POST /api/ratings/signatory-fix[?dryRun=1&limit=N]` | `AGENT_INGEST_SECRET` | Bring LIVE confirmed ratings up to both-campaign coverage (no re-review) |
 | `POST /api/ratings/update` | session cookie | Amend a live rating by hand (marks it human-reviewed) |
 | `GET  /api/ratings/list` | session cookie | Every live rating with full context, for the review tabs |
-| `GET  /api/research/queue?limit=` | `AGENT_INGEST_SECRET` | Next batch of MPs needing research |
-| `GET  /api/current-ratings` | none (public) | Confirmed ratings for the scorecard/map overlay |
+| `GET  /api/research/queue?limit=[&offset=]` | `AGENT_INGEST_SECRET` | Next batch of MPs needing research (refresh pass: least-recently-checked first) |
+| `POST /api/research/checked` | `AGENT_INGEST_SECRET` | Mark seats checked (`{constituencies:[…]}`) without drafting, so the refresh queue moves on |
+| `GET  /api/research/progress?since=<ISO>[&target=325&days=14]` | `AGENT_INGEST_SECRET` | Seats looked at since the run started vs the weekly target, plus how many haven't been looked at in 14 days |
+| `GET/POST /api/research/heartbeat` | `AGENT_INGEST_SECRET` | Research-run heartbeats: post `{state:"running"\|"stopped", note, session_url}`; GET returns the latest 20 |
+| `POST /api/signatories/rebuild` | `AGENT_INGEST_SECRET` | Rebuild the ControlAI/PauseAI rosters from the live sites and store them for ingest |
+| `GET  /api/evidence` | none (public) | File list for `evidence/` (built into `evidence/index.json` at build time) |
+| `GET  /api/current-ratings` | none (public) | Confirmed ratings for the scorecard/map overlay (incl. `human_reviewed_at`) |
 | `POST /api/member/login` | none (rate-limited, by IP and by target email) | Email a magic login link to a confirmed member's own address, if the typed email matches one |
-| `GET  /api/member/verify?token=` | magic token | Activate a member session, set cookie, redirect back to the scorecard card the member started from |
+| `GET  /api/member/verify?token=` | magic token | Page with a "Sign in" button (changes nothing, so mail scanners can't use the link up) |
+| `POST /api/member/verify` | magic token (form) | Activate a member session, set cookie, redirect back to the scorecard card the member started from |
 | `POST /api/member/logout` | member session cookie | End the member session |
 | `GET  /api/member/session?constituency=` | member session cookie | Current member + any pending submission they have for that seat (for prefill) |
 | `POST /api/member-submissions/create` | member session cookie | Stage a member's suggested edit (upserts their pending submission for that seat) |
@@ -176,8 +189,29 @@ Human Reviewed** once someone Saves it on `/goldenpath.html` or Confirms it from
 Pending review (`human_reviewed_at` set). Both are equally live on the public map;
 the flag only splits the two review tabs. When a draft goes live it also carries
 its `rationale`/`party`/`model` across so that context shows on the Claude card.
-Adding these columns and publishing the current pending drafts as Claude ratings
-is a one-off migration: `supabase/human_reviewed.sql`.
+The columns come from `supabase/human_reviewed.sql` (schema only, safe to re-run).
+
+When that file was first applied, in September 2026, it also ran a one-time
+step that published every draft then pending as a Claude rating, replacing the
+live rating for any seat that had one. That step has since been taken out of
+the file, so running it again publishes nothing.
+
+What `human_reviewed_at` does and doesn't tell you, for anyone reading
+`GET /api/current-ratings`:
+
+- A timestamp: a person saved or confirmed the rating at that time, on
+  `/goldenpath.html`.
+- `NULL`: not saved or confirmed by a person since the flag was added in
+  September 2026. Most of these are unreviewed Claude drafts, but rows that
+  were already live then kept `NULL` too, including ratings a person had
+  confirmed before (`updated_by` `agent-confirmed`), hand edits (`manual`)
+  and the original sheet import (`sheet-import`).
+- A reviewed rating can change afterwards without the flag being cleared.
+  `ratings/add-sources` and `ratings/signatory-fix` bump `updated_at` when
+  they do, so `updated_at` later than `human_reviewed_at` means it changed
+  since review. `npm run import-ratings` and edits made directly in Supabase
+  don't touch `updated_at`, so the reverse doesn't hold: an `updated_at` no
+  later than `human_reviewed_at` is a good sign, not a guarantee.
 
 ---
 
@@ -241,11 +275,21 @@ just be "not checked".
   DeepMind letter from `scripts/data/pauseai-deepmind-signatories.txt`). Re-run it
   to refresh after campaigns change; it prints any signer that doesn't resolve to a
   current seat.
+- **Weekly and runtime rebuilds.** The **Signatory snapshot** Action runs the
+  script weekly (Wednesday night, ahead of the Thursday research run) and commits
+  any change. `POST /api/signatories/rebuild` builds the same lists from the live
+  sites and stores them in `signatory_snapshots`; ingest uses the newest stored
+  copy when it is at least as new as the committed file (`lib/signatory-store.js`).
+  The research run calls it at the start of every run.
 - **Merge rules.** `lib/signatory-status.js` (`enforceCoverage`) adds a missing
   campaign bullet + source, corrects a card's own clear claim that contradicts the
   roster, never rewrites an entangled bullet (reported as `flagged`), and reports
   anything that won't fit the ≤5-bullet / ≤6-source caps (`capped`) rather than
   dropping it. It is idempotent — a correct card is left untouched.
+- **Conflicts at ingest.** Ingest never overwrites a draft's own campaign line that
+  disagrees with the stored list — the researcher may have read a newer roster. It
+  keeps the line and stores the disagreement in `mp_recommendations.signatory_conflict`,
+  shown as a red warning on the pending card. Schema: `supabase/research_run.sql`.
 - **Where it runs.** New drafts get coverage at **ingest**; existing pending drafts
   via **backfill-sources**; live confirmed ratings via **ratings/signatory-fix**
   (which stamps `signatory_fixed_at` — see `supabase/signatory_fixed_at.sql`). The

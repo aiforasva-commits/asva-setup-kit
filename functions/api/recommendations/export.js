@@ -25,7 +25,7 @@ export async function onRequest(context) {
 
   let query = supabase
     .from('mp_recommendations')
-    .select('id, constituency, mp_name, party, recommended_grade, rationale, bullets, sources, status, model, created_at')
+    .select('id, constituency, mp_name, party, recommended_grade, rationale, bullets, sources, status, model, created_at, signatory_conflict')
     .order('constituency', { ascending: true });
   if (status !== 'all') query = query.eq('status', status);
 

@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /goldenpath
 Disallow: /api/
+Disallow: /og-render
 
 Sitemap: https://aisafetyvoteralliance.co.uk/sitemap.xml

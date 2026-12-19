@@ -20,18 +20,47 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 # Claude Code environment that runs the research skill.
 AGENT_INGEST_SECRET=
 
-# --- Partner newsletter export (see .github/workflows/partner-export.yml) ---
-# Comma-separated address(es) the daily new-members list is emailed to (the
-# ControlAI / PauseAI designated newsletter inboxes). /api/partners/export sends
-# the batch here and stamps each member so they're only ever sent once. Uses the
-# SAME email sender configured below (Gmail SMTP / Gmail API / Resend), and is
-# authorised by AGENT_INGEST_SECRET above (the scheduled job) or an admin
-# session (a manual run from /goldenpath.html). If unset, the export reports that
-# no recipients are configured and sends nothing. Run supabase/partner_export.sql
-# once before enabling. To run on a schedule, also set SITE_BASE_URL (variable)
-# and AGENT_INGEST_SECRET (secret) in GitHub Actions; the job is skipped until
-# SITE_BASE_URL is set.
+# --- PauseAI monthly newsletter export (see .github/workflows/partner-export.yml) ---
+# Comma-separated address(es) the monthly new-members list is emailed to. Now
+# effectively PauseAI-only — ControlAI moved to its own weekly Drive-folder
+# export below, since the two partners asked for different cadences and
+# delivery mechanisms. /api/partners/export sends the batch here and stamps
+# each member so they're only ever sent once. Uses the SAME email sender
+# configured below (Gmail SMTP / Gmail API / Resend), and is authorised by
+# AGENT_INGEST_SECRET above (the scheduled job) or an admin session (a manual
+# run from /goldenpath.html). If unset, the export reports that no recipients
+# are configured and sends nothing. Run supabase/partner_export.sql once before
+# enabling.
 PARTNER_EXPORT_EMAILS=
+
+# --- ControlAI weekly Drive-folder export (see .github/workflows/controlai-export.yml) ---
+# ControlAI asked for a shared Drive folder updated weekly instead of an email.
+# /api/partners/export-controlai overwrites the content of the target file
+# below with a CSV of the new opted-in members since the last run, emails
+# CONTROLAI_NOTIFY_EMAIL a short heads-up with the count, and stamps each
+# member (controlai_exported_at) so they're only ever written once — tracked
+# separately from PARTNER_EXPORT_EMAILS above so the two schedules don't
+# interfere. Authorised the same way as the PauseAI export above. Run
+# supabase/controlai_export.sql once before enabling.
+#
+# GOOGLE_SERVICE_ACCOUNT_JSON: the full contents of the service account key
+# JSON file downloaded from Google Cloud Console (Credentials → your service
+# account → Keys → Add key → JSON). Paste the whole file as one line/secret.
+# The service account's email (inside that JSON, "client_email") must be
+# shared on the target file (and its folder) as an Editor.
+GOOGLE_SERVICE_ACCOUNT_JSON=
+# The shared folder's ID (the part of its URL after /folders/) — only used to
+# build the link in the partner's notification email; not written to directly.
+GOOGLE_DRIVE_CONTROLAI_FOLDER_ID=
+# The ID of the ONE pre-existing CSV file (inside the folder above) whose
+# content gets overwritten each run — create it once as yourself and share it
+# with the service account, then paste its ID here (the part of its URL after
+# /file/d/). A service account has no storage quota to CREATE new files in a
+# personal (non-Workspace) Drive, only to update an existing one's content —
+# see lib/google-drive.js for the full explanation.
+GOOGLE_DRIVE_CONTROLAI_FILE_ID=
+# Who gets the heads-up email. Leave empty to send none.
+CONTROLAI_NOTIFY_EMAIL=
 
 # Address the /goldenpath.html magic-link login is emailed to. Defaults to
 # contact@aisafetyvoteralliance.co.uk if unset. The login uses the SAME email
@@ -45,15 +74,6 @@ ADMIN_EMAIL=contact@aisafetyvoteralliance.co.uk
 # generated URL here. Store it as a SECRET variable — anyone with this URL can
 # trigger a build. If unset, the button reports that redeploy isn't configured.
 CF_DEPLOY_HOOK_URL=
-
-# --- Unconfirmed sign-up cleanup (see SETUP.md, "Unconfirmed sign-up cleanup") ---
-# Same value as the CLEANUP_CRON_SECRET set on the Cloudflare Worker in
-# workers/cleanup-cron. Lets that daily job call /api/unconfirmed-cleanup and
-# nothing else.
-CLEANUP_CRON_SECRET=
-# IANA time zone for the deadline date printed in reminder emails, e.g.
-# Europe/Dublin. Defaults to UTC if unset.
-SITE_TIME_ZONE=
 
 # NOTE: confirmed ratings are overlaid onto the scorecard/map at RUNTIME by
 # /api/current-ratings (which uses SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY above),
@@ -98,3 +118,11 @@ RESEND_API_KEY=
 # own Resend account email.
 EMAIL_FROM=ASVA <onboarding@resend.dev>
 
+# --- Unconfirmed sign-up cleanup (see SETUP.md, "Unconfirmed sign-up cleanup") ---
+# Same value as the CLEANUP_CRON_SECRET set on the Cloudflare Worker in
+# workers/cleanup-cron. Lets that daily job call /api/unconfirmed-cleanup and
+# nothing else.
+CLEANUP_CRON_SECRET=
+# IANA time zone for the deadline date printed in reminder emails, e.g.
+# Europe/Dublin. Defaults to UTC if unset.
+SITE_TIME_ZONE=

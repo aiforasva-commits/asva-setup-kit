@@ -17,10 +17,13 @@
 //     sending is configured — the response never reveals membership status;
 //   • rate-limited by BOTH the requester's IP and the target email's
 //     canonical form, so repeatedly naming one victim's address is capped
-//     even from many different IPs.
+//     even from many different IPs;
+//   • answers BEFORE looking the address up: the lookup, session insert and
+//     email run after the response (context.waitUntil), so a member's
+//     request doesn't take visibly longer than a stranger's (#55).
 
 import { makeSupabase, randomToken, MAGIC_TTL_MS } from '../../../lib/member-auth.js';
-import { sendEmail, confirmationEnabled } from '../../../lib/email.js';
+import { sendEmail, confirmationEnabled, emailLinkOrigin } from '../../../lib/email.js';
 import { memberLoginEmailHTML, SUBJECTS } from '../../../lib/comms-templates.js';
 import { normalizeEmail } from '../../../lib/normalize-email.js';
 
@@ -94,6 +97,13 @@ export async function onRequest(context) {
   if (await isRateLimited(supabase, ipKey, IP_LIMIT_MAX, IP_LIMIT_WINDOW)) return ok();
   if (await isRateLimited(supabase, emailKey, EMAIL_LIMIT_MAX, EMAIL_LIMIT_WINDOW)) return ok();
 
+  const work = sendLoginLink(context, supabase, canonical, constituency, mpName);
+  if (context.waitUntil) context.waitUntil(work);
+  return ok();
+}
+
+// Never throws; everything is logged. Runs after the response has gone.
+async function sendLoginLink(context, supabase, canonical, constituency, mpName) {
   try {
     const { data: member } = await supabase
       .from('members')
@@ -119,7 +129,7 @@ export async function onRequest(context) {
       }]);
 
       if (!error) {
-        const origin    = new URL(context.request.url).origin;
+        const origin    = emailLinkOrigin(context.request);
         const verifyUrl = `${origin}/api/member/verify?token=${magicToken}`;
         // Always to the member's OWN address on file, never the raw typed
         // string — the lookup above is the only thing that decides the
@@ -132,6 +142,4 @@ export async function onRequest(context) {
   } catch (e) {
     console.error('member login error:', e.message || e);
   }
-
-  return ok();
 }
