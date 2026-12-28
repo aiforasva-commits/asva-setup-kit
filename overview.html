@@ -346,6 +346,9 @@ let candidatesDB = {}; // keyed by exact constituency name, from data.json
 let view         = 'grade';
 let maxMembers   = 0;
 let selectedGss  = null;
+// A seat picked by the search box (typed down to one match, or chosen from the
+// dropdown). While it stays selected, the "Press and hold" hint stays hidden.
+let searchPickedGss = null;
 // Desktop yellow ring: it follows the mouse (hoverGss) until a click pins the
 // pop-up, then stays on the clicked hex until that pop-up is closed, when the
 // selected hex's ring is hidden (selectionRingHidden) and it follows the mouse again.
@@ -457,7 +460,7 @@ async function init() {
       document.getElementById('search-box').value = urlCon;
       searchQuery = urlCon.toLowerCase();
       const match = hexData.find(h => h.name.toLowerCase() === searchQuery);
-      if (match) selectedGss = match.gss;
+      if (match) selectedGss = searchPickedGss = match.gss;
     }
 
     // ?view=member or ?view=target opens that view directly (e.g. for sharing).
@@ -951,6 +954,7 @@ function onSearch(val) {
     : [];
   if (matches.length === 1) {
     selectedGss = matches[0].gss;
+    searchPickedGss = selectedGss;
     selectionRingHidden = false;
   }
   renderMap();
@@ -982,6 +986,7 @@ function pickFromDropdown(h, label) {
   searchQuery = label.toLowerCase().trim();
   hideDropdown();
   selectConstituency(h);
+  searchPickedGss = h.gss;
   focusHex(h);
 }
 
@@ -1250,7 +1255,7 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
   const HOLD_MS = 300;
   const MOVE_CANCEL_PX = 10;   // moving further than this before the hold = a normal swipe
   const FINGER_LIFT_PX = 48;   // keep the pop-up clear of the finger
-  const ZOOM_MS = 147;   // zoom in / snap back (was 220; made 50% faster)
+  const ZOOM_IN_MS = 220, SNAP_BACK_MS = 147;   // snap back made 50% faster; zoom in kept at its original speed
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Joystick: no movement within DEAD_PX of the first press; beyond it the map
   // moves at JOY_GAIN screen px per second per px of offset (capped).
@@ -1367,7 +1372,7 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
       cy = Math.max(B.y + h / 2, Math.min(B.y + B.h - h / 2, cy));
     }
     if (reduceMotion) { setView(cx, cy, w, loose); if (done) done(); return; }
-    tween = { from, to: { cx, cy, w }, loose, done, t0: performance.now() };
+    tween = { from, to: { cx, cy, w }, loose, done, t0: performance.now(), ms: loose ? ZOOM_IN_MS : SNAP_BACK_MS };
     startLoop();
   }
   function startLoop() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -1399,7 +1404,7 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     if (tween) {
-      const k = Math.min(1, (now - tween.t0) / ZOOM_MS);
+      const k = Math.min(1, (now - tween.t0) / tween.ms);
       const e = 1 - Math.pow(1 - k, 3);   // ease out
       const f = tween.from, t = tween.to;
       setView(f.cx + (t.cx - f.cx) * e, f.cy + (t.cy - f.cy) * e, f.w + (t.w - f.w) * e, tween.loose || k < 1);
@@ -1450,13 +1455,17 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
     startLoop();
   }
   // ── "Press and hold to navigate" hint ──
-  // Shown as soon as anyone touches the map (and again on a pinch, double tap,
-  // sideways swipe or quick run of taps). Gone the moment they press and hold,
-  // and not shown again on this visit once they have.
-  let heldOnce = false;
-  let hintEl = null, hintTimer = null, tapTimes = [], lastTapAt = 0, lastTapX = 0, lastTapY = 0;
+  // Shown on the first touch of the map, and fades quickly once the finger
+  // lifts. After that it comes back
+  // only when someone does something other than tap a seat: a swipe or drag,
+  // a pinch or a double tap. Gone the moment they press and hold, and not
+  // shown again on this visit once they have.
+  let heldOnce = false, hintShownOnce = false;
+  let hintEl = null, hintTimer = null, lastTapAt = 0, lastTapX = 0, lastTapY = 0;
   function showHint() {
     if (scrubbing || heldOnce) return;
+    if (searchPickedGss && selectedGss === searchPickedGss) return;   // a searched seat is showing
+    hintShownOnce = true;
     if (!hintEl) {
       hintEl = document.createElement('div');
       hintEl.className = 'map-hold-hint';
@@ -1465,7 +1474,7 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
       hintEl.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);z-index:5;' +
         'background:rgba(17,17,17,.88);color:#fff;font-size:1.15rem;font-weight:600;padding:14px 22px;border:2px solid #fff;' +
         'border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;' +
-        'opacity:0;transition:opacity .2s, transform .2s;';
+        'opacity:0;transition:opacity .15s, transform .15s;';
       svg.parentElement.appendChild(hintEl);
     }
     // Dead centre of the map, the same spot every time (it doesn't follow scrolling).
@@ -1476,7 +1485,16 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
       requestAnimationFrame(() => { hintEl.style.opacity = '1'; hintEl.style.transform = 'translate(-50%,-50%) scale(1)'; });
     }
     clearTimeout(hintTimer);
-    hintTimer = setTimeout(hideHint, 3500);
+    hintShownAt = Date.now();
+  }
+  // Once nothing is triggering it (the finger has lifted), fade it quickly.
+  // A tap is so short that it stays up for at least HINT_MIN_MS so it can be read.
+  const HINT_MIN_MS = 900;
+  let hintShownAt = 0;
+  function fadeHintSoon() {
+    if (!hintEl || hintEl.style.opacity !== '1') return;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, Math.max(0, HINT_MIN_MS - (Date.now() - hintShownAt)));
   }
   function hideHint(now) {
     clearTimeout(hintTimer);
@@ -1484,17 +1502,13 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
     hintEl.style.opacity = '0';
     hintEl.style.transform = 'translate(-50%,-50%) scale(.94)';
     if (now === true) hintEl.style.transition = 'none';
-    setTimeout(() => { if (hintEl) hintEl.style.transition = 'opacity .2s, transform .2s'; }, 30);
+    setTimeout(() => { if (hintEl) hintEl.style.transition = 'opacity .15s, transform .15s'; }, 30);
   }
   function noteTap(x, y) {
     const now = Date.now();
     // Double tap: a second tap close by within 350ms (someone trying to zoom).
     if (now - lastTapAt < 350 && Math.abs(x - lastTapX) + Math.abs(y - lastTapY) < 40) showHint();
     lastTapAt = now; lastTapX = x; lastTapY = y;
-    // Hunting: three taps on the map within 5 seconds.
-    tapTimes = tapTimes.filter(t => now - t < 5000);
-    tapTimes.push(now);
-    if (tapTimes.length >= 3) { tapTimes = []; showHint(); }
   }
   let swipeChecked = false;
 
@@ -1532,7 +1546,7 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
     const t = e.touches[0];
     startX = lastX = t.clientX; startY = lastY = t.clientY;
     swipeChecked = false;
-    showHint();                                       // any touch: point them to press and hold
+    if (!hintShownOnce) showHint();                   // first touch: point them to press and hold
     timer = setTimeout(startScrub, HOLD_MS);
   }, { passive: true });
   svg.addEventListener('touchmove', e => {
@@ -1546,9 +1560,8 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
       if (timer && Math.abs(lastX - startX) + Math.abs(lastY - startY) > MOVE_CANCEL_PX) {
         cancelHold();                                 // it's a swipe, not a hold
       }
-      // A mostly sideways swipe over the full map: probably trying to move it.
-      const dx = Math.abs(lastX - startX), dy = Math.abs(lastY - startY);
-      if (!swipeChecked && dx > 30 && dx > dy * 1.5 && !svg.classList.contains('zoomed')) {
+      // Any swipe or drag on the map (not a tap): remind them about press and hold.
+      if (!swipeChecked && Math.abs(lastX - startX) + Math.abs(lastY - startY) > MOVE_CANCEL_PX) {
         swipeChecked = true; showHint();
       }
     }
@@ -1558,8 +1571,9 @@ let mapZoom = null;   // set by initZoom: { vb, BASE, apply, clampPan }
     const wasTap = timer && Math.abs(lastX - startX) + Math.abs(lastY - startY) <= MOVE_CANCEL_PX;
     endScrub();
     if (wasTap) noteTap(lastX, lastY);
+    fadeHintSoon();
   });
-  svg.addEventListener('touchcancel', endScrub);
+  svg.addEventListener('touchcancel', () => { endScrub(); fadeHintSoon(); });
   window.addEventListener('scroll', cancelHold, { passive: true });
   // No long-press menu over the map, and no stray click after a hold.
   svg.addEventListener('contextmenu', e => { if (scrubbing || timer || Date.now() < suppressClickUntil) e.preventDefault(); });
